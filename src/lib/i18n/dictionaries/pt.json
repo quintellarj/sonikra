@@ -1,0 +1,48 @@
+{
+  "locale": "pt",
+  "meta": {
+    "title": "Resonare — Plataforma Clínica e Pedagógica de Musicoterapia Adaptativa",
+    "description": "Ecossistema de musicoterapia neurológica (NMT) com síntese sonora segura, telemetria neuromotora e IA clínica."
+  },
+  "navigation": {
+    "languageSelectorLabel": "Seletor de idioma da plataforma Resonare",
+    "skipToContent": "Pular para o conteúdo principal",
+    "landing": "Início Institucional",
+    "student": "Espaço do Praticante",
+    "tutor": "Portal do Cuidador",
+    "therapist": "Painel do Musicoterapeuta",
+    "admin": "Gestão Institucional",
+    "sensoryPause": "Pausa Sensorial Suave",
+    "resumeAudio": "Retomar Áudio Seguro"
+  },
+  "roles": {
+    "admin": "Administrador Institucional",
+    "therapist": "Musicoterapeuta Clínico",
+    "caregiver": "Cuidador / Família",
+    "patient": "Praticante / Aluno"
+  },
+  "landing": {
+    "badge": "Acessibilidade WCAG 2.1 AAA • Limiter ≤ 65 dBA",
+    "heroTitle": "Musicoterapia Adaptativa com Conforto Sensorial e Precisão Clínica",
+    "heroSubtitle": "Desenvolvida para pessoas com deficiência intelectual e condições do neurodesenvolvimento (TEA, TDAH, Síndrome de Down e Paralisia Cerebral).",
+    "gatewayTitle": "Portal de Acesso RBAC",
+    "gatewaySubtitle": "Selecione seu perfil de acesso para ingressar no ambiente seguro:"
+  },
+  "audio": {
+    "pentatonicTitle": "Sessão Pentatônica Adaptativa (C4 – A4)",
+    "pentatonicSubtitle": "Síntese local Tone.js com Reverb suave, ataque anti-sobressalto e filtro passa-baixa.",
+    "lastLatency": "Última Latência Motora",
+    "avgLatency": "Latência Média da Sessão",
+    "capturedTouches": "Toques Registrados",
+    "waitingTouch": "Aguardando toque tátil..."
+  },
+  "dashboards": {
+    "studentTitle": "Prado Sensorial — Canvas Tátil e Acústico",
+    "tutorTitle": "Diário Familiar e Rotinas Sonoras Circadianas",
+    "therapistTitle": "Prontuário NMT, Telemetria Temporal e Prescrição Gemini IA",
+    "adminTitle": "Governança Clínica, Coortes RBAC e Conformidade LGPD",
+    "generateAiReport": "Gerar Avaliação Estruturada com Gemini IA",
+    "syncTelemetry": "Sincronizar Telemetria"
+  }
+}
+

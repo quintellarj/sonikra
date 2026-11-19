@@ -1,0 +1,48 @@
+{
+  "locale": "fr",
+  "meta": {
+    "title": "Resonare — Plateforme Clinique et Pédagogique de Musicothérapie Adaptative",
+    "description": "Écosystème de musicothérapie neurologique (NMT) avec synthèse sonore sécurisée, télémétrie neuromotrice et IA clinique."
+  },
+  "navigation": {
+    "languageSelectorLabel": "Sélecteur de langue de la plateforme Resonare",
+    "skipToContent": "Aller au contenu principal",
+    "landing": "Accueil Institutionnel",
+    "student": "Espace Praticien",
+    "tutor": "Portail Aidant",
+    "therapist": "Tableau du Thérapeute",
+    "admin": "Gestion Institutionnelle",
+    "sensoryPause": "Pause Sensorielle Douce",
+    "resumeAudio": "Reprendre l’Audio Sécurisé"
+  },
+  "roles": {
+    "admin": "Administrateur Institutionnel",
+    "therapist": "Musicothérapeute Clinique",
+    "caregiver": "Aidant / Famille",
+    "patient": "Praticien / Élève"
+  },
+  "landing": {
+    "badge": "Accessibilité WCAG 2.1 AAA • Limiteur ≤ 65 dBA",
+    "heroTitle": "Musicothérapie Adaptative avec Confort Sensoriel et Précision Clinique",
+    "heroSubtitle": "Conçue pour les personnes présentant une déficience intellectuelle et des troubles du neurodéveloppement (TSA, TDAH, Trisomie 21 et Paralysie Cérébrale).",
+    "gatewayTitle": "Portail d’Accès RBAC",
+    "gatewaySubtitle": "Sélectionnez votre profil pour accéder à l’environnement clinique sécurisé :"
+  },
+  "audio": {
+    "pentatonicTitle": "Séance Pentatonique Adaptative (C4 – A4)",
+    "pentatonicSubtitle": "Synthèse locale Tone.js avec réverbération douce, enveloppe anti-sursaut et filtre passe-bas.",
+    "lastLatency": "Dernière Latence Motrice",
+    "avgLatency": "Latence Moyenne de la Séance",
+    "capturedTouches": "Touches Enregistrées",
+    "waitingTouch": "En attente d’une touche tactile..."
+  },
+  "dashboards": {
+    "studentTitle": "Prairie Sensorielle — Canevas Tactile et Acoustique",
+    "tutorTitle": "Journal Familial et Routines Sonores Circadiennes",
+    "therapistTitle": "Dossier NMT, Télémétrie Temporelle et Prescription Gemini IA",
+    "adminTitle": "Gouvernance Clinique, Cohortes RBAC et Conformité RGPD/LGPD",
+    "generateAiReport": "Générer l’Évaluation Structurée avec Gemini IA",
+    "syncTelemetry": "Synchroniser la Télémétrie"
+  }
+}
+

@@ -1,0 +1,8 @@
+# Robots.txt oficial - Resonare Musicoterapia Clínica
+# Conformidade com padrões de rastreamento do Google Search Central
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Localização do Mapa do Site
+Sitemap: https://resonare.com.br/sitemap.xml

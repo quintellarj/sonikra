@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+/* 
+ * Otimização de Métricas de Fonte (Zero CLS / FOIT Mitigation)
+ * Garante que fontes locais do sistema tenham exatamente o mesmo tamanho 
+ * e espaçamento vertical enquanto as fontes web são baixadas.
+ */
+@font-face {
+  font-family: 'Atkinson-Fallback';
+  src: local('Segoe UI'), local('SF Pro Text'), local('Roboto'), local('Helvetica Neue'), local('Arial');
+  ascent-override: 96%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+  size-adjust: 101%;
+}
+
+@font-face {
+  font-family: 'Lexend-Fallback';
+  src: local('Segoe UI Semibold'), local('SF Pro Display'), local('Roboto Medium'), local('Arial');
+  ascent-override: 95%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+
+@layer base {
+  :root {
+    --font-atkinson: 'Atkinson Hyperlegible', 'Atkinson-Fallback', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    --font-lexend: 'Lexend', 'Lexend-Fallback', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-atkinson);
+    background-color: #FFF8F1;
+    color: #1E1B17;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Foco acessível WCAG 2.1/2.2 AA para todos os controles interativos */
+  :focus-visible {
+    outline: 2px solid #3E674B;
+    outline-offset: 2px;
+  }
+
+  /* Contraste aprimorado de placeholder para leitura nítida (WCAG AA/AAA) */
+  input::placeholder,
+  textarea::placeholder {
+    color: #554E45;
+    opacity: 0.85;
+  }
+}
+
+.font-lexend {
+  font-family: var(--font-lexend);
+}
+
+.font-atkinson {
+  font-family: var(--font-atkinson);
+}
+
+/* Harmonic Sanctuary Soft Neu-morphic and Tactile Depth utilities */
+.tactile-card {
+  background-color: #FAF5EE;
+  box-shadow: 
+    -4px -4px 12px rgba(255, 255, 255, 0.95),
+    6px 8px 18px rgba(186, 178, 168, 0.22);
+}
+
+.tactile-pad {
+  box-shadow: 
+    -5px -5px 14px rgba(255, 255, 255, 0.95),
+    6px 9px 18px rgba(186, 178, 168, 0.28);
+  transition: all 0.12s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tactile-pad:active, .tactile-pad-active {
+  box-shadow: 
+    inset 4px 4px 10px rgba(170, 162, 150, 0.32),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.9);
+  transform: scale(0.975);
+}
+
+.tactile-pressed {
+  box-shadow: 
+    inset 3px 3px 8px rgba(170, 162, 150, 0.3),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.85);
+}
+
+.tactile-inset {
+  background-color: #F1ECE4;
+  box-shadow: 
+    inset 2px 2px 6px rgba(180, 170, 160, 0.22),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.8);
+}
+
+/* =========================================================================
+   MODO DE ACESSIBILIDADE VISUAL (ALTO CONTRASTE & ESPAÇAMENTO RELAXADO)
+   Mantém a identidade orgânica e serena do Resonare com conformidade WCAG AAA
+   ========================================================================= */
+
+/* 1. MODO DE ALTO CONTRASTE */
+html.accessibility-high-contrast {
+  /* Textos mais escuros e nítidos */
+  color: #050505 !important;
+}
+
+html.accessibility-high-contrast body {
+  background-color: #F5EFE6 !important;
+  color: #050505 !important;
+}
+
+/* Cartões de alto contraste com bordas reforçadas em verde floresta escuro */
+html.accessibility-high-contrast .tactile-card,
+html.accessibility-high-contrast [class*="bg-[#FAF5EE]"],
+html.accessibility-high-contrast [class*="bg-[#FAF3EB]"] {
+  background-color: #FFFFFF !important;
+  border-color: #1A3824 !important;
+  border-width: 1.5px !important;
+  box-shadow: 0 4px 14px rgba(20, 45, 27, 0.12) !important;
+}
+
+/* Cartões secundários e insets */
+html.accessibility-high-contrast [class*="bg-[#F2EFEB]"],
+html.accessibility-high-contrast [class*="bg-[#F4EDE5]"] {
+  background-color: #F4EFE6 !important;
+  border-color: #2D4C36 !important;
+  border-width: 1px !important;
+}
+
+/* Textos de suporte e metadados com contraste elevado */
+html.accessibility-high-contrast [class*="text-[#635F59]"],
+html.accessibility-high-contrast [class*="text-[#727971]"],
+html.accessibility-high-contrast [class*="text-[#554E45]"] {
+  color: #282521 !important;
+  font-weight: 500;
+}
+
+/* Títulos com contraste máximo */
+html.accessibility-high-contrast h1,
+html.accessibility-high-contrast h2,
+html.accessibility-high-contrast h3,
+html.accessibility-high-contrast h4,
+html.accessibility-high-contrast strong {
+  color: #000000 !important;
+}
+
+/* Botões primários com contraste intenso */
+html.accessibility-high-contrast button[class*="bg-[#3E674B]"],
+html.accessibility-high-contrast button[class*="bg-[#21432D]"] {
+  background-color: #112B1B !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid #08170E !important;
+}
+
+/* Botões claros com bordas visíveis */
+html.accessibility-high-contrast button[class*="bg-[#FAF5EE]"],
+html.accessibility-high-contrast button[class*="bg-[#FAF3EB]"],
+html.accessibility-high-contrast button[class*="bg-white"] {
+  border-color: #183D24 !important;
+  border-width: 1.5px !important;
+  color: #050505 !important;
+  font-weight: 600;
+}
+
+/* Foco acessível WCAG AAA */
+html.accessibility-high-contrast button:focus-visible,
+html.accessibility-high-contrast input:focus-visible,
+html.accessibility-high-contrast select:focus-visible {
+  outline: 3px solid #102B19 !important;
+  outline-offset: 2px !important;
+}
+
+/* 2. MODO DE ESPAÇAMENTO RELAXADO (ANTI-SOBRECARGA COGNITIVA) */
+html.accessibility-relaxed-spacing .tactile-card,
+html.accessibility-relaxed-spacing [class*="rounded-[2rem]"],
+html.accessibility-relaxed-spacing [class*="rounded-[2.25rem]"] {
+  padding-top: 1.75rem !important;
+  padding-bottom: 1.75rem !important;
+  padding-left: 1.75rem !important;
+  padding-right: 1.75rem !important;
+  margin-bottom: 1.5rem !important;
+}
+
+html.accessibility-relaxed-spacing button {
+  min-height: 44px !important;
+  padding-top: 0.625rem !important;
+  padding-bottom: 0.625rem !important;
+  padding-left: 1.25rem !important;
+  padding-right: 1.25rem !important;
+}
+
+html.accessibility-relaxed-spacing .tactile-pad {
+  min-height: 110px !important;
+}
+
+html.accessibility-relaxed-spacing p,
+html.accessibility-relaxed-spacing span {
+  line-height: 1.65 !important;
+}
+
+/* 3. ESCALA TIPOGRÁFICA */
+html.accessibility-large-text {
+  font-size: 110%;
+}
+
+html.accessibility-xlarge-text {
+  font-size: 122%;
+}

@@ -1,0 +1,48 @@
+{
+  "locale": "es",
+  "meta": {
+    "title": "Resonare — Plataforma Clínica y Pedagógica de Musicoterapia Adaptativa",
+    "description": "Ecosistema de musicoterapia neurológica (NMT) con síntesis sonora segura, telemetría neuromotora e IA clínica."
+  },
+  "navigation": {
+    "languageSelectorLabel": "Selector de idioma de la plataforma Resonare",
+    "skipToContent": "Saltar al contenido principal",
+    "landing": "Inicio Institucional",
+    "student": "Espacio del Estudiante",
+    "tutor": "Portal del Cuidador",
+    "therapist": "Panel del Terapeuta",
+    "admin": "Gestión Institucional",
+    "sensoryPause": "Pausa Sensorial Suave",
+    "resumeAudio": "Reanudar Audio Seguro"
+  },
+  "roles": {
+    "admin": "Administrador Institucional",
+    "therapist": "Musicoterapeuta Clínico",
+    "caregiver": "Cuidador / Familia",
+    "patient": "Estudiante / Paciente"
+  },
+  "landing": {
+    "badge": "Accesibilidad WCAG 2.1 AAA • Limitador ≤ 65 dBA",
+    "heroTitle": "Musicoterapia Adaptativa con Confort Sensorial y Precisión Clínica",
+    "heroSubtitle": "Diseñada para personas con discapacidad intelectual y condiciones del neurodesarrollo (TEA, TDAH, Síndrome de Down y Parálisis Cerebral).",
+    "gatewayTitle": "Portal de Acceso RBAC",
+    "gatewaySubtitle": "Seleccione su perfil de acceso para ingresar al entorno clínico seguro:"
+  },
+  "audio": {
+    "pentatonicTitle": "Sesión Pentatónica Adaptativa (C4 – A4)",
+    "pentatonicSubtitle": "Síntesis local Tone.js con Reverb suave, ataque sin sobresaltos y filtro paso bajo.",
+    "lastLatency": "Última Latencia Motora",
+    "avgLatency": "Latencia Media de la Sesión",
+    "capturedTouches": "Toques Registrados",
+    "waitingTouch": "Esperando toque táctil..."
+  },
+  "dashboards": {
+    "studentTitle": "Prado Sensorial — Lienzo Táctil y Acústico",
+    "tutorTitle": "Diario Familiar y Rutinas Sonoras Circadianas",
+    "therapistTitle": "Historial NMT, Telemetría Temporal y Prescripción Gemini IA",
+    "adminTitle": "Gobernanza Clínica, Cohortes RBAC y Privacidad de Datos",
+    "generateAiReport": "Generar Evaluación Estructurada con Gemini IA",
+    "syncTelemetry": "Sincronizar Telemetría"
+  }
+}
+
