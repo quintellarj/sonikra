@@ -1,4 +1,5 @@
-import { GoogleGenAI, Type, Schema } from '@google/genai';
+import { ClinicalReportSchema } from '../types/clinical.ts';
+import { getAuthHeaders } from '../lib/supabaseClient.ts';
 
 export interface StructuredTherapyPrescription {
   analise_comportamental: {
@@ -15,61 +16,26 @@ export interface StructuredTherapyPrescription {
   };
 }
 
-export const THERAPY_PRESCRIPTION_SCHEMA: Schema = {
-  type: Type.OBJECT,
-  properties: {
-    analise_comportamental: {
-      type: Type.OBJECT,
-      properties: {
-        resumo_engajamento: { type: Type.STRING },
-        padrao_latencia_observado: { type: Type.STRING },
-        indicadores_sensoriais: {
-          type: Type.ARRAY,
-          items: { type: Type.STRING },
-        },
-      },
-      required: ['resumo_engajamento', 'padrao_latencia_observado', 'indicadores_sensoriais'],
-    },
-    prescricao_acustica_recomendada: {
-      type: Type.OBJECT,
-      properties: {
-        bpm_alvo: { type: Type.NUMBER },
-        escala_musical: { type: Type.STRING },
-        timbre_principal: { type: Type.STRING },
-        frequencia_corte_hz: { type: Type.NUMBER },
-        justificativa_clinica_nmt: { type: Type.STRING },
-      },
-      required: [
-        'bpm_alvo',
-        'escala_musical',
-        'timbre_principal',
-        'frequencia_corte_hz',
-        'justificativa_clinica_nmt',
-      ],
-    },
-  },
-  required: ['analise_comportamental', 'prescricao_acustica_recomendada'],
-};
-
 /**
- * Gera prescrição adaptativa em JSON estruturado utilizando @google/genai.
+ * Proxy cliente seguro para análise clínica via servidor Express.
+ * Toda chamada ao Google Gemini e o uso de GEMINI_API_KEY ocorrem exclusivamente no backend.
  */
-export async function generateStructuredPrescription(
-  apiKey: string,
-  clinicalPrompt: string
-): Promise<StructuredTherapyPrescription> {
-  const ai = new GoogleGenAI({ apiKey });
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: clinicalPrompt,
-    config: {
-      responseMimeType: 'application/json',
-      responseSchema: THERAPY_PRESCRIPTION_SCHEMA,
-      temperature: 0.2,
+export async function requestClinicalAnalysisFromServer(
+  payload: Record<string, unknown>
+): Promise<ClinicalReportSchema> {
+  const response = await fetch('/api/gemini/analisar-telemetria', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getAuthHeaders(),
     },
+    body: JSON.stringify(payload),
   });
 
-  const text = response.text || '{}';
-  return JSON.parse(text) as StructuredTherapyPrescription;
-}
+  if (!response.ok) {
+    const errBody = await response.json().catch(() => ({}));
+    throw new Error(errBody?.error || `Falha na análise clínica (HTTP ${response.status}).`);
+  }
 
+  return (await response.json()) as ClinicalReportSchema;
+}

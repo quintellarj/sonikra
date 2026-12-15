@@ -6,6 +6,7 @@ import {
   TherapeuticTelemetryReport,
   OverallProgressStatus,
 } from '../types/clinical.ts';
+import { AI_REPORT_DISCLAIMER } from '../lib/gemini/config.ts';
 
 /**
  * Builds a TherapeuticTelemetryReport object strictly adhering to the schema
@@ -104,11 +105,26 @@ export async function exportClinicalReportToPdf(
   const cBlueAccent: [number, number, number] = [18, 99, 151]; // #126397
 
   const lineHeight = 4.8; // Espaçamento confortável e respirável entre linhas
+  const isDraft = clinicalReport.status_revisao !== 'revisado_e_assinado';
+  const isAiAssisted = clinicalReport.gerado_por_ia !== false;
+  const aiDisclaimer = clinicalReport.aviso_ia || AI_REPORT_DISCLAIMER;
 
   const drawHeader = (isFirstPage: boolean) => {
     // Barra de topo
-    doc.setFillColor(...cForest);
+    doc.setFillColor(...(isDraft ? cWine : cForest));
     doc.rect(0, 0, pageWidth, 7, 'F');
+
+    if (isDraft) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text(
+        'RASCUNHO · GERADO COM APOIO DE IA — REQUER REVISÃO E ASSINATURA DO PROFISSIONAL RESPONSÁVEL',
+        pageWidth / 2,
+        4.7,
+        { align: 'center' }
+      );
+    }
 
     let curY = 15;
 
@@ -137,7 +153,13 @@ export async function exportClinicalReportToPdf(
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(12.5);
       doc.setTextColor(...cCharcoal);
-      doc.text('PRONTUÁRIO CLÍNICO E LAUDO DE AVALIAÇÃO NEUROMUSICAL', margin, curY);
+      doc.text(
+        isDraft
+          ? 'RASCUNHO DE LAUDO DE AVALIAÇÃO NEUROMUSICAL (IA)'
+          : 'PRONTUÁRIO CLÍNICO E LAUDO DE AVALIAÇÃO NEUROMUSICAL',
+        margin,
+        curY
+      );
 
       const dataFormatada = new Date().toLocaleDateString('pt-BR');
       const horaFormatada = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -155,12 +177,38 @@ export async function exportClinicalReportToPdf(
       doc.setTextColor(...cSage);
       doc.text('Protocolos de Rhythmic Auditory Stimulation (RAS) & TIMP · Conformidade Ética e CIF-OMS', margin, curY);
 
-      return curY + 6;
+      if (isAiAssisted) {
+        curY += 4;
+        const bannerText = isDraft
+          ? `RASCUNHO (APOIO DE IA): ${aiDisclaimer}`
+          : `TRANSPARÊNCIA DE IA: ${aiDisclaimer} Revisado e confirmado por ${clinicalReport.revisao_profissional?.revisado_por || 'profissional responsável'} (${clinicalReport.revisao_profissional?.registro_profissional || 'registro não informado'}).`;
+        const bannerLines = doc.splitTextToSize(bannerText, contentWidth - 8);
+        const bannerHeight = Math.max(9, bannerLines.length * 4 + 4);
+
+        doc.setFillColor(isDraft ? 254 : 236, isDraft ? 243 : 248, isDraft ? 199 : 240);
+        doc.setDrawColor(isDraft ? 180 : 62, isDraft ? 83 : 103, isDraft ? 9 : 75);
+        doc.setLineWidth(0.4);
+        doc.roundedRect(margin, curY, contentWidth, bannerHeight, 2, 2, 'FD');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.5);
+        doc.setTextColor(isDraft ? 146 : 33, isDraft ? 64 : 67, isDraft ? 14 : 45);
+        doc.text(bannerLines, margin + 4, curY + 4.8);
+        curY += bannerHeight;
+      }
+
+      return curY + 5;
     } else {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(10.5);
       doc.setTextColor(...cForest);
-      doc.text('RESONARE · PRONTUÁRIO CLÍNICO NMT (CONTINUAÇÃO)', margin, curY);
+      doc.text(
+        isDraft
+          ? 'RESONARE · RASCUNHO DE LAUDO NMT (CONTINUAÇÃO)'
+          : 'RESONARE · PRONTUÁRIO CLÍNICO NMT (CONTINUAÇÃO)',
+        margin,
+        curY
+      );
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
@@ -464,7 +512,7 @@ export async function exportClinicalReportToPdf(
   const timbresText = `Timbres Indicados: ${presc.timbres_indicados.join(', ')}`;
   const timbresLines = doc.splitTextToSize(timbresText, contentWidth - 10);
 
-  const protecaoText = `Salvaguardas Acústicas: Limiter fixo em ≤65 dBA · Ataque suave anti-sobressalto (${presc.envelope_ataque_ms || 65} ms) · Filtro passa-baixa calibrado em ${presc.filtro_frequencia_corte_khz || 4.2} kHz`;
+  const protecaoText = `Salvaguardas Acústicas: Limiter digital de referência ≤65 dBA (volume real depende do aparelho e fone) · Ataque suave anti-sobressalto (${presc.envelope_ataque_ms || 65} ms) · Filtro passa-baixa em ${presc.filtro_frequencia_corte_khz || 4.2} kHz`;
   const protecaoLines = doc.splitTextToSize(protecaoText, contentWidth - 10);
 
   const justText = `Justificativa NMT: ${presc.justificativa_nmt}`;
@@ -673,7 +721,7 @@ export async function exportClinicalReportToPdf(
   doc.setTextColor(...cCharcoal);
   doc.text('Diretriz 1: Linguagem afirmativa neurodivergente.', margin + 3.5, sigY + 9.5);
   doc.text('Diretriz 2: Mapeamento precoce de fadiga sensorial.', margin + 3.5, sigY + 13.5);
-  doc.text('Diretriz 3: Prescrição adaptativa dinâmica com limiter ≤65 dBA.', margin + 3.5, sigY + 17.5);
+  doc.text('Diretriz 3: Limiter digital de ref. ≤65 dBA (depende do fone/aparelho).', margin + 3.5, sigY + 17.5);
   doc.text('Padrão Internacional: NMT-CBMT / WFMT', margin + 3.5, sigY + 21);
 
   // Linha de assinatura
@@ -681,20 +729,51 @@ export async function exportClinicalReportToPdf(
   doc.setLineWidth(0.4);
   doc.line(sigX, sigY + 10, sigX + sigWidth, sigY + 10);
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.5);
-  doc.setTextColor(...cCharcoal);
-  doc.text('Dra. Beatriz Santos', sigX + sigWidth / 2, sigY + 14, { align: 'center' });
+  if (isDraft) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(...cWine);
+    doc.text('RASCUNHO — SEM ASSINATURA DEFINITIVA', sigX + sigWidth / 2, sigY + 14, { align: 'center' });
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.2);
-  doc.setTextColor(...cMuted);
-  doc.text('CRMT 0482/SP · Especialista em Musicoterapia Neurológica', sigX + sigWidth / 2, sigY + 18, {
-    align: 'center',
-  });
-  doc.text('Resonare Centro de Neuroreabilitação Cognitiva & Pesquisa', sigX + sigWidth / 2, sigY + 21.5, {
-    align: 'center',
-  });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(...cMuted);
+    doc.text('Requer revisão e assinatura do profissional responsável', sigX + sigWidth / 2, sigY + 18, {
+      align: 'center',
+    });
+    doc.text('Nome / CRMT / Carimbo do Profissional', sigX + sigWidth / 2, sigY + 21.5, {
+      align: 'center',
+    });
+  } else {
+    const revisao = clinicalReport.revisao_profissional;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(...cCharcoal);
+    doc.text(
+      revisao?.revisado_por || patient.terapeuta_responsavel || 'Profissional Responsável',
+      sigX + sigWidth / 2,
+      sigY + 14,
+      { align: 'center' }
+    );
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.2);
+    doc.setTextColor(...cMuted);
+    doc.text(
+      `${revisao?.registro_profissional || 'Registro Profissional'} · Revisado e Assinado`,
+      sigX + sigWidth / 2,
+      sigY + 18,
+      { align: 'center' }
+    );
+    doc.text(
+      revisao?.revisado_em_iso
+        ? `Confirmado em ${new Date(revisao.revisado_em_iso).toLocaleString('pt-BR')}`
+        : 'Resonare Centro de Neuroreabilitação',
+      sigX + sigWidth / 2,
+      sigY + 21.5,
+      { align: 'center' }
+    );
+  }
 
   // ==========================================
   // RODAPÉ EM TODAS AS PÁGINAS (NUMERAÇÃO DINÂMICA)
@@ -710,7 +789,9 @@ export async function exportClinicalReportToPdf(
     doc.line(margin, pageHeight - 12, pageWidth - margin, pageHeight - 12);
 
     doc.text(
-      'Resonare Clínica · Em conformidade com a LGPD (Art. 11) & Normas de Telemedicina · Documento confidencial',
+      isDraft
+        ? 'RASCUNHO (Apoio de IA — requer revisão e assinatura profissional) · LGPD Art. 11 · Confidencial'
+        : 'Resonare Clínica · Gerado com apoio de IA e revisado pelo profissional · LGPD Art. 11 · Confidencial',
       margin,
       pageHeight - 8
     );
@@ -719,7 +800,8 @@ export async function exportClinicalReportToPdf(
 
   // Nome do arquivo para download direto
   const sanitizedPatient = patient.nome.replace(/\s+/g, '_');
-  const filename = `Prontuario_NMT_${sanitizedPatient}_Sessao${clinicalReport.sessao_analisada.sessao_numero}_${new Date().toISOString().slice(0, 10)}.pdf`;
+  const draftSuffix = isDraft ? '_RASCUNHO' : '';
+  const filename = `Prontuario_NMT_${sanitizedPatient}_Sessao${clinicalReport.sessao_analisada.sessao_numero}_${new Date().toISOString().slice(0, 10)}${draftSuffix}.pdf`;
 
   // Download imediato via jspdf save
   doc.save(filename);

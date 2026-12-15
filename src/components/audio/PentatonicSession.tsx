@@ -259,7 +259,7 @@ export const PentatonicSession: React.FC<PentatonicSessionProps> = ({
               Teclado Pentatônico Terapêutico (C4 – A4)
             </h2>
             <p className="text-xs text-slate-600">
-              Synth suave com Reverb orgânico · Limiter seguro (≤ 65 dBA) · Sem dissonâncias
+              Synth suave com Reverb orgânico · Limiter digital de referência (≤ 65 dBA; volume real depende do aparelho e do fone) · Sem dissonâncias
             </p>
           </div>
         </div>

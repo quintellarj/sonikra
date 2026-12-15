@@ -1,5 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useClinical } from '../context/ClinicalContext.tsx';
+import { useAuth } from '../context/AuthContext.tsx';
+import { AI_REPORT_DISCLAIMER } from '../lib/gemini/config.ts';
 import {
   FileCode2,
   FileText,
@@ -28,18 +30,87 @@ export const ClinicalReportModal: React.FC = () => {
     clinicalReport,
     isGeneratingReport,
     generateAIReport,
+    updateClinicalReportDraft,
+    finalizeClinicalReport,
+    reopenClinicalReportDraft,
     activePatient,
     sessionData,
     prescription,
     setActiveView,
     applyPrescriptionRecommendation,
   } = useClinical();
+  const { currentUser } = useAuth();
 
   const [activeTab, setActiveTab] = useState<'laudo' | 'telemetry_schema' | 'schema'>('laudo');
   const [copied, setCopied] = useState<boolean>(false);
   const [copiedTelemetrySchema, setCopiedTelemetrySchema] = useState<boolean>(false);
   const [isExportingPdf, setIsExportingPdf] = useState<boolean>(false);
   const [pdfSuccessMessage, setPdfSuccessMessage] = useState<string | null>(null);
+
+  // Estado de revisão e assinatura do profissional responsável antes da finalização
+  const [draftParecer, setDraftParecer] = useState<string>(
+    clinicalReport?.orientacoes_para_tutor_e_terapeuta.parecer_terapeuta || ''
+  );
+  const [draftOrientacao, setDraftOrientacao] = useState<string>(
+    clinicalReport?.orientacoes_para_tutor_e_terapeuta.orientacao_cuidador || ''
+  );
+  const [draftJustificativa, setDraftJustificativa] = useState<string>(
+    clinicalReport?.prescricao_musical_dinamica.justificativa_nmt || ''
+  );
+  const [reviewerName, setReviewerName] = useState<string>(
+    currentUser?.nome || activePatient.terapeuta_responsavel || ''
+  );
+  const [reviewerRegistry, setReviewerRegistry] = useState<string>(
+    currentUser?.registroProfissional || currentUser?.therapistProfile?.registroProfissional || ''
+  );
+  const [reviewerNote, setReviewerNote] = useState<string>('');
+  const [confirmedReview, setConfirmedReview] = useState<boolean>(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!clinicalReport) return;
+    setDraftParecer(clinicalReport.orientacoes_para_tutor_e_terapeuta.parecer_terapeuta || '');
+    setDraftOrientacao(clinicalReport.orientacoes_para_tutor_e_terapeuta.orientacao_cuidador || '');
+    setDraftJustificativa(clinicalReport.prescricao_musical_dinamica.justificativa_nmt || '');
+    if (clinicalReport.status_revisao !== 'revisado_e_assinado') {
+      setConfirmedReview(false);
+    }
+  }, [clinicalReport?.timestamp_geracao, clinicalReport?.status_revisao]);
+
+  const isDraft = clinicalReport?.status_revisao !== 'revisado_e_assinado';
+  const aiDisclaimerText = clinicalReport?.aviso_ia || AI_REPORT_DISCLAIMER;
+
+  const handleSaveDraftEdits = () => {
+    updateClinicalReportDraft({
+      parecer_terapeuta: draftParecer,
+      orientacao_cuidador: draftOrientacao,
+      justificativa_nmt: draftJustificativa,
+    });
+    setReviewError(null);
+  };
+
+  const handleFinalizeReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewerName.trim() || !reviewerRegistry.trim()) {
+      setReviewError('Informe o nome completo e o registro profissional (CRMT/CREFITO/CRP/CRM) para confirmar.');
+      return;
+    }
+    if (!confirmedReview) {
+      setReviewError('Marque a declaração de revisão clínica antes de finalizar o laudo.');
+      return;
+    }
+    setReviewError(null);
+    updateClinicalReportDraft({
+      parecer_terapeuta: draftParecer,
+      orientacao_cuidador: draftOrientacao,
+      justificativa_nmt: draftJustificativa,
+    });
+    finalizeClinicalReport({
+      nome: reviewerName,
+      registro: reviewerRegistry,
+      observacao: reviewerNote,
+    });
+  };
 
   // Derive TherapeuticTelemetryReport according to the draft-07 JSON schema
   const therapeuticTelemetryReport = useMemo(() => {
@@ -104,9 +175,20 @@ export const ClinicalReportModal: React.FC = () => {
           >
             <ArrowLeft className="w-4 h-4" /> Voltar ao Painel Clínico
           </button>
-          <h1 className="font-lexend font-bold text-2xl sm:text-3xl text-[#1E1B17]">
-            Laudo Analítico Estruturado de Musicoterapia
-          </h1>
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            <h1 className="font-lexend font-bold text-2xl sm:text-3xl text-[#1E1B17]">
+              Laudo Analítico Estruturado de Musicoterapia
+            </h1>
+            {isDraft ? (
+              <span className="text-xs font-lexend font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-950 border border-amber-400">
+                RASCUNHO · APOIO DE IA
+              </span>
+            ) : (
+              <span className="text-xs font-lexend font-bold px-3 py-1 rounded-full bg-[#E2F1E6] text-[#21432D] border border-[#7CA787]">
+                REVISADO E ASSINADO
+              </span>
+            )}
+          </div>
           <p className="text-xs text-[#635F59]">
             Conformidade Técnica NMT &bull; Monitoramento Dinâmico em Tempo Real &bull; LGPD &bull; Interoperabilidade PEP
           </p>
@@ -125,7 +207,13 @@ export const ClinicalReportModal: React.FC = () => {
             ) : (
               <FileDown className="w-3.5 h-3.5 text-[#A5D1AF]" />
             )}
-            <span>{isExportingPdf ? 'Gerando Laudo PDF...' : 'Baixar Laudo (PDF)'}</span>
+            <span>
+              {isExportingPdf
+                ? 'Gerando Laudo PDF...'
+                : isDraft
+                  ? 'Baixar Rascunho (PDF)'
+                  : 'Baixar Laudo Finalizado (PDF)'}
+            </span>
           </button>
 
           {/* Print Button */}
@@ -147,6 +235,38 @@ export const ClinicalReportModal: React.FC = () => {
             <RotateCcw className={`w-3.5 h-3.5 ${isGeneratingReport ? 'animate-spin' : ''}`} />
             <span>{isGeneratingReport ? 'Processando Telemetria...' : 'Reavaliar com Gemini'}</span>
           </button>
+        </div>
+      </div>
+
+      {/* Banner obrigatório de RASCUNHO / Transparência de IA */}
+      <div
+        role="alert"
+        className={`mb-6 p-4 rounded-2xl border-2 flex items-start gap-3 text-xs ${
+          isDraft
+            ? 'bg-amber-50 border-amber-400 text-amber-950'
+            : 'bg-[#E8F3EA] border-[#7CA787] text-[#21432D]'
+        }`}
+      >
+        {isDraft ? (
+          <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+        ) : (
+          <ShieldCheck className="w-5 h-5 text-[#3E674B] shrink-0 mt-0.5" aria-hidden="true" />
+        )}
+        <div className="space-y-1">
+          <p className="font-lexend font-bold text-sm">
+            {isDraft
+              ? 'RASCUNHO — Gerado com apoio de IA; requer revisão e assinatura do profissional responsável.'
+              : 'Laudo Revisado e Confirmado pelo Profissional Responsável'}
+          </p>
+          <p className="text-xs leading-relaxed">
+            {isDraft
+              ? `${aiDisclaimerText} Revise, edite os campos clínicos abaixo se necessário e confirme a assinatura profissional antes de finalizar ou emitir a versão definitiva.`
+              : `${aiDisclaimerText} Revisado e assinado por ${clinicalReport?.revisao_profissional?.revisado_por} (${clinicalReport?.revisao_profissional?.registro_profissional}) em ${
+                  clinicalReport?.revisao_profissional?.revisado_em_iso
+                    ? new Date(clinicalReport.revisao_profissional.revisado_em_iso).toLocaleString('pt-BR')
+                    : ''
+                }.`}
+          </p>
         </div>
       </div>
 
@@ -393,12 +513,12 @@ export const ClinicalReportModal: React.FC = () => {
               </div>
 
               <div className="p-3.5 rounded-2xl bg-[#F2EFEB]">
-                <span className="text-[10px] text-[#727971] block font-lexend">Teto Limiter &amp; Ataque</span>
+                <span className="text-[10px] text-[#727971] block font-lexend">Teto Limiter (Referência) &amp; Ataque</span>
                 <strong className="font-lexend font-bold text-lg text-[#665493]">
-                  &le;65 dBA &bull; {clinicalReport?.prescricao_musical_dinamica.envelope_ataque_ms || 65} ms
+                  &le;65 dBA* &bull; {clinicalReport?.prescricao_musical_dinamica.envelope_ataque_ms || 65} ms
                 </strong>
                 <span className="text-[10px] text-[#727971] block mt-0.5">
-                  Anti-sobressalto e corte &le;4.2 kHz
+                  *Teto digital de referência; o volume real depende do aparelho e do fone
                 </span>
               </div>
             </div>
@@ -451,23 +571,223 @@ export const ClinicalReportModal: React.FC = () => {
             </div>
           </div>
 
+          {/* Painel de Revisão Clínica, Edição e Assinatura do Profissional */}
+          <div className="bg-[#FAF5EE] rounded-[2rem] p-6 border-2 border-[#D8CEBF] tactile-card space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-lexend font-bold text-base text-[#1E1B17] flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-[#3E674B]" aria-hidden="true" />
+                  5. Revisão Clínica e Confirmação do Profissional Responsável
+                </h3>
+                <p className="text-xs text-[#554E45] mt-0.5">
+                  {aiDisclaimerText}
+                </p>
+              </div>
+              {!isDraft && (
+                <button
+                  type="button"
+                  onClick={reopenClinicalReportDraft}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#D8CEBF] text-xs font-lexend font-semibold text-[#1E1B17] hover:bg-[#F2EFEB] transition-colors cursor-pointer"
+                >
+                  Reabrir para Edição (Voltar a Rascunho)
+                </button>
+              )}
+            </div>
+
+            {isDraft ? (
+              <form onSubmit={handleFinalizeReview} className="space-y-4">
+                {reviewError && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 font-medium"
+                  >
+                    {reviewError}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="review-parecer"
+                      className="text-xs font-lexend font-bold text-[#1E1B17] block mb-1"
+                    >
+                      Parecer Clínico do Terapeuta (editável)
+                    </label>
+                    <textarea
+                      id="review-parecer"
+                      rows={3}
+                      value={draftParecer}
+                      onChange={(e) => setDraftParecer(e.target.value)}
+                      className="w-full bg-white border border-[#D8CEBF] rounded-xl p-3 text-xs text-[#1E1B17] focus:outline-none focus:border-[#3E674B]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="review-orientacao"
+                      className="text-xs font-lexend font-bold text-[#1E1B17] block mb-1"
+                    >
+                      Orientação para Cuidador/Família (editável)
+                    </label>
+                    <textarea
+                      id="review-orientacao"
+                      rows={3}
+                      value={draftOrientacao}
+                      onChange={(e) => setDraftOrientacao(e.target.value)}
+                      className="w-full bg-white border border-[#D8CEBF] rounded-xl p-3 text-xs text-[#1E1B17] focus:outline-none focus:border-[#3E674B]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="review-justificativa"
+                    className="text-xs font-lexend font-bold text-[#1E1B17] block mb-1"
+                  >
+                    Justificativa Técnica NMT (editável)
+                  </label>
+                  <textarea
+                    id="review-justificativa"
+                    rows={2}
+                    value={draftJustificativa}
+                    onChange={(e) => setDraftJustificativa(e.target.value)}
+                    className="w-full bg-white border border-[#D8CEBF] rounded-xl p-3 text-xs text-[#1E1B17] focus:outline-none focus:border-[#3E674B]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E8E1DA]">
+                  <div>
+                    <label
+                      htmlFor="reviewer-name"
+                      className="text-xs font-lexend font-bold text-[#1E1B17] block mb-1"
+                    >
+                      Nome do Profissional Responsável *
+                    </label>
+                    <input
+                      id="reviewer-name"
+                      type="text"
+                      value={reviewerName}
+                      onChange={(e) => setReviewerName(e.target.value)}
+                      placeholder="Ex: Dra. Beatriz Santos"
+                      className="w-full min-h-[44px] bg-white border border-[#D8CEBF] rounded-xl px-3 py-2 text-xs text-[#1E1B17] focus:outline-none focus:border-[#3E674B]"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="reviewer-registry"
+                      className="text-xs font-lexend font-bold text-[#1E1B17] block mb-1"
+                    >
+                      Registro Profissional (CRMT / CREFITO / CRP / CRM) *
+                    </label>
+                    <input
+                      id="reviewer-registry"
+                      type="text"
+                      value={reviewerRegistry}
+                      onChange={(e) => setReviewerRegistry(e.target.value)}
+                      placeholder="Ex: CRMT 0482/SP"
+                      className="w-full min-h-[44px] bg-white border border-[#D8CEBF] rounded-xl px-3 py-2 text-xs text-[#1E1B17] focus:outline-none focus:border-[#3E674B]"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="reviewer-note"
+                    className="text-xs font-lexend font-bold text-[#1E1B17] block mb-1"
+                  >
+                    Observações adicionais da revisão (opcional)
+                  </label>
+                  <input
+                    id="reviewer-note"
+                    type="text"
+                    value={reviewerNote}
+                    onChange={(e) => setReviewerNote(e.target.value)}
+                    placeholder="Notas complementares do profissional revisor..."
+                    className="w-full min-h-[44px] bg-white border border-[#D8CEBF] rounded-xl px-3 py-2 text-xs text-[#1E1B17] focus:outline-none focus:border-[#3E674B]"
+                  />
+                </div>
+
+                <label className="flex items-start gap-3 p-3 rounded-xl bg-amber-50/80 border border-amber-300 cursor-pointer min-h-[44px]">
+                  <input
+                    type="checkbox"
+                    checked={confirmedReview}
+                    onChange={(e) => setConfirmedReview(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 rounded accent-[#21432D] shrink-0"
+                  />
+                  <span className="text-xs text-[#1E1B17] leading-relaxed">
+                    Declaro que revisei integralmente o conteúdo gerado com apoio de IA, ajustei os parâmetros clínicos conforme necessário e assino este laudo como profissional responsável.
+                  </span>
+                </label>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleSaveDraftEdits}
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#D8CEBF] text-xs font-lexend font-semibold text-[#1E1B17] hover:bg-[#F2EFEB] transition-colors cursor-pointer"
+                  >
+                    Salvar Edições no Rascunho
+                  </button>
+                  <button
+                    type="submit"
+                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#21432D] text-white text-xs font-lexend font-bold hover:bg-[#183322] transition-colors shadow-sm cursor-pointer"
+                  >
+                    Confirmar Revisão e Finalizar Laudo
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="p-4 rounded-2xl bg-[#E8F3EA] border border-[#7CA787] text-xs text-[#21432D] space-y-1">
+                <p className="font-lexend font-bold">
+                  Assinatura Técnica Confirmada: {clinicalReport?.revisao_profissional?.revisado_por}
+                </p>
+                <p>
+                  Registro Profissional: <strong>{clinicalReport?.revisao_profissional?.registro_profissional}</strong>
+                </p>
+                {clinicalReport?.revisao_profissional?.revisado_em_iso && (
+                  <p>
+                    Data/Hora da Confirmação:{' '}
+                    <strong>
+                      {new Date(clinicalReport.revisao_profissional.revisado_em_iso).toLocaleString('pt-BR')}
+                    </strong>
+                  </p>
+                )}
+                {clinicalReport?.revisao_profissional?.observacao_revisao && (
+                  <p className="pt-1 text-[#414942]">
+                    Nota do revisor: {clinicalReport.revisao_profissional.observacao_revisao}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+
           {/* Bottom Export Action Footer */}
           <div className="p-6 rounded-[2rem] bg-[#21432D] text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
             <div>
               <h4 className="font-lexend font-bold text-base text-white">
-                Exportar Laudo Oficial para o Prontuário ou Família
+                {isDraft
+                  ? 'Exportar Rascunho em PDF (Aguardando Revisão)'
+                  : 'Exportar Laudo Oficial Revisado para o Prontuário ou Família'}
               </h4>
               <p className="text-xs text-[#A5D1AF]">
-                Documento de 2 páginas com certificação NMT, telemetria completa, recomendações e assinatura clínica.
+                {isDraft
+                  ? 'O PDF será marcado como RASCUNHO gerado com apoio de IA até a confirmação e assinatura acima.'
+                  : 'Documento revisado com telemetria completa, recomendações NMT e assinatura do profissional responsável.'}
               </p>
             </div>
             <button
               onClick={handleExportPDF}
               disabled={isExportingPdf}
-              className="px-5 py-2.5 rounded-xl bg-white text-[#21432D] text-xs font-lexend font-bold hover:bg-[#FAF5EE] transition-all flex items-center gap-2 shrink-0 shadow-xs cursor-pointer disabled:opacity-75"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-white text-[#21432D] text-xs font-lexend font-bold hover:bg-[#FAF5EE] transition-all flex items-center gap-2 shrink-0 shadow-xs cursor-pointer disabled:opacity-75"
             >
               <FileDown className="w-4 h-4 text-[#3E674B]" />
-              <span>{isExportingPdf ? 'Gerando Laudo PDF...' : 'Baixar Laudo Clínico (PDF)'}</span>
+              <span>
+                {isExportingPdf
+                  ? 'Gerando Laudo PDF...'
+                  : isDraft
+                    ? 'Baixar Rascunho (PDF)'
+                    : 'Baixar Laudo Finalizado (PDF)'}
+              </span>
             </button>
           </div>
         </div>

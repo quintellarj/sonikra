@@ -223,6 +223,15 @@ export interface ClinicalReportSchema {
   };
   timestamp_geracao?: string;
   motor_ia?: string;
+  gerado_por_ia?: boolean;
+  status_revisao?: 'rascunho' | 'revisado_e_assinado';
+  aviso_ia?: string;
+  revisao_profissional?: {
+    revisado_por: string;
+    registro_profissional: string;
+    revisado_em_iso: string;
+    observacao_revisao?: string;
+  };
 }
 
 export interface HistoricalSessionLatency {

@@ -765,7 +765,7 @@ export const LiveAcousticConsole: React.FC<LiveAcousticConsoleProps> = ({
 
                 <div className="p-3 bg-white/90 rounded-xl border border-amber-200 text-xs text-amber-950">
                   <strong className="block font-lexend mb-1 text-[#3E674B]">Proposta do Gemini Clinical NMT:</strong>
-                  Reduzir andamento para <strong>58 BPM</strong>, aplicar <strong>Modo Dórico Suave</strong>, diminuir o teto para <strong>60 dBA</strong> e aumentar o envelope de ataque para <strong>95ms</strong> (atenuação de transientes).
+                  Reduzir andamento para <strong>58 BPM</strong>, aplicar <strong>Modo Dórico Suave</strong>, diminuir o teto digital de referência para <strong>60 dBA</strong> (o volume real depende do aparelho e do fone) e aumentar o envelope de ataque para <strong>95ms</strong> (atenuação de transientes).
                 </div>
 
                 <div className="pt-2 flex items-center gap-3">
