@@ -1,2 +1,218 @@
-# Resonare
-# Resonare — Sistema de Telemetria e Modulação Acústica em Musicoterapia Neurológica (NMT)  Plataforma integrada de tecnologia em saúde (*HealthTech / Neuroreabilitação*) desenvolvida para acompanhamento clínico, modulação acústica em tempo real, prescrição adaptativa baseada em IA e salvaguardas sensoriais para pacientes neurodivergentes (TEA, TDAH, Síndrome de Down, Paralisia Cerebral e Transtornos do Processamento Auditivo).  ---  ## 1. NOME DO PROJETO **Resonare — Telemetria e Modulação Acústica NMT**   *Clinical Music Care Platform (v2.4)*  ---  ## 2. OBJETIVO O Resonare tem como propósito fornecer uma infraestrutura terapêutica digital e auditável para clínicas, terapeutas autônomos, escolas especiais (APAEs) e famílias: - **Telemetria neuromotora de alta precisão:** mensuração de latência motora (ms), precisão rítmica e desvio padrão de toque. - **Salvaguardas acústicas ativas:** teto protetivo rigoroso de pressão sonora ($\le 65\text{ dBA}$), envelope de ataque acústico suave para prevenir sobrecarga sensorial no nervo auditivo/trigêmeo e botão de Pausa Sensorial imediata. - **Prado Sensorial Musical:** interface tátil adaptada para praticantes e crianças com 20 a 30 timbres terapêuticos catalogados em escalas pentatônicas seguras e modo descanso com respiração guiada. - **Prescrição dinâmica assistida por IA:** integração com o Google Gemini para geração de laudos em JSON estruturado com justificativas fundamentadas em Musicoterapia Neurológica (Thaut et al.). - **Conformidade com a LGPD (Art. 11):** governança e proteção de dados sensíveis de saúde com segregação de acesso baseada em papéis (RBAC) e anonimização de dados.  ---  ## 3. STACK TECNOLÓGICA  ### Frontend - **Framework & Biblioteca:** React 19 (`react`, `react-dom`) - **Linguagem:** TypeScript - **Estilização & Design System:** Tailwind CSS v4, Vanilla CSS com tokens *Harmonic Sanctuary* e Atkinson Hyperlegible (desenhada pelo Braille Institute) - **Visualização de Dados:** Recharts 3 - **Animações & Gestos:** Motion (`motion`) - **Ícones:** Lucide React - **Exportação de Documentos:** jsPDF (geração cliente de prontuários clínicos em formato PDF) - **Bundler:** Vite 8  ### Backend / Servidor de Aplicação - **Runtime:** Node.js (v20+ recomendado) - **Servidor HTTP:** Express 4 - **Execução em Desenvolvimento:** `tsx` - **Empacotador do Servidor:** `esbuild` - **Inteligência Artificial:** `@google/genai` (SDK oficial do Google GenAI) - **Comunicação de E-mail:** Módulo nativo TLS/SMTP (Gmail com TLS direto na porta 465), com suporte a Resend API e Brevo API - **Compressão de Rede:** Módulo nativo `zlib` com suporte dinâmico a Brotli (`br`) e Gzip  ### Banco de Dados & Infraestrutura de Nuvem - **Banco de Dados:** Supabase (PostgreSQL 15+) - **Segurança no Banco:** Row Level Security (RLS) habilitado em todas as tabelas - **Protocolo de Acesso:** PostgREST via `@supabase/supabase-js`  ---  ## 4. ESTRUTURA DO PROJETO  ```text Musicoterapia/ ├── 01_schema.sql                       # DDL: tabelas, enums, relacionamentos e RLS ├── 02_seed.sql                         # Carga inicial de demonstração clínica ├── 03_functions_views.sql              # Views analíticas e funções agregadoras ├── 04_lgpd_instituicoes_e_novos_pacientes.sql # Isolamento multi-institucional e LGPD ├── app.js                              # Ponto de entrada padrão para cPanel / SuperDomínios ├── server.ts                           # Servidor Express com APIs, segurança, SMTP e proxy Vite ├── server.js                           # Bundle de produção do servidor gerado pelo esbuild ├── package.json                        # Manifesto de dependências e scripts oficiais ├── tsconfig.json                       # Configurações do compilador TypeScript ├── vite.config.ts                      # Configuração do Vite e plugins React / Tailwind ├── index.html                          # Documento HTML principal com metadados SEO/OG ├── backups/                            # Diretório de cópias de segurança e histórico de auditorias ├── public/                             # Arquivos estáticos servidos diretamente (áudios, logos) └── src/     ├── App.tsx                         # Roteamento central e gerenciamento de modais     ├── index.css                       # Tokens do design system, métricas de fonte e acessibilidade     ├── components/                     # Componentes de interface do usuário     │   ├── HeaderNav.tsx               # Barra de navegação unificada, status dBA e Pausa Suave     │   ├── ClinicalDashboard.tsx       # Painel clínico principal do terapeuta (SOAP, coorte)     │   ├── PradoSensorial.tsx          # Tablet interativo de estimulação tátil e sonora     │   ├── ModulationConsole.tsx       # Console de modulação acústica em tempo real     │   ├── FamilyPortal.tsx            # Portal familiar (Home Edition) com rotinas circadianas     │   ├── LandingPage.tsx             # Página inicial institucional e formulário de solicitação     │   ├── LoginModal.tsx              # Modal acessível de autenticação com Focus Trap     │   ├── SettingsModal.tsx           # Modal de acessibilidade visual e conexão Supabase     │   ├── TherapistNotificationCenter.tsx # Central de notificações em tempo real     │   └── ...                         # Gráficos de telemetria e laudos complementares     ├── context/     │   ├── AccessibilityContext.tsx    # Estados de alto contraste, espaçamento e escala     │   ├── AuthContext.tsx             # Sessão do usuário, papéis (RBAC) e conexão Supabase     │   └── ClinicalContext.tsx         # Telemetria, prescrição dinâmica e motor de áudio     ├── lib/     │   ├── soundEngine.ts              # Síntese sonora Web Audio API (escalas pentatônicas e envelopes)     │   └── supabaseClient.ts           # Cliente singleton e testador de conexão Supabase     ├── types/                          # Interfaces e definições de tipos TypeScript     └── utils/         └── clinicalPdfExport.ts        # Utilitário de formatação de laudos em PDF ```  ---  ## 5. PRÉ-REQUISITOS - **Node.js:** versão 20.x ou superior (compatível com Node 22.x LTS). - **Gerenciador de Pacotes:** `npm` (versão 9+ ou 10+) ou `bun`. - **Navegador Moderno:** Chrome, Edge, Firefox ou Safari com suporte à Web Audio API e Web Speech/Vibration APIs. - **Acesso à Internet:** para chamadas da API Gemini e conectividade com o banco Supabase (caso configurado).  ---  ## 6. INSTALAÇÃO  1. Clone o repositório ou acerte o diretório do projeto:    ```bash    cd musicoterapia-codigo    ```  2. Instale as dependências declaradas:    ```bash    npm install    ```  ---  ## 7. DESENVOLVIMENTO LOCAL  1. Configure as variáveis de ambiente criando o arquivo `.env` a partir do modelo:    ```bash    cp .env.example .env    ```  2. Inicie o servidor de desenvolvimento:    ```bash    npm run dev    ```  3. Acesse a aplicação no seu navegador:    ```text    http://localhost:3000/    ```  > **Nota Operacional:** O comando `npm run dev` executa `tsx server.ts`, que sobe a API Express e incorpora os middlewares do Vite com Hot Module Replacement (HMR) na mesma porta (`3000`).  ---  ## 8. VARIÁVEIS DE AMBIENTE  As variáveis são carregadas automaticamente pelo arquivo `.env` via `dotenv`:  | Variável | Obrigatória | Padrão | Descrição | | :--- | :---: | :--- | :--- | | `PORT` | Não | `3000` | Porta TCP do servidor HTTP Express. | | `APP_URL` | Não | `http://localhost:3000` | URL pública onde a aplicação está hospedada. | | `NODE_ENV` | Não | `development` | Modo de execução (`development` ou `production`). | | `GEMINI_API_KEY` | Sim (p/ IA) | — | Chave de API do Google AI Studio para análise de telemetria NMT. | | `VALIDACAO_EMAIL` | Não | `marioquintella7@gmail.com` | E-mail da clínica que recebe os pedidos institucionais. | | `GMAIL_APP_USER` | Opcional | — | Conta Gmail de serviço para envio automático via SMTP TLS (porta 465). | | `GMAIL_APP_PASSWORD` | Opcional | — | Senha de aplicativo do Google (16 caracteres sem espaços). | | `RESEND_API_KEY` | Opcional | — | Chave de API do provedor Resend para envio transacional de e-mails. | | `BREVO_API_KEY` | Opcional | — | Chave de API do provedor Brevo (Sendinblue) para envio transacional. | | `EMAIL_FROM` | Opcional | — | Remetente configurado para provedores de e-mail (ex: `contato@resonare.com.br`). | | `VITE_SUPABASE_URL` | Opcional | — | URL pública do projeto Supabase para o cliente frontend. | | `VITE_SUPABASE_ANON_KEY` | Opcional | — | Chave pública `anon` do Supabase para o frontend. | | `SUPABASE_URL` | Opcional | — | URL do projeto Supabase para requisições do servidor Express. | | `SUPABASE_ANON_KEY` | Opcional | — | Chave `anon` do Supabase para persistência de pedidos via server. | | `SUPABASE_SERVICE_ROLE_KEY` | Opcional | — | Chave administrativa `service_role` (uso restrito do backend). |  ---  ## 9. BANCO DE DADOS  O sistema pode operar em dois modos: 1. **Modo Demonstração Integrado:** Funciona sem qualquer configuração de banco, utilizando dados clínicos pré-carregados e armazenamento no `localStorage` do navegador. 2. **Modo Supabase PostgreSQL (Produção):** Persistência remota de prontuários, sessões, prescrições e pedidos institucionais.  ### Ordem de Execução dos Scripts SQL no Supabase Caso conecte a um projeto Supabase próprio, acesse o **SQL Editor** do painel do Supabase e execute os scripts na seguinte ordem:  1. **`01_schema.sql`**: Cria as tabelas `pacientes`, `sessoes_clinicas`, `telemetria_toques`, `prescricoes_musicais`, `laudos_clinicos_ia`, `perfis_usuarios` e as regras de Row Level Security (RLS). 2. **`02_seed.sql`**: Insere pacientes de referência (ex: Lucas Silva, Sofia Mendes) e coortes de neuroreabilitação para teste. 3. **`03_functions_views.sql`**: Cria as views analíticas para agregação de latência e cálculo do escore IREM. 4. **`04_lgpd_instituicoes_e_novos_pacientes.sql`**: Aplica as políticas de conformidade LGPD e isolamento multi-institucional (clínica vs. escola).  ---  ## 10. APIS E ENDPOINTS DO SERVIDOR  ### 1. `POST /api/solicitar-servico` - **Finalidade:** Recebe formulários de solicitação de implantação clínica da Landing Page. - **Segurança:** Rate limiter ativo (máximo de 5 requisições a cada 5 minutos por IP) e proteção CSRF. - **Ações:**   - Gera ticket de protocolo (`REQ-YYYYMM-XXXX`).   - Envia dossiê completo para o e-mail da clínica (`VALIDACAO_EMAIL`).   - Envia e-mail de confirmação ao solicitante.   - Grava registro na tabela `solicitacoes_servico_piloto` no Supabase (se configurado).   - Registra logs mascarados no console sem expor dados pessoais (LGPD).  ### 2. `POST /api/gemini/analisar-telemetria` - **Finalidade:** Análise clínica automatizada via modelo Gemini 3.8 Flash NMT Specialist. - **Segurança:**   - Rate limiter ativo (máximo de 15 requisições por minuto).   - Autorização obrigatória de papel clínico: exige cabeçalho `x-resonare-role: terapeuta` ou `x-resonare-role: admin` (ou token Bearer). - **Payload de Entrada:** Objeto JSON contendo paciente, telemetria (latência motora, desvio padrão), notas do terapeuta e prescrição ativa. - **Retorno:** JSON estruturado estrito em conformidade com o schema clínico (análise comportamental, autorregulação e prescrição musical). - **Resiliência:** Se a API do Google estiver indisponível ou sem chave, retorna HTTP 502 com `is_fallback: true` e laudo clínico seguro estruturado sem travar o painel do terapeuta.  ### 3. `GET *` (Rotas SPA) - Em desenvolvimento: roteado pelo middleware do Vite. - Em produção: serve arquivos estáticos compilados da pasta `dist/` com cabeçalhos de cache otimizados (`Cache-Control: public, max-age=31536000` para assets imutáveis e `no-cache` para `index.html`) e compressão automática Brotli/Gzip.  ---  ## 11. COMANDOS SUPORTADOS  Todos os comandos são executados a partir da raiz do projeto:  ```bash # Iniciar ambiente de desenvolvimento (API Express + Vite HMR na porta 3000) npm run dev  # Compilar frontend e backend para produção npm run build  # Compilar apenas os assets do frontend com Vite (gera pasta dist/) npm run build:client  # Compilar apenas o servidor Node.js com esbuild (gera server.js) npm run build:server  # Iniciar o servidor em produção usando o arquivo app.js npm start  # Iniciar em modo dev (atalho alternativo) npm run start:dev  # Visualizar build estático local com o servidor de pré-visualização do Vite npm run preview  # Remover artefatos de compilação antigos (dist/ e server.js) npm run clean  # Executar verificação estática de tipos TypeScript sem gerar arquivos npm run lint ```  ---  ## 12. TESTES E VALIDAÇÃO  A validação de integridade e qualidade do projeto deve ser executada com os seguintes passos:  1. **Verificação de Tipos TypeScript (Linting):**    ```bash    npm run lint    ```    Valida todo o código de `src/` e `server.ts` contra o `tsconfig.json`.  2. **Teste de Build de Produção:**    ```bash    npm run build    ```    Garante que o empacotamento do Vite e o bundle do esbuild concluem sem erros de sintaxe ou dependências ausentes.  3. **Teste de Conectividade do Supabase:**    - Acesse o modal de **Configurações & Acessibilidade** (ícone de engrenagem no cabeçalho ou atalho).    - Insira a URL e a Anon Key do seu projeto.    - Clique em **"Testar Conexão"** para validar latência e status HTTP em tempo real.  4. **Teste de Regressão de Segurança e Rotas:**    - Teste de chamada sem autorização para a rota clínica:      ```bash      curl -i -X POST http://localhost:3000/api/gemini/analisar-telemetria -H "Content-Type: application/json" -d "{}"      ```      *Resultado esperado:* Código HTTP `403 Forbidden` (`CLINICAL_ROLE_REQUIRED`).  ---  ## 13. PROCESSO DE BUILD  Para gerar os arquivos otimizados para produção:  ```bash npm run build ```  Este comando executa em sequência: 1. `npm run build:client`: O Vite minifica o HTML, compila os estilos Tailwind CSS v4, otimiza o código React e gera os bundles na pasta `dist/`. 2. `npm run build:server`: O `esbuild` agrupa o `server.ts` em formato ECMAScript Module (`--format=esm`) para `server.js`, mantendo os pacotes do `node_modules` externos (`--packages=external`).  ---  ## 14. DEPLOY EM PRODUÇÃO  ### Opção A: Hospedagem cPanel / SuperDomínios (Recomendada) A raiz do projeto inclui o arquivo `app.js`, estruturado para integração nativa com o **"Setup Node.js App"** do cPanel:  1. No cPanel, crie uma aplicação Node.js:    - **Node.js version:** `20.x` (ou superior).    - **Application mode:** `Production`.    - **Application root:** pasta do projeto (ex: `public_html/resonare` ou subdomínio).    - **Application startup file:** `app.js`. 2. Faça o upload dos arquivos do projeto (ou utilize git clone no servidor). 3. Execute no terminal do cPanel:    ```bash    npm install    npm run build    ``` 4. Configure as variáveis de ambiente na seção "Environment variables" da interface do cPanel (ou via arquivo `.env`). 5. Clique em **"Restart Application"**.  ### Opção B: Servidor VPS / Dedicado (Linux com PM2 ou Docker) 1. Instale o Node.js v20+ e o PM2 globalmente:    ```bash    npm install -g pm2    ``` 2. No diretório do projeto, instale as dependências e faça o build:    ```bash    npm install    npm run build    ``` 3. Inicie o processo com PM2:    ```bash    pm2 start server.js --name "resonare" --env NODE_ENV=production    pm2 save    ```  ---  ## 15. SEGURANÇA E CONFORMIDADE  O Resonare incorpora padrões defensivos baseados no **OWASP Top 10** e nas diretrizes da **LGPD (Lei Geral de Proteção de Dados - Lei nº 13.709/2018, Art. 11)**:  1. **Cabeçalhos de Proteção HTTP (Server-side):**    - `X-Content-Type-Options: nosniff`: impede ataques de MIME-sniffing.    - `X-Frame-Options: SAMEORIGIN`: previne ataques de Clickjacking.    - `X-XSS-Protection: 1; mode=block`: defesa legada ativada para navegadores antigos.    - `Referrer-Policy: strict-origin-when-cross-origin`: protege metadados de tráfego.    - `Permissions-Policy: camera=(), microphone=(), geolocation=()`: desativa sensores desnecessários. 2. **Proteção CSRF (Cross-Site Request Forgery):**    - Middleware ativo inspeciona os cabeçalhos `Origin` e `Host` em todas as mutações (`POST`). 3. **Controle de Taxa de Requisições (Rate Limiting):**    - Limite estrito em memória por IP para evitar ataques de negação de serviço e sobrecarga de IA. 4. **Sanitização Contra Injeção e XSS:**    - Função utilitária `escapeHtml` para codificação de caracteres especiais em templates de e-mail. 5. **Logs de Servidor Mascarados (Data Masking):**    - E-mails e telefones são sanitizados antes da gravação em stdout (`maskEmail`, `maskPhone`). 6. **Segregação de Papéis (RBAC):**    - Papéis suportados: `admin`, `terapeuta`, `tutor` e `aluno`. Prontuários e laudos exigem perfil clínico ativo.  ---  ## 16. POLÍTICA E PROCEDIMENTOS DE BACKUP  1. **Backups Locais de Código e Auditoria:**    - Diretório `backups/`: armazena snapshots datados antes de refatorações ou auditorias críticas. 2. **Backup do Banco de Dados Supabase:**    - O Supabase realiza backups automáticos diários em planos pagos.    - Para backup manual dos dados, acesse o painel do projeto em **Database > Backups** ou exporte o dump via CLI:      ```bash      supabase db dump -f backup_supabase_$(date +%Y%m%d).sql      ``` 3. **Segurança de Credenciais:**    - O arquivo `.env` nunca deve ser incluído em controle de versão público. Mantenha uma cópia de segurança em cofre de chaves cifrado.  ---  ## 17. TROUBLESHOOTING (SOLUÇÃO DE PROBLEMAS)  | Sintoma | Causa Mais Provável | Procedimento de Resolução | | :--- | :--- | :--- | | **Erro `EADDRINUSE` na inicialização** | A porta `3000` já está sendo utilizada por outro processo. | Defina outra porta na variável de ambiente (ex: `PORT=3001 npm run dev`) ou finalize o processo anterior. | | **Página em branco ou 404 em produção** | A pasta `dist/` não foi compilada antes de iniciar `server.js`. | Execute `npm run build` para compilar o frontend com Vite antes de subir a produção. | | **Erro 502 ao gerar laudo com IA** | Chave `GEMINI_API_KEY` ausente ou inválida. | O sistema entra automaticamente em modo de fallback seguro exibindo dados clínicos de referência; para análise ao vivo, adicione a chave no `.env`. | | **"Modo Demonstração" ativo no cabeçalho** | Variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` não preenchidas. | Comportamento normal quando o banco remoto não está configurado. Insira as credenciais no `.env` ou pelo modal de Configurações. | | **Falha no envio de e-mails de solicitação** | Credenciais SMTP ou chave de API ausentes/incorretas. | Se usar Gmail, certifique-se de usar **Senha de Aplicativo** (16 caracteres) e não a senha pessoal. Como alternativa, utilize `RESEND_API_KEY` ou `BREVO_API_KEY`. | | **Erro de compilação TypeScript (`npm run lint`)** | Incompatibilidade de tipos após adição de novos componentes. | Execute `npm run lint` para verificar o arquivo exato e linha com inconsistência. |  ---  ## 18. MANUTENÇÃO PERIÓDICA  - **Limpeza de Build:**   ```bash   npm run clean   ```   Executar antes de novos releases para remover artefatos obsoletos. - **Auditoria de Vulnerabilidades de Dependências:**   ```bash   npm audit   ``` - **Revisão de Registros de Auditoria Clínica:**   Consultar periodicamente a view de logs no painel do terapeuta (`activeView: session_log`) para conferência de saturação acústica e aderência semanal.  ---  ## 19. CONTATOS E CONFIGURAÇÕES OFICIAIS  - **E-mail Oficial da Clínica / Suporte Técnico:** `marioquintella7@gmail.com` - **Responsabilidade Técnica:** Musicoterapia Neurológica e Engenharia de Software Aplicada à Saúde. - **Repositório e Arquivos de Configuração Central:**   - Configuração do Servidor: `server.ts`   - Variáveis de Ambiente: `.env` (baseado em `.env.example`)   - Configurações do Vite: `vite.config.ts`  ---  ## 20. CHECKLIST FINAL DE OPERAÇÃO E ENTREGA  - [x] Dependências instaladas e compatíveis com Node 20+ (`npm install`). - [x] Verificação de tipos TypeScript aprovada sem erros (`npm run lint`). - [x] Build de frontend e bundle do servidor gerados com sucesso (`npm run build`). - [x] Variáveis de ambiente configuradas no arquivo `.env` local. - [x] Cabeçalhos de segurança HTTP e proteção CSRF ativos em `server.ts`. - [x] Compressão de rede Brotli e Gzip funcional para assets estáticos. - [x] Modais operando com acessibilidade WCAG (Focus Trap, tecla Escape e papéis semânticos). - [x] Modos de acessibilidade (Alto Contraste e Espaçamento Relaxado) disponíveis em `index.css`. - [x] Limiter protetivo de pressão sonora configurado para $\le 65\text{ dBA}$ com botão de Pausa Suave. - [x] Formulário institucional da Landing Page com validação e busca ViaCEP funcionando. - [x] Laudos clínicos em PDF exportados via cliente com `jsPDF`. - [x] Ponto de entrada `app.js` configurado e pronto para hospedagem cPanel / SuperDomínios.
+# Resonare — Sistema de Telemetria e Modulação Acústica em Musicoterapia Neurológica (NMT)
+
+Plataforma integrada de tecnologia em saúde (*HealthTech / Neuroreabilitação*) desenvolvida para acompanhamento clínico, modulação acústica em tempo real, rascunhos de laudos assistidos por IA com revisão profissional obrigatória e salvaguardas sensoriais para pacientes neurodivergentes (TEA, TDAH, Síndrome de Down, Paralisia Cerebral e Transtornos do Processamento Auditivo).
+
+---
+
+## 1. Visão Geral
+
+**Resonare — Telemetria e Modulação Acústica NMT** (*v2.5.0*)
+
+- **Telemetria neuromotora e resiliência offline:** captura de latência motora (ms), desvio rítmico e precisão de sincronia, com fila local em **IndexedDB** e sincronização automática via `POST /api/telemetry` quando a conexão retorna.
+- **Salvaguardas acústicas transparentes:** limitador digital de referência configurado para teto de 65 dBA (com aviso explícito de que o volume real depende do dispositivo, volume do sistema operacional e fone de ouvido), envelope de ataque suave e botão de **Pausa Suave** imediata.
+- **Prado Sensorial Musical:** interface tátil acessível (WCAG, alvos mínimos de 44×44 px, alto contraste e modo espaçamento relaxado) com escalas pentatônicas, timbres terapêuticos, respiração guiada e comunicador CAA.
+- **IA clínica server-side com revisão profissional:** integração exclusiva pelo backend com Google Gemini (`GEMINI_MODEL` configurável), gerando todo laudo inicialmente como **RASCUNHO** sujeito à edição, revisão e confirmação do profissional responsável antes da finalização e exportação em PDF.
+- **Conformidade LGPD (Art. 11):** autenticação por JWT do Supabase validada no servidor, controle de acesso baseado em papéis (RBAC), políticas RLS restritivas por vínculo autorizado, trilha de auditoria clínica imutável (`05_auditoria.sql`) e logs estruturados com redação automática de dados pessoais.
+
+---
+
+## 2. Stack Tecnológica Real
+
+### Frontend
+- **Bundler e Dev Server:** Vite 8 (`vite`)
+- **UI & Roteamento:** React 19 (`react`, `react-dom`) + React Router 7 (`react-router-dom`) com URLs reais e guarda RBAC
+- **Linguagem:** TypeScript 7 (`tsc --noEmit`)
+- **Estilização & Acessibilidade:** Tailwind CSS v4 (`@tailwindcss/vite`), design system *Harmonic Sanctuary* e fontes *Atkinson Hyperlegible* / *Lexend*
+- **Áudio & Síntese:** Web Audio API (`src/audio/soundEngine.ts`) e Tone.js (`tone`)
+- **Visualização & Documentos:** Recharts 3 (`recharts`), Motion (`motion`), Lucide React (`lucide-react`), jsPDF (`jspdf`)
+- **Armazenamento Offline:** IndexedDB nativo (`src/lib/offlineTelemetryDb.ts`)
+
+### Backend / Servidor de Aplicação
+- **Runtime:** Node.js 20+ (CI validado em Node 22)
+- **Servidor HTTP:** Express 4 (`server.ts`, empacotado para produção em `server.js` via `esbuild` — não versionado no Git)
+- **Execução em Desenvolvimento:** `tsx server.ts` (API Express + middleware Vite HMR na mesma porta)
+- **Inteligência Artificial:** `@google/genai` (exclusivo no servidor; a chave `GEMINI_API_KEY` nunca é exposta ao navegador)
+- **Rate Limit & Observabilidade:** Redis via `ioredis` (quando `REDIS_URL` estiver configurada) com fallback automático em memória; logs estruturados JSON sem PII; integração opcional com Sentry (`@sentry/node`) via `SENTRY_DSN`
+- **E-mail Transacional:** SMTP TLS direto (Gmail), Resend API ou Brevo API (`src/server/email.ts`)
+- **Testes Automatizados:** Vitest 5 (`vitest`) + Supertest (`supertest`)
+
+### Banco de Dados
+- **Banco:** Supabase (PostgreSQL com Row Level Security — RLS)
+- **Scripts SQL oficiais (raiz do repositório):** `01_schema.sql` a `05_auditoria.sql`
+
+> **Nota:** Este projeto **não** utiliza Next.js nem Prisma. Toda a interface é servida como SPA React via Vite e as rotas de API são atendidas pelo servidor Express em `server.ts`.
+
+---
+
+## 3. Estrutura do Projeto
+
+```text
+Resonare Release/
+├── 01_schema.sql                               # Tabelas principais, enums, índices e RLS
+├── 02_seed.sql                                 # Carga inicial de referência
+├── 03_functions_views.sql                      # Views (security_invoker) e funções analíticas
+├── 04_lgpd_instituicoes_e_novos_pacientes.sql  # Isolamento multi-institucional e RLS LGPD
+├── 05_auditoria.sql                            # Tabela imutável auditoria_clinica + triggers + RLS
+├── .github/workflows/ci.yml                    # Pipeline GitHub Actions (lint, test, build)
+├── app.js                                      # Ponto de entrada para hospedagem cPanel / Node
+├── server.ts                                   # Bootstrap Express, /health, /robots.txt, /sitemap.xml e SPA
+├── vite.config.ts                              # Build Vite 8, code-splitting e injeção dinâmica de APP_URL
+├── vitest.config.ts                            # Configuração da suíte de testes Vitest
+├── index.html                                  # HTML principal com SEO/OG/JSON-LD dinâmico via APP_URL
+├── public/                                     # Assets estáticos (favicon.svg, og-image.svg, templates SEO)
+└── src/
+    ├── main.tsx                                # Montagem React com BrowserRouter
+    ├── App.tsx                                 # Rotas React Router, ProtectedRouteGuard (RBAC) e modais
+    ├── routes.ts                               # Mapa central de URLs reais e permissões por papel
+    ├── audio/soundEngine.ts                    # Motor único de síntese Web Audio API e limitador
+    ├── i18n/                                   # Sistema único de internacionalização (pt, en, es, fr)
+    ├── context/
+    │   ├── AuthContext.tsx                     # Sessão Supabase + modo demo restrito a DEV
+    │   ├── ClinicalContext.tsx                 # Estado clínico, URL sync, telemetria offline e laudos
+    │   └── AccessibilityContext.tsx            # Alto contraste, espaçamento relaxado e escala
+    ├── lib/
+    │   ├── supabaseClient.ts                   # Cliente Supabase + getAuthHeaders()
+    │   ├── offlineTelemetryDb.ts               # Fila IndexedDB e sincronização automática de telemetria
+    │   └── gemini/                             # Config unificada (GEMINI_MODEL) e proxy client → server
+    ├── services/geminiService.ts               # Proxy cliente para /api/gemini/analisar-telemetria
+    ├── server/
+    │   ├── auth.ts                             # requireClinicalRole (JWT Supabase) + recordClinicalAudit
+    │   ├── security.ts                         # Headers HTTP, compressão Brotli/Gzip, CORS e CSRF
+    │   ├── rateLimit.ts                        # Rate limiter Redis (REDIS_URL) com fallback em memória
+    │   ├── logger.ts                           # Logger JSON estruturado com redação de PII
+    │   ├── observability.ts                    # Inicialização condicional do Sentry com filtro LGPD
+    │   ├── email.ts                            # Templates sanitizados e envio SMTP / Resend / Brevo
+    │   ├── seo.ts                              # Geração dinâmica de robots.txt e sitemap.xml via APP_URL
+    │   └── routes/                             # serviceRequest.ts, clinicalAi.ts, telemetry.ts
+    ├── components/                             # Vistas modulares (clinical-dashboard/, prado-sensorial/, landing/, user-management/, etc.)
+    ├── utils/clinicalPdfExport.ts              # Exportação PDF (com marca d'água/aviso de RASCUNHO IA)
+    └── tests/                                  # Suítes Vitest (clinicalAuth, clinicalSuite, telemetryAndAcoustic, offlineTelemetry, routesAndSeo)
+```
+
+---
+
+## 4. Instalação e Desenvolvimento Local
+
+### Pré-requisitos
+- **Node.js:** v20+ (recomendado v22 LTS)
+- **npm:** v9+
+
+### Passos
+```bash
+# 1. Instalar dependências
+npm install
+
+# 2. Copiar o modelo de variáveis de ambiente e preencher os valores
+cp .env.example .env
+
+# 3. Iniciar servidor Express + Vite HMR em http://localhost:3000
+npm run dev
+```
+
+---
+
+## 5. Variáveis de Ambiente
+
+Todas as credenciais, e-mails de destino e URLs devem ser configurados exclusivamente via `.env` ou painel de variáveis do ambiente de deploy (nunca commitados no repositório):
+
+| Variável | Obrigatória | Padrão | Descrição |
+| :--- | :---: | :--- | :--- |
+| `PORT` | Não | `3000` | Porta HTTP do servidor Express. |
+| `NODE_ENV` | Não | `development` | Ambiente de execução (`development`, `production` ou `test`). |
+| `APP_URL` | Recomendada | `http://localhost:3000` | URL base pública usada em `canonical`, `og:url`, `og:image`, JSON-LD, `/robots.txt` e `/sitemap.xml`. |
+| `GEMINI_API_KEY` | Sim (p/ IA) | — | Chave da API Google Gemini (uso exclusivo no servidor). |
+| `GEMINI_MODEL` | Não | `gemini-2.5-flash` | Modelo único do Gemini utilizado em todas as rotas de IA clínica. |
+| `VALIDACAO_EMAIL` | Opcional | — | E-mail institucional da clínica que recebe solicitações de implantação. |
+| `GMAIL_USER` / `GMAIL_APP_PASSWORD` | Opcional | — | Credenciais SMTP TLS (senha de aplicativo) para envio de e-mails. |
+| `RESEND_API_KEY` / `BREVO_API_KEY` | Opcional | — | Chaves opcionais para provedores transacionais de e-mail. |
+| `VITE_SUPABASE_URL` | Prod | — | URL do projeto Supabase usada no frontend. |
+| `VITE_SUPABASE_ANON_KEY` | Prod | — | Chave pública `anon` do Supabase usada no frontend. |
+| `SUPABASE_URL` | Prod | — | URL do projeto Supabase usada no servidor Express. |
+| `SUPABASE_ANON_KEY` | Prod | — | Chave `anon` usada no servidor quando aplicável. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Prod | — | Chave `service_role` (exclusiva do backend) para validação de papéis, gravação de auditoria e telemetria. |
+| `REDIS_URL` | Opcional | — | Conexão Redis para rate limiting compartilhado entre instâncias (se ausente, usa fallback em memória). |
+| `SENTRY_DSN` | Opcional | — | DSN do Sentry para rastreamento de erros no servidor (com sanitização LGPD no `beforeSend`). |
+| `SENTRY_TRACES_SAMPLE_RATE` | Opcional | `0.1` | Taxa de amostragem de traces no Sentry (entre `0` e `1`). |
+
+---
+
+## 6. Fluxo de Autenticação, RBAC e Auditoria
+
+1. **Autenticação em Produção:** realizada exclusivamente via Supabase Auth (`POST /auth/v1/token`). O frontend armazena o token de sessão e envia `Authorization: Bearer <jwt>` nas chamadas clínicas por meio de `getAuthHeaders()`.
+2. **Modo Demonstração:** disponível **somente** em desenvolvimento (`import.meta.env.DEV`), sem contas pré-cadastradas ou senhas embutidas no código do navegador, e nunca utilizado como fallback em produção.
+3. **Autorização Server-Side (`requireClinicalRole`):**
+   - Valida o JWT diretamente junto ao Supabase (`supabase.auth.getUser(token)`).
+   - Consulta o papel (`role`) e status ativo do usuário na tabela `public.usuarios`.
+   - Libera acesso apenas para `admin` e `terapeuta` em todas as rotas clínicas (`POST /api/gemini/analisar-telemetria`, `POST /api/ai-assessment`, `POST /api/telemetry` e `GET /api/telemetry`).
+   - Opera em modo *fail-closed* (`401`/`403`) sem token válido e ignora cabeçalhos de papel enviados pelo cliente.
+4. **Roteamento Frontend com RBAC (`src/routes.ts` + `ProtectedRouteGuard`):**
+   - Rotas públicas: `/`, `/planos`, `/servicos/:serviceId`, `/prado-sensorial`.
+   - Rotas de cuidador/família: `/family` (`admin`, `terapeuta`, `tutor`).
+   - Rotas clínicas restritas: `/clinical`, `/modulation`, `/laudo`, `/sessoes`, `/perfil-terapeuta`, `/usuarios`, `/avaliacao-neurofuncional`, `/escolas-apae`, `/pesquisa` (`admin`, `terapeuta`).
+5. **Trilha de Auditoria (`05_auditoria.sql`):**
+   - Registra acessos e mutações em prontuários, sessões, telemetria e laudos tanto via triggers de banco quanto via servidor (`recordClinicalAudit`), em tabela *append-only* legível apenas por `admin`.
+
+---
+
+## 7. Banco de Dados (Supabase PostgreSQL)
+
+Execute os scripts no **SQL Editor** do Supabase nesta ordem:
+
+1. `01_schema.sql` — tabelas base, relacionamentos e RLS inicial.
+2. `02_seed.sql` — dados iniciais de referência.
+3. `03_functions_views.sql` — views com `security_invoker = true` e funções analíticas.
+4. `04_lgpd_instituicoes_e_novos_pacientes.sql` — isolamento multi-institucional e funções auxiliares de RLS sem recursão.
+5. `05_auditoria.sql` — tabela imutável `public.auditoria_clinica`, triggers automáticos de auditoria e política RLS restrita a administradores.
+
+---
+
+## 8. Endpoints do Servidor
+
+| Método | Rota | Autenticação | Finalidade |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/health` | Pública | Healthcheck operacional (uptime, ambiente, status de dependências, store de rate limit e Sentry; sem PII). |
+| `GET` | `/robots.txt` | Pública | Diretivas de rastreamento geradas dinamicamente com `APP_URL`. |
+| `GET` | `/sitemap.xml` | Pública | Mapa XML das rotas públicas gerado dinamicamente com `APP_URL`. |
+| `POST` | `/api/solicitar-servico` | Pública (CSRF + Rate Limit) | Recebe solicitações institucionais, gera protocolo e notifica `VALIDACAO_EMAIL`. |
+| `POST` | `/api/gemini/analisar-telemetria` | JWT (`admin` / `terapeuta`) | Gera rascunho de laudo clínico NMT estruturado via Gemini (`GEMINI_MODEL`). |
+| `POST` | `/api/ai-assessment` | JWT (`admin` / `terapeuta`) | Gera rascunho de avaliação clínica assistida por IA via Gemini (`GEMINI_MODEL`). |
+| `POST` | `/api/telemetry` | JWT (`admin` / `terapeuta`) | Ingere lotes de telemetria motora (online ou sincronizados do IndexedDB) e grava auditoria. |
+| `GET` | `/api/telemetry` | JWT (`admin` / `terapeuta`) | Consulta eventos recentes de telemetria com registro de auditoria. |
+
+---
+
+## 9. Scripts Disponíveis, Testes e CI
+
+```bash
+npm run dev           # Servidor Express + Vite HMR (http://localhost:3000)
+npm run lint          # Verificação estática de tipos TypeScript (tsc --noEmit)
+npm test              # Executa a suíte de testes Vitest + Supertest
+npm run build         # Compila frontend (dist/) e bundle do servidor (server.js)
+npm run build:client  # Apenas build do frontend Vite
+npm run build:server  # Apenas bundle do servidor com esbuild
+npm start             # Inicia a aplicação em produção (node app.js)
+npm run preview       # Pré-visualização local do build estático
+npm run clean         # Remove dist/ e server.js
+```
+
+### Integração Contínua (GitHub Actions)
+O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) executa automaticamente em cada `push` e `pull_request`:
+1. `npm ci`
+2. `npm run lint`
+3. `npm test`
+4. `npm run build`
+
+---
+
+## 10. Build e Deploy em Produção
+
+`dist/` e `server.js` são artefatos gerados no build e estão listados no `.gitignore`.
+
+```bash
+npm ci
+npm run build
+NODE_ENV=production npm start
+```
+
+- **cPanel / Node.js App:** aponte o *startup file* para `app.js`, configure as variáveis de ambiente no painel, execute `npm ci && npm run build` e reinicie a aplicação.
+- **VPS / Container:** defina as variáveis de ambiente (incluindo `APP_URL`, `SUPABASE_*`, `GEMINI_API_KEY` e, opcionalmente, `REDIS_URL` e `SENTRY_DSN`) e execute `node server.js` ou `npm start`.
