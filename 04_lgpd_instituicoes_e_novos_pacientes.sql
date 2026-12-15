@@ -32,6 +32,10 @@ CREATE TABLE IF NOT EXISTS public.instituicoes (
   atualizado_em TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- Garante coluna responsavel_tecnico_id caso a tabela instituicoes já exista de versão anterior
+ALTER TABLE public.instituicoes
+  ADD COLUMN IF NOT EXISTS responsavel_tecnico_id UUID REFERENCES public.usuarios(id) ON DELETE SET NULL;
+
 -- 2. ATUALIZAÇÃO DA TABELA DE PACIENTES PARA CONFORMIDADE LGPD
 ALTER TABLE public.pacientes_alunos
   ADD COLUMN IF NOT EXISTS condicao_perfil VARCHAR(100),
@@ -62,6 +66,10 @@ CREATE TABLE IF NOT EXISTS public.paciente_profissionais_autorizados (
   ativo BOOLEAN DEFAULT TRUE,
   UNIQUE(paciente_id, profissional_usuario_id)
 );
+
+-- Garante coluna profissional_id caso a tabela já exista de versão anterior
+ALTER TABLE public.paciente_profissionais_autorizados
+  ADD COLUMN IF NOT EXISTS profissional_id UUID REFERENCES public.usuarios(id) ON DELETE CASCADE;
 
 -- 4. POLÍTICAS DE ROW LEVEL SECURITY (RLS) - LGPD ESTRITA (ART. 11, II, "A")
 -- "Os prontuários só devem ser visualizados e tratados pelos profissionais
@@ -130,6 +138,7 @@ $$;
 
 -- Visualização restrita de instituições (admin, RT ou profissionais vinculados à instituição)
 DROP POLICY IF EXISTS "Instituicoes visiveis para usuarios autenticados" ON public.instituicoes;
+DROP POLICY IF EXISTS "Instituicoes visiveis para usuarios vinculados ou admin" ON public.instituicoes;
 CREATE POLICY "Instituicoes visiveis para usuarios vinculados ou admin" ON public.instituicoes
   FOR SELECT TO authenticated
   USING (
@@ -194,6 +203,10 @@ DROP POLICY IF EXISTS "Profissionais autorizados inserem pacientes" ON public.pa
 DROP POLICY IF EXISTS "Profissionais autorizados atualizam pacientes vinculados" ON public.pacientes_alunos;
 DROP POLICY IF EXISTS "Apenas admin exclui prontuario de paciente" ON public.pacientes_alunos;
 DROP POLICY IF EXISTS "Cuidadores visualizam apenas dependentes vinculados" ON public.pacientes_alunos;
+DROP POLICY IF EXISTS "LGPD_Prontuario_Select_Autorizado" ON public.pacientes_alunos;
+DROP POLICY IF EXISTS "LGPD_Prontuario_Insert_Profissional_e_RT" ON public.pacientes_alunos;
+DROP POLICY IF EXISTS "LGPD_Prontuario_Update_Profissional_e_RT" ON public.pacientes_alunos;
+DROP POLICY IF EXISTS "LGPD_Prontuario_Delete_Admin" ON public.pacientes_alunos;
 
 -- Leitura de prontuário: profissional autorizado/RT/admin OU cuidador vinculado (somente SELECT)
 CREATE POLICY "LGPD_Prontuario_Select_Autorizado" ON public.pacientes_alunos
@@ -229,114 +242,148 @@ CREATE POLICY "LGPD_Prontuario_Delete_Admin" ON public.pacientes_alunos
   USING (public.fn_is_admin());
 
 -- =============================================================================
--- 5. POVOAMENTO DAS INSTITUIÇÕES
+-- 5. POVOAMENTO DAS INSTITUIÇÕES (IDEMPOTENTE POR ID OU CNPJ)
 -- =============================================================================
-INSERT INTO public.instituicoes (
-  id, razao_social, nome_fantasia, cnpj, tipo,
-  responsavel_tecnico_nome, responsavel_tecnico_registro,
-  telefone, email, cep, endereco, cidade, uf, status
-) VALUES
-  (
-    'inst-resonare',
-    'Centro Clínico Resonare de Neuroreabilitação e Pesquisa Ltda',
-    'Resonare Clinical Music Care (Matriz SP)',
-    '45.123.789/0001-80',
-    'Clínica',
-    'Dra. Helena Valente',
-    'CRM 149.204/SP · RT Clínica',
-    '(11) 3456-7800',
-    'diretoria@resonare.med.br',
-    '01310-100',
-    'Av. Paulista, 1000 - Cerqueira César',
-    'São Paulo',
-    'SP',
-    'Ativa'
-  ),
-  (
-    'inst-apae-sp',
-    'Associação de Pais e Amigos dos Excepcionais de São Paulo',
-    'APAE Regional São Paulo - Unidade Inclusiva',
-    '12.345.678/0001-90',
-    'APAE',
-    'Dr. Roberto Silva',
-    'CRMT 0398/SP · RT Multidisciplinar',
-    '(11) 5080-7000',
-    'saude.inclusiva@apaesp.org.br',
-    '04038-001',
-    'Rua Loefgren, 2109 - Vila Clementino',
-    'São Paulo',
-    'SP',
-    'Ativa'
-  ),
-  (
-    'inst-neuroaprender',
-    'Instituto NeuroAprender de Apoio Pedagógico e Terapêutico Ltda',
-    'Instituto NeuroAprender',
-    '23.456.789/0001-01',
-    'Instituto',
-    'Dra. Camila Figueiredo',
-    'CRMT 0621/SP · CRP 06/98214',
-    '(11) 3812-4500',
-    'contato@neuroaprender.com.br',
-    '05425-070',
-    'Rua dos Pinheiros, 850 - Pinheiros',
-    'São Paulo',
-    'SP',
-    'Ativa'
-  ),
-  (
-    'inst-hosp-sta-catarina',
-    'Hospital Infantil e Maternidade Santa Catarina S/A',
-    'Hospital Infantil Santa Catarina (Ala Neurofuncional)',
-    '34.567.890/0001-12',
-    'Hospital',
-    'Dr. Thiago Albuquerque',
-    'CRMT 0512/SP · Crefito 3/14022',
-    '(11) 3016-4000',
-    'pediatria.nmt@santacatarina.org.br',
-    '01414-001',
-    'Av. Brigadeiro Luís Antônio, 2800 - Jardim Paulista',
-    'São Paulo',
-    'SP',
-    'Ativa'
-  ),
-  (
-    'inst-esperanca-down',
-    'Associação Esperança Down de Desenvolvimento e Reabilitação',
-    'Associação Esperança Down',
-    '56.789.012/0001-23',
-    'Escola Inclusiva',
-    'Dra. Beatriz Santos',
-    'CRMT 0482/SP · Crefito 3/10892',
-    '(11) 2295-8800',
-    'atendimento@esperancadown.org.br',
-    '03080-000',
-    'Rua Tuiuti, 1420 - Tatuapé',
-    'São Paulo',
-    'SP',
-    'Ativa'
-  ),
-  (
-    'inst-colibri',
-    'Clínica Colibri de Desenvolvimento Neurofuncional Integrado Ltda',
-    'Clínica Colibri de Neuroterapias',
-    '67.890.123/0001-34',
-    'Clínica',
-    'Dr. Marcelo Prado',
-    'CRMT 0734/SP · Neuroreabilitação',
-    '(11) 4125-9000',
-    'clinico@clinicacolibri.com.br',
-    '09750-000',
-    'Rua Marechal Deodoro, 1800 - Centro',
-    'São Bernardo do Campo',
-    'SP',
-    'Ativa'
-  )
-ON CONFLICT (id) DO UPDATE SET
-  responsavel_tecnico_nome = EXCLUDED.responsavel_tecnico_nome,
-  responsavel_tecnico_registro = EXCLUDED.responsavel_tecnico_registro,
-  telefone = EXCLUDED.telefone,
-  email = EXCLUDED.email;
+DO $$
+DECLARE
+  v_inst RECORD;
+  v_existing_id VARCHAR(100);
+BEGIN
+  FOR v_inst IN
+    SELECT *
+    FROM (
+      VALUES
+        (
+          'inst-resonare',
+          'Centro Clínico Resonare de Neuroreabilitação e Pesquisa Ltda',
+          'Resonare Clinical Music Care (Matriz SP)',
+          '45.123.789/0001-80',
+          'Clínica',
+          'Dra. Helena Valente',
+          'CRM 149.204/SP · RT Clínica',
+          '(11) 3456-7800',
+          'diretoria@resonare.med.br',
+          '01310-100',
+          'Av. Paulista, 1000 - Cerqueira César',
+          'São Paulo',
+          'SP',
+          'Ativa'
+        ),
+        (
+          'inst-apae-sp',
+          'Associação de Pais e Amigos dos Excepcionais de São Paulo',
+          'APAE Regional São Paulo - Unidade Inclusiva',
+          '12.345.678/0001-90',
+          'APAE',
+          'Dr. Roberto Silva',
+          'CRMT 0398/SP · RT Multidisciplinar',
+          '(11) 5080-7000',
+          'saude.inclusiva@apaesp.org.br',
+          '04038-001',
+          'Rua Loefgren, 2109 - Vila Clementino',
+          'São Paulo',
+          'SP',
+          'Ativa'
+        ),
+        (
+          'inst-neuroaprender',
+          'Instituto NeuroAprender de Apoio Pedagógico e Terapêutico Ltda',
+          'Instituto NeuroAprender',
+          '23.456.789/0001-01',
+          'Instituto',
+          'Dra. Camila Figueiredo',
+          'CRMT 0621/SP · CRP 06/98214',
+          '(11) 3812-4500',
+          'contato@neuroaprender.com.br',
+          '05425-070',
+          'Rua dos Pinheiros, 850 - Pinheiros',
+          'São Paulo',
+          'SP',
+          'Ativa'
+        ),
+        (
+          'inst-hosp-sta-catarina',
+          'Hospital Infantil e Maternidade Santa Catarina S/A',
+          'Hospital Infantil Santa Catarina (Ala Neurofuncional)',
+          '34.567.890/0001-12',
+          'Hospital',
+          'Dr. Thiago Albuquerque',
+          'CRMT 0512/SP · Crefito 3/14022',
+          '(11) 3016-4000',
+          'pediatria.nmt@santacatarina.org.br',
+          '01414-001',
+          'Av. Brigadeiro Luís Antônio, 2800 - Jardim Paulista',
+          'São Paulo',
+          'SP',
+          'Ativa'
+        ),
+        (
+          'inst-esperanca-down',
+          'Associação Esperança Down de Desenvolvimento e Reabilitação',
+          'Associação Esperança Down',
+          '56.789.012/0001-23',
+          'Escola Inclusiva',
+          'Dra. Beatriz Santos',
+          'CRMT 0482/SP · Crefito 3/10892',
+          '(11) 2295-8800',
+          'atendimento@esperancadown.org.br',
+          '03080-000',
+          'Rua Tuiuti, 1420 - Tatuapé',
+          'São Paulo',
+          'SP',
+          'Ativa'
+        ),
+        (
+          'inst-colibri',
+          'Clínica Colibri de Desenvolvimento Neurofuncional Integrado Ltda',
+          'Clínica Colibri de Neuroterapias',
+          '67.890.123/0001-34',
+          'Clínica',
+          'Dr. Marcelo Prado',
+          'CRMT 0734/SP · Neuroreabilitação',
+          '(11) 4125-9000',
+          'clinico@clinicacolibri.com.br',
+          '09750-000',
+          'Rua Marechal Deodoro, 1800 - Centro',
+          'São Bernardo do Campo',
+          'SP',
+          'Ativa'
+        )
+    ) AS t(
+      id, razao_social, nome_fantasia, cnpj, tipo,
+      responsavel_tecnico_nome, responsavel_tecnico_registro,
+      telefone, email, cep, endereco, cidade, uf, status
+    )
+  LOOP
+    SELECT i.id
+      INTO v_existing_id
+    FROM public.instituicoes i
+    WHERE i.id = v_inst.id OR i.cnpj = v_inst.cnpj
+    ORDER BY (i.id = v_inst.id) DESC
+    LIMIT 1;
+
+    IF v_existing_id IS NOT NULL THEN
+      UPDATE public.instituicoes
+      SET
+        responsavel_tecnico_nome = v_inst.responsavel_tecnico_nome,
+        responsavel_tecnico_registro = v_inst.responsavel_tecnico_registro,
+        telefone = v_inst.telefone,
+        email = v_inst.email,
+        atualizado_em = NOW()
+      WHERE id = v_existing_id;
+    ELSE
+      INSERT INTO public.instituicoes (
+        id, razao_social, nome_fantasia, cnpj, tipo,
+        responsavel_tecnico_nome, responsavel_tecnico_registro,
+        telefone, email, cep, endereco, cidade, uf, status
+      ) VALUES (
+        v_inst.id, v_inst.razao_social, v_inst.nome_fantasia, v_inst.cnpj, v_inst.tipo,
+        v_inst.responsavel_tecnico_nome, v_inst.responsavel_tecnico_registro,
+        v_inst.telefone, v_inst.email, v_inst.cep, v_inst.endereco, v_inst.cidade, v_inst.uf, v_inst.status
+      );
+    END IF;
+  END LOOP;
+END $$;
 
 -- =============================================================================
 -- 6. POVOAMENTO DOS PROFISSIONAIS CLÍNICOS
@@ -397,7 +444,50 @@ INSERT INTO public.pacientes_alunos (
   meta_latencia_ms, status, instituicao_id, instituicao_nome, responsavel_tecnico_nome,
   profissionais_autorizados_ids, tutor_nome, tutor_parentesco, tutor_telefone, tutor_email,
   cep, endereco, cidade, uf, observacoes_clinicas_lgpd
-) VALUES
+)
+SELECT
+  v.prontuario,
+  v.nome,
+  v.idade::INT,
+  v.data_nascimento::DATE,
+  v.condicao_perfil,
+  v.diagnostico_base,
+  v.cid,
+  v.nivel_suporte,
+  v.perfil_sensorial,
+  v.protocolo_ativo,
+  v.meta_latencia_ms::INT,
+  v.status::patient_status,
+  (
+    SELECT i.id
+    FROM public.instituicoes i
+    WHERE i.id = v.instituicao_id
+       OR i.cnpj = CASE v.instituicao_id
+         WHEN 'inst-resonare' THEN '45.123.789/0001-80'
+         WHEN 'inst-apae-sp' THEN '12.345.678/0001-90'
+         WHEN 'inst-neuroaprender' THEN '23.456.789/0001-01'
+         WHEN 'inst-hosp-sta-catarina' THEN '34.567.890/0001-12'
+         WHEN 'inst-esperanca-down' THEN '56.789.012/0001-23'
+         WHEN 'inst-colibri' THEN '67.890.123/0001-34'
+         ELSE NULL
+       END
+    ORDER BY (i.id = v.instituicao_id) DESC
+    LIMIT 1
+  ),
+  v.instituicao_nome,
+  v.responsavel_tecnico_nome,
+  v.profissionais_autorizados_ids,
+  v.tutor_nome,
+  v.tutor_parentesco,
+  v.tutor_telefone,
+  v.tutor_email,
+  v.cep,
+  v.endereco,
+  v.cidade,
+  v.uf,
+  v.observacoes_clinicas_lgpd
+FROM (
+VALUES
   -- GRUPO 1: TEA (5 Pacientes)
   (
     '#NH-TEA01', 'Lucas Mendonça', 9, '2017-04-12', 'TEA (Níveis 1, 2 ou 3)',
@@ -739,6 +829,13 @@ INSERT INTO public.pacientes_alunos (
     '05406-000', 'Rua Cardeal Arcoverde, 1700 - Pinheiros', 'São Paulo', 'SP',
     'Latência de início do sono caiu de 90min para 22min com rotina de áudio do Resonare.'
   )
+) AS v(
+  prontuario, nome, idade, data_nascimento, condicao_perfil,
+  diagnostico_base, cid, nivel_suporte, perfil_sensorial, protocolo_ativo,
+  meta_latencia_ms, status, instituicao_id, instituicao_nome, responsavel_tecnico_nome,
+  profissionais_autorizados_ids, tutor_nome, tutor_parentesco, tutor_telefone, tutor_email,
+  cep, endereco, cidade, uf, observacoes_clinicas_lgpd
+)
 ON CONFLICT (prontuario) DO UPDATE SET
   nome = EXCLUDED.nome,
   condicao_perfil = EXCLUDED.condicao_perfil,
@@ -768,14 +865,15 @@ SELECT
     ELSE 'Musicoterapeuta Clínico Designado'
   END
 FROM public.pacientes_alunos p
+LEFT JOIN public.instituicoes inst ON inst.id = p.instituicao_id
 CROSS JOIN public.usuarios u
 WHERE (
-  (p.instituicao_id = 'inst-resonare' AND u.email IN ('beatriz.santos@resonare.med.br', 'admin@resonare.med.br'))
-  OR (p.instituicao_id = 'inst-apae-sp' AND u.email IN ('roberto.silva@apaesp.org.br', 'admin@resonare.med.br'))
-  OR (p.instituicao_id = 'inst-neuroaprender' AND u.email IN ('camila.figueiredo@neuroaprender.com.br', 'admin@resonare.med.br'))
-  OR (p.instituicao_id = 'inst-hosp-sta-catarina' AND u.email IN ('thiago.albuquerque@resonare.med.br', 'admin@resonare.med.br'))
-  OR (p.instituicao_id = 'inst-esperanca-down' AND u.email IN ('beatriz.santos@resonare.med.br', 'admin@resonare.med.br'))
-  OR (p.instituicao_id = 'inst-colibri' AND u.email IN ('marcelo.prado@clinicacolibri.com.br', 'admin@resonare.med.br'))
+  ((p.instituicao_id = 'inst-resonare' OR inst.cnpj = '45.123.789/0001-80') AND u.email IN ('beatriz.santos@resonare.med.br', 'admin@resonare.med.br'))
+  OR ((p.instituicao_id = 'inst-apae-sp' OR inst.cnpj = '12.345.678/0001-90') AND u.email IN ('roberto.silva@apaesp.org.br', 'admin@resonare.med.br'))
+  OR ((p.instituicao_id = 'inst-neuroaprender' OR inst.cnpj = '23.456.789/0001-01') AND u.email IN ('camila.figueiredo@neuroaprender.com.br', 'admin@resonare.med.br'))
+  OR ((p.instituicao_id = 'inst-hosp-sta-catarina' OR inst.cnpj = '34.567.890/0001-12') AND u.email IN ('thiago.albuquerque@resonare.med.br', 'admin@resonare.med.br'))
+  OR ((p.instituicao_id = 'inst-esperanca-down' OR inst.cnpj = '56.789.012/0001-23') AND u.email IN ('beatriz.santos@resonare.med.br', 'admin@resonare.med.br'))
+  OR ((p.instituicao_id = 'inst-colibri' OR inst.cnpj = '67.890.123/0001-34') AND u.email IN ('marcelo.prado@clinicacolibri.com.br', 'admin@resonare.med.br'))
 )
 ON CONFLICT (paciente_id, profissional_usuario_id) DO NOTHING;
 
