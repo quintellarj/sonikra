@@ -111,19 +111,17 @@ export function runS7venClinicalTestSuite(): TestResult[] {
   // =========================================================================
 
   const mockPatient: PatientProfile = {
+    id: 'pat-lucas-test',
     nome: 'Lucas Mendonça',
     idade: 7,
     diagnostico_base: 'Transtorno do Espectro Autista (TEA Nível 2) & TDAH',
-    nivel_suporte: 'Nível 2 de Suporte',
+    nivel_suporte: 'Nível 2 (Moderado)',
     perfil_sensorial:
       'Hipersensibilidade auditiva a frequências >4.5kHz com propensão a sobrecarga sensorial após 12 minutos contínuos. Excelente resposta a estímulos rítmicos previsíveis (RAS) em andamento lento.',
-    limite_pressao_sonora_dba: 65,
-    faixa_bpm_conforto: { min: 58, max: 68 },
-    escala_preferencial: 'Dórico Suave',
+    protocolo_ativo: 'Rhythmic Auditory Stimulation (RAS) & TIMP',
     terapeuta_responsavel: 'Dra. Beatriz Santos',
     prontuario: 'RES-48291',
-    data_inicio_tratamento: '2024-03-10',
-    meta_clinica_principal: 'Regulação sensorial e acoplamento neuromotor bimanual',
+    status: 'Em Sessão',
   };
 
   const mockReportSchema: ClinicalReportSchema = {
@@ -131,13 +129,17 @@ export function runS7venClinicalTestSuite(): TestResult[] {
       id: 'RES-48291',
       nome: 'Lucas Mendonça',
       idade: 7,
-      diagnostico: 'TEA Nível 2 / TDAH',
-      nivel_suporte: 'Nível 2',
+      diagnostico_base: 'TEA Nível 2 / TDAH',
+      perfil_sensorial: 'Hipersensibilidade auditiva a frequências >4.5kHz',
     },
     sessao_analisada: {
       sessao_numero: 10,
-      data_sessao: '2026-10-08',
-      protocolo_aplicado: 'Rhythmic Auditory Stimulation (RAS) & TIMP',
+      data_iso: '2026-10-08T14:00:00.000Z',
+      duracao_minutos: 20,
+      protocolo_nmt: 'Rhythmic Auditory Stimulation (RAS) & TIMP',
+      bpm_configurado: 62,
+      escala_utilizada: 'Dórico Suave',
+      pressao_sonora_media_dba: 61.4,
     },
     telemetria_quantitativa: {
       latencia_motora_media_ms: 312,
@@ -146,16 +148,19 @@ export function runS7venClinicalTestSuite(): TestResult[] {
       precisao_sincronia_percentual: 91.5,
       desvio_padrao_latencia_ms: 18.4,
       offset_medio_ms: -14.2,
+      indice_sincronia_escore: 9.2,
       aderencia_semanal_minutos: 48,
     },
     analise_comportamental_e_clinica: {
+      linguagem_afirmativa_neurodivergente: true,
       evolucao_latencia_motora:
         'Redução consistente e estatisticamente significativa da latência motora ao longo dos 10 blocos de estímulo.',
       ganhos_autorregulacao:
         'Engajamento estável mantido sem sobressaltos motores. Aceitação espontânea de instrumentos harmônicos.',
+      nivel_engajamento: 'Alto engajamento contínuo e sustentado durante os blocos rítmicos.',
       sinais_sobrecarga_sensorial: {
         identificados: false,
-        momento_minutos: null,
+        momento_minutos: undefined,
         padrao_observado: 'Nenhum sinal detectado',
         gatilho_provavel: 'N/A',
       },
@@ -164,7 +169,7 @@ export function runS7venClinicalTestSuite(): TestResult[] {
       bpm_recomendado: 62,
       escala_recomendada: 'Dórico Suave',
       timbres_indicados: ['Kalimba de Cristal 432Hz', 'Marimba de Bambu Balinesa'],
-      limite_pressao_sonora_dba: 65,
+      limiter_teto_dba: 65,
       filtro_frequencia_corte_khz: 3.8,
       envelope_ataque_ms: 70,
       justificativa_nmt:
@@ -179,16 +184,20 @@ export function runS7venClinicalTestSuite(): TestResult[] {
   };
 
   const mockSessionData: ClinicalSessionData = {
-    sessao_ativa: true,
-    tempo_decorrido_segundos: 1200,
+    sessao_numero: 10,
+    data_iso: '2026-10-08T14:00:00.000Z',
+    duracao_segundos: 1200,
     duracao_minutos: 20,
-    fase_atual: 'peak_engagement',
-    toques_totais: 142,
-    acertos_sincronia: 130,
-    latencias_registradas: [320, 310, 305, 315],
     pressao_sonora_media_dba: 61.4,
-    nivel_fadiga_estimado: 22,
-    sinais_sobrecarga_detectados: 0,
+    latencia_media_ms: 312,
+    latencia_basal_ms: 540,
+    reducao_latencia_percentual: 42.2,
+    desvio_padrao_latencia_ms: 18.4,
+    precisao_sincronia_percentual: 91.5,
+    offset_medio_ms: -14.2,
+    indice_sincronia_escore: 9.2,
+    aderencia_semanal_minutos: 48,
+    pontos_telemetria: [],
   };
 
   const mockPrescription: AcousticParameters = {
@@ -196,10 +205,12 @@ export function runS7venClinicalTestSuite(): TestResult[] {
     escala: 'Dórico Suave',
     numero_notas: 5,
     timbre_global: 'Kalimba de Cristal 432Hz',
+    timbres_ativos: ['Kalimba de Cristal 432Hz'],
     limiter_65dba: true,
+    ataque_suave_anti_sobressalto: true,
     filtro_corte_khz: 3.8,
     envelope_ataque_ms: 70,
-    volume_master: 0.35,
+    envelope_decaimento_s: 1.8,
     metronomo_sonoro_ativo: false,
   };
 
