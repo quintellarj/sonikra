@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useClinical } from '../context/ClinicalContext.tsx';
+import { UserRole } from '../types/auth.ts';
+import { canRoleAccessView, getDefaultViewForRole } from '../routes.ts';
 import {
   Lock,
   Mail,
@@ -23,8 +25,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   onClose,
   isDismissable = true,
 }) => {
-  const { login, currentUser, isSupabaseActive } = useAuth();
-  const { setActiveView } = useClinical();
+  const { login, enterDemoMode, isSupabaseActive, isDemoModeAvailable } = useAuth();
+  const { activeView, setActiveView } = useClinical();
 
   const [email, setEmail] = useState<string>('');
   const [senha, setSenha] = useState<string>('');
@@ -97,6 +99,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
   if (!isOpen) return null;
 
+  const routeByRole = (role?: UserRole) => {
+    const resolvedRole = role || null;
+    if (activeView !== 'landing' && canRoleAccessView(activeView, resolvedRole)) {
+      return;
+    }
+    setActiveView(getDefaultViewForRole(resolvedRole));
+  };
+
   const handleManualLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
@@ -106,20 +116,19 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       if (!result.success) {
         setErrorMessage(result.message || 'Credenciais inválidas. Verifique os dados digitados ou contate a administração.');
       } else {
-        // Auto-route to the best starting view for this role
-        const cleanEmail = email.trim().toLowerCase();
-        if (cleanEmail.includes('aluno') || cleanEmail.includes('lucas')) {
-          setActiveView('prado');
-        } else if (cleanEmail.includes('tutor') || cleanEmail.includes('marina')) {
-          setActiveView('family');
-        } else {
-          setActiveView('clinical');
-        }
+        routeByRole(result.role);
         if (onClose) onClose();
       }
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleDevDemoAccess = (role: UserRole) => {
+    if (!import.meta.env.DEV) return;
+    enterDemoMode(role);
+    routeByRole(role);
+    if (onClose) onClose();
   };
 
   return (
@@ -164,10 +173,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 <Database className="w-3 h-3 text-[#198754]" aria-hidden="true" />
                 Supabase Ativo
               </span>
-            ) : (
+            ) : isDemoModeAvailable ? (
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F8F9FA] text-[#4E554D] border border-[#DEE2E6] flex items-center gap-1">
                 <Database className="w-3 h-3 text-[#4E554D]" aria-hidden="true" />
-                Modo Demonstração
+                Modo Demonstração (DEV)
+              </span>
+            ) : (
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 flex items-center gap-1">
+                <Database className="w-3 h-3 text-amber-700" aria-hidden="true" />
+                Supabase não configurado
               </span>
             )}
           </div>
@@ -254,6 +268,27 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             <ArrowRight className="w-4 h-4 text-[#A5D1AF]" aria-hidden="true" />
           </button>
         </form>
+
+        {/* Modo demonstração apenas em ambiente de desenvolvimento (eliminado em produção) */}
+        {import.meta.env.DEV && isDemoModeAvailable && (
+          <div className="mt-5 pt-4 border-t border-[#E8E1DA]">
+            <p className="text-[11px] font-lexend font-bold text-[#21432D] mb-2 text-center">
+              Acesso Demonstração Local (Somente DEV — sem credenciais)
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {(['admin', 'terapeuta', 'tutor', 'aluno'] as UserRole[]).map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => handleDevDemoAccess(role)}
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-[#F2EFEB] border border-[#D8CEBF] text-xs font-lexend font-semibold text-[#1E1B17] hover:bg-[#E2F1E6] hover:border-[#7CA787] transition-colors capitalize cursor-pointer"
+                >
+                  {role}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Rodapé informativo de conformidade */}
         <div className="mt-5 pt-3 border-t border-[#E8E1DA] text-center">

@@ -1,13 +1,14 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { UserAccount, UserRole, PREDEFINED_ACCOUNTS, TherapistProfileData } from '../types/auth.ts';
+import { UserAccount, UserRole, TherapistProfileData } from '../types/auth.ts';
 import { supabase } from '../lib/supabaseClient.ts';
 
 interface AuthContextType {
   currentUser: UserAccount | null;
   isAuthenticated: boolean;
   isSupabaseActive: boolean;
-  login: (email: string, senha: string) => Promise<{ success: boolean; message?: string }>;
-  quickLogin: (role: UserRole) => void;
+  isDemoModeAvailable: boolean;
+  login: (email: string, senha: string) => Promise<{ success: boolean; role?: UserRole; message?: string }>;
+  enterDemoMode: (role: UserRole) => void;
   logout: () => void;
   isLoginModalOpen: boolean;
   setIsLoginModalOpen: (open: boolean) => void;
@@ -19,19 +20,92 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'resonare_current_user_v1';
 
+/**
+ * Cria um perfil efêmero de demonstração (somente em desenvolvimento local, sem senhas).
+ * Eliminado do bundle de produção pelo tree-shaking via `import.meta.env.DEV`.
+ */
+function buildDevDemoProfile(role: UserRole): UserAccount | null {
+  if (!import.meta.env.DEV) {
+    return null;
+  }
+
+  switch (role) {
+    case 'admin':
+      return {
+        id: 'demo-admin',
+        nome: 'Dra. Helena Valente (Demo)',
+        email: 'demo-admin@localhost',
+        role: 'admin',
+        cargo: 'Administradora Clínica & Diretora NMT',
+        avatar: 'HV',
+        registroProfissional: 'CRM/CREFITO Gestão 0492/SP',
+        permissoes: ['todos_os_modulos', 'gestao_coortes', 'auditoria_lgpd', 'prescricao_nmt', 'modulacao_tempo_real'],
+        isDemoSession: true,
+      };
+    case 'terapeuta':
+      return {
+        id: 'demo-terapeuta',
+        nome: 'Dra. Beatriz Santos (Demo)',
+        email: 'demo-terapeuta@localhost',
+        role: 'terapeuta',
+        cargo: 'Musicoterapeuta Neurológica Sênior',
+        avatar: 'BS',
+        registroProfissional: 'CRMT 0482/SP · Crefito 3/10892',
+        permissoes: ['painel_clinico', 'prescricao_nmt', 'modulacao_tempo_real', 'laudos_ia', 'prado_sensorial'],
+        isDemoSession: true,
+      };
+    case 'tutor':
+      return {
+        id: 'demo-tutor',
+        nome: 'Marina Mendonça (Demo)',
+        email: 'demo-tutor@localhost',
+        role: 'tutor',
+        cargo: 'Mãe / Cuidadora Responsável',
+        avatar: 'MM',
+        pacienteVinculado: 'Lucas Mendonça (Filho)',
+        permissoes: ['portal_cuidador', 'iniciar_sessao_filho', 'registro_sessao', 'prado_sensorial'],
+        isDemoSession: true,
+      };
+    case 'aluno':
+      return {
+        id: 'demo-aluno',
+        nome: 'Lucas Mendonça (Demo)',
+        email: 'demo-aluno@localhost',
+        role: 'aluno',
+        cargo: 'Aluno / Paciente em Reabilitação',
+        avatar: 'LM',
+        pacienteVinculado: 'TEA Nível 2 • Prontuário #NH-48291',
+        permissoes: ['prado_sensorial'],
+        isDemoSession: true,
+      };
+    default:
+      return null;
+  }
+}
+
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  // Default to Dra. Beatriz Santos (Terapeuta) for clinical evaluation context, or read stored
+  const isSupabaseActive = supabase.isConfigured();
+  const isDemoModeAvailable = Boolean(import.meta.env.DEV) && !isSupabaseActive;
+
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved) as UserAccount & { senha?: string };
+        // Em produção, só restaura se houver sessão JWT real do Supabase e nunca sessão demo
+        if (!import.meta.env.DEV) {
+          if (parsed.isDemoSession || !supabase.auth.getAccessToken()) {
+            localStorage.removeItem(STORAGE_KEY);
+            return null;
+          }
+        }
+        const { senha: _removed, ...cleanUser } = parsed;
+        return cleanUser;
       }
     } catch {
-      // Fallback
+      // Fallback seguro
     }
-    // Default logged in as Terapeuta for instant review, but can be changed anytime
-    return PREDEFINED_ACCOUNTS[1];
+    return null;
   });
 
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
@@ -39,9 +113,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   useEffect(() => {
     if (currentUser) {
       try {
-        // LGPD & OWASP: Expurgo preventivo da credencial (senha) antes do armazenamento local
-        const { senha: _removed, ...safeUser } = currentUser;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(safeUser));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentUser));
       } catch {
         // Ignore storage issues
       }
@@ -50,74 +122,97 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, [currentUser]);
 
-  const isSupabaseActive = supabase.isConfigured();
-
-  const login = async (email: string, senha: string): Promise<{ success: boolean; message?: string }> => {
+  const login = async (
+    email: string,
+    senha: string
+  ): Promise<{ success: boolean; role?: UserRole; message?: string }> => {
     const cleanEmail = email.trim().toLowerCase();
     const cleanPass = senha.trim();
 
-    // 1. Tentar autenticação no Supabase se as credenciais de projeto estiverem configuradas
-    if (supabase.isConfigured()) {
-      try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password: cleanPass,
-        });
+    if (!cleanEmail || !cleanPass) {
+      return { success: false, message: 'Informe e-mail e senha para entrar.' };
+    }
 
-        if (data?.user && !error) {
-          // Buscar perfil de usuário sincronizado na tabela 'usuarios' do Supabase
-          const { data: usuarioPerfil } = await supabase
-            .from('usuarios')
-            .select('*')
-            .eq('email', cleanEmail)
-            .single();
+    if (!supabase.isConfigured()) {
+      return {
+        success: false,
+        message: import.meta.env.DEV
+          ? 'Supabase não configurado no ambiente local. Configure VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY ou utilize o modo demonstração de desenvolvimento abaixo.'
+          : 'Serviço de autenticação não configurado. Contate o administrador da clínica.',
+      };
+    }
 
-          if (usuarioPerfil) {
-            const userAccount: UserAccount = {
-              id: usuarioPerfil.id || `user-${usuarioPerfil.role || 'terapeuta'}`,
-              email: usuarioPerfil.email,
-              nome: usuarioPerfil.nome,
-              senha: '',
-              role: usuarioPerfil.role as UserRole,
-              cargo: usuarioPerfil.cargo || 'Terapeuta Clínico',
-              avatar: usuarioPerfil.avatar || 'BS',
-              registroProfissional: usuarioPerfil.registro_profissional,
-              permissoes: usuarioPerfil.permissoes || ['todos_os_modulos'],
-            };
-            setCurrentUser(userAccount);
-            setIsLoginModalOpen(false);
-            return { success: true };
-          }
-        }
-      } catch (err) {
-        console.warn('Tentativa com Supabase falhou, recorrendo aos dados locais de demonstração:', err);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password: cleanPass,
+      });
+
+      if (error || !data?.user) {
+        return {
+          success: false,
+          message: error?.message || 'Credenciais inválidas. Verifique seu e-mail e senha.',
+        };
       }
+
+      // Buscar perfil clínico sincronizado na tabela 'usuarios' do Supabase
+      let usuarioPerfil: any = null;
+      const byAuthId = await supabase
+        .from('usuarios')
+        .select('*')
+        .eq('auth_user_id', data.user.id)
+        .single();
+
+      if (byAuthId.data) {
+        usuarioPerfil = byAuthId.data;
+      } else {
+        const byEmail = await supabase
+          .from('usuarios')
+          .select('*')
+          .eq('email', cleanEmail)
+          .single();
+        usuarioPerfil = byEmail.data;
+      }
+
+      if (!usuarioPerfil || usuarioPerfil.ativo === false) {
+        await supabase.auth.signOut().catch(() => {});
+        return {
+          success: false,
+          message: 'Usuário autenticado sem perfil clínico ativo cadastrado. Contate o responsável técnico.',
+        };
+      }
+
+      const role = usuarioPerfil.role as UserRole;
+      const userAccount: UserAccount = {
+        id: usuarioPerfil.id,
+        email: usuarioPerfil.email,
+        nome: usuarioPerfil.nome,
+        role,
+        cargo: usuarioPerfil.cargo || 'Terapeuta Clínico',
+        avatar: usuarioPerfil.avatar || 'BS',
+        registroProfissional: usuarioPerfil.registro_profissional,
+        permissoes: usuarioPerfil.permissoes || ['todos_os_modulos'],
+      };
+
+      setCurrentUser(userAccount);
+      setIsLoginModalOpen(false);
+      return { success: true, role };
+    } catch (err) {
+      console.error('Erro ao autenticar com Supabase:', err);
+      return {
+        success: false,
+        message: 'Falha de comunicação com o servidor de autenticação. Tente novamente.',
+      };
     }
-
-    // 2. Fallback resiliente para contas de demonstração locais
-    const found = PREDEFINED_ACCOUNTS.find(
-      (u) => u.email.toLowerCase() === cleanEmail || u.role.toLowerCase() === cleanEmail
-    );
-
-    if (!found) {
-      return { success: false, message: 'Usuário não encontrado. Verifique os dados digitados.' };
-    }
-
-    if (found.senha !== cleanPass) {
-      return { success: false, message: 'Senha incorreta para esta conta.' };
-    }
-
-    // Limpa a credencial do objeto antes de repassar ao estado da sessão
-    const { senha: _pass, ...sanitizedAccount } = found;
-    setCurrentUser({ ...sanitizedAccount, senha: '' });
-    setIsLoginModalOpen(false);
-    return { success: true };
   };
 
-  const quickLogin = (role: UserRole) => {
-    const account = PREDEFINED_ACCOUNTS.find((u) => u.role === role);
-    if (account) {
-      setCurrentUser(account);
+  const enterDemoMode = (role: UserRole) => {
+    if (!import.meta.env.DEV) {
+      return;
+    }
+    const demoAccount = buildDevDemoProfile(role);
+    if (demoAccount) {
+      setCurrentUser(demoAccount);
       setIsLoginModalOpen(false);
     }
   };
@@ -157,17 +252,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       return {
         ...prev,
-        nome: updatesName(profileUpdates, prev.nome),
         cargo: profileUpdates.titulacao || prev.cargo,
         registroProfissional: profileUpdates.registroProfissional || prev.registroProfissional,
         therapistProfile: updatedProfile,
       };
     });
-  };
-
-  // Helper function to safely update name if passed
-  const updatesName = (_updates: any, currentName: string) => {
-    return currentName;
   };
 
   return (
@@ -176,8 +265,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         currentUser,
         isAuthenticated: !!currentUser,
         isSupabaseActive,
+        isDemoModeAvailable,
         login,
-        quickLogin,
+        enterDemoMode,
         logout,
         isLoginModalOpen,
         setIsLoginModalOpen,

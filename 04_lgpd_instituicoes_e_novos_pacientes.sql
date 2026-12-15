@@ -63,69 +63,170 @@ CREATE TABLE IF NOT EXISTS public.paciente_profissionais_autorizados (
   UNIQUE(paciente_id, profissional_usuario_id)
 );
 
--- 4. POLÍTICAS DE ROW LEVEL SECURITY (RLS) - LGPD ESTREITA (ART. 11, II, "A")
+-- 4. POLÍTICAS DE ROW LEVEL SECURITY (RLS) - LGPD ESTRITA (ART. 11, II, "A")
 -- "Os prontuários só devem ser visualizados e tratados pelos profissionais
 --  cadastrados para aquele paciente e o profissional responsável-técnico pela instituição"
 ALTER TABLE public.instituicoes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.paciente_profissionais_autorizados ENABLE ROW LEVEL SECURITY;
 
--- Visualização de instituições para usuários autenticados
-DROP POLICY IF EXISTS "Instituicoes visiveis para usuarios autenticados" ON public.instituicoes;
-CREATE POLICY "Instituicoes visiveis para usuarios autenticados" ON public.instituicoes
-  FOR SELECT TO authenticated USING (TRUE);
-
--- Remoção da política genérica antiga de pacientes se existir
-DROP POLICY IF EXISTS "Terapeutas visualizam pacientes sob seus cuidados" ON public.pacientes_alunos;
-DROP POLICY IF EXISTS "LGPD_Prontuario_Restrito_Profissional_e_RT" ON public.pacientes_alunos;
-
--- Nova Política RLS Estrita LGPD:
-CREATE POLICY "LGPD_Prontuario_Restrito_Profissional_e_RT" ON public.pacientes_alunos
-  FOR ALL TO authenticated
-  USING (
-    -- 1. Administrador Geral (Governança Central da Plataforma)
-    EXISTS (
-      SELECT 1 FROM public.usuarios u
-      WHERE u.auth_user_id = auth.uid()
-      AND u.role = 'admin'
-    )
-    OR
-    -- 2. Profissional Responsável Técnico (RT) da Instituição do Paciente
-    EXISTS (
-      SELECT 1 FROM public.instituicoes inst
-      JOIN public.usuarios u ON u.auth_user_id = auth.uid()
-      WHERE inst.id = public.pacientes_alunos.instituicao_id
+-- Função centralizada de autorização LGPD (admin, RT da instituição do paciente ou profissional vinculado)
+CREATE OR REPLACE FUNCTION public.fn_usuario_rt_instituicao(p_instituicao_id VARCHAR)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.instituicoes inst
+    JOIN public.usuarios u ON u.auth_user_id = auth.uid() AND u.ativo = TRUE
+    WHERE inst.id = p_instituicao_id
+      AND u.role = 'terapeuta'::user_role
       AND (
-        u.email = inst.email
-        OR (inst.responsavel_tecnico_nome IS NOT NULL AND LOWER(TRIM(u.nome)) = LOWER(TRIM(inst.responsavel_tecnico_nome)))
-        OR (u.role = 'terapeuta' AND u.cargo ILIKE '%Responsável Técnico%')
-      )
-    )
-    OR
-    -- 3. Profissional Designado / Cadastrado Diretamente para o Paciente
-    EXISTS (
-      SELECT 1 FROM public.usuarios u
-      WHERE u.auth_user_id = auth.uid()
-      AND (
-        public.pacientes_alunos.terapeuta_responsavel_id = u.id
-        OR u.id::TEXT = ANY(public.pacientes_alunos.profissionais_autorizados_ids)
-        OR u.email = ANY(public.pacientes_alunos.profissionais_autorizados_ids)
-        OR EXISTS (
-          SELECT 1 FROM public.paciente_profissionais_autorizados ppa
-          WHERE ppa.paciente_id = public.pacientes_alunos.id
-          AND ppa.profissional_usuario_id = u.id
-          AND ppa.ativo = TRUE
+        (inst.responsavel_tecnico_id IS NOT NULL AND inst.responsavel_tecnico_id = u.id)
+        OR (inst.email IS NOT NULL AND LOWER(TRIM(u.email)) = LOWER(TRIM(inst.email)))
+        OR (
+          inst.responsavel_tecnico_id IS NULL
+          AND inst.responsavel_tecnico_nome IS NOT NULL
+          AND LOWER(TRIM(u.nome)) = LOWER(TRIM(inst.responsavel_tecnico_nome))
         )
       )
-    )
-    OR
-    -- 4. Cuidador/Tutor Vinculado (Acesso restrito de leitura ao próprio dependente)
-    EXISTS (
-      SELECT 1 FROM public.cuidadores_vinculos cv
-      JOIN public.usuarios u ON cv.cuidador_usuario_id = u.id
-      WHERE u.auth_user_id = auth.uid()
-      AND cv.paciente_id = public.pacientes_alunos.id
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.fn_usuario_autorizado_paciente(p_paciente_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT
+    public.fn_is_admin()
+    OR EXISTS (
+      SELECT 1
+      FROM public.pacientes_alunos p
+      JOIN public.usuarios u ON u.auth_user_id = auth.uid() AND u.ativo = TRUE
+      WHERE p.id = p_paciente_id
+        AND u.role = 'terapeuta'::user_role
+        AND (
+          -- Responsável Técnico (RT) exclusivo da instituição do paciente
+          (p.instituicao_id IS NOT NULL AND public.fn_usuario_rt_instituicao(p.instituicao_id))
+          -- Profissional designado diretamente ao paciente
+          OR p.terapeuta_responsavel_id = u.id
+          OR u.id::TEXT = ANY(p.profissionais_autorizados_ids)
+          OR LOWER(u.email) = ANY(p.profissionais_autorizados_ids)
+          OR EXISTS (
+            SELECT 1
+            FROM public.paciente_profissionais_autorizados ppa
+            WHERE ppa.paciente_id = p.id
+              AND (ppa.profissional_usuario_id = u.id OR ppa.profissional_id = u.id)
+              AND ppa.ativo = TRUE
+          )
+        )
+    );
+$$;
+
+-- Visualização restrita de instituições (admin, RT ou profissionais vinculados à instituição)
+DROP POLICY IF EXISTS "Instituicoes visiveis para usuarios autenticados" ON public.instituicoes;
+CREATE POLICY "Instituicoes visiveis para usuarios vinculados ou admin" ON public.instituicoes
+  FOR SELECT TO authenticated
+  USING (
+    public.fn_is_admin()
+    OR public.fn_usuario_rt_instituicao(id)
+    OR EXISTS (
+      SELECT 1
+      FROM public.pacientes_alunos p
+      WHERE p.instituicao_id = public.instituicoes.id
+        AND (
+          public.fn_usuario_autorizado_paciente(p.id)
+          OR public.fn_cuidador_vinculado_paciente(p.id)
+        )
     )
   );
+
+DROP POLICY IF EXISTS "Apenas admin gerencia instituicoes" ON public.instituicoes;
+CREATE POLICY "Apenas admin gerencia instituicoes" ON public.instituicoes
+  FOR ALL TO authenticated
+  USING (public.fn_is_admin())
+  WITH CHECK (public.fn_is_admin());
+
+-- Políticas RLS para equipe multiprofissional autorizada por paciente
+DROP POLICY IF EXISTS "Equipe autorizada visualiza vinculos profissionais" ON public.paciente_profissionais_autorizados;
+CREATE POLICY "Equipe autorizada visualiza vinculos profissionais" ON public.paciente_profissionais_autorizados
+  FOR SELECT TO authenticated
+  USING (
+    public.fn_is_admin()
+    OR profissional_usuario_id = public.fn_current_usuario_id()
+    OR profissional_id = public.fn_current_usuario_id()
+    OR public.fn_usuario_autorizado_paciente(paciente_id)
+  );
+
+DROP POLICY IF EXISTS "Admin ou RT gerencia vinculos profissionais do paciente" ON public.paciente_profissionais_autorizados;
+CREATE POLICY "Admin ou RT gerencia vinculos profissionais do paciente" ON public.paciente_profissionais_autorizados
+  FOR ALL TO authenticated
+  USING (
+    public.fn_is_admin()
+    OR EXISTS (
+      SELECT 1
+      FROM public.pacientes_alunos p
+      WHERE p.id = public.paciente_profissionais_autorizados.paciente_id
+        AND p.instituicao_id IS NOT NULL
+        AND public.fn_usuario_rt_instituicao(p.instituicao_id)
+    )
+  )
+  WITH CHECK (
+    public.fn_is_admin()
+    OR EXISTS (
+      SELECT 1
+      FROM public.pacientes_alunos p
+      WHERE p.id = public.paciente_profissionais_autorizados.paciente_id
+        AND p.instituicao_id IS NOT NULL
+        AND public.fn_usuario_rt_instituicao(p.instituicao_id)
+    )
+  );
+
+-- Remoção da política genérica antiga de pacientes (se existir) e separação estrita por ação
+DROP POLICY IF EXISTS "Terapeutas visualizam pacientes sob seus cuidados" ON public.pacientes_alunos;
+DROP POLICY IF EXISTS "LGPD_Prontuario_Restrito_Profissional_e_RT" ON public.pacientes_alunos;
+DROP POLICY IF EXISTS "Profissionais autorizados inserem pacientes" ON public.pacientes_alunos;
+DROP POLICY IF EXISTS "Profissionais autorizados atualizam pacientes vinculados" ON public.pacientes_alunos;
+DROP POLICY IF EXISTS "Apenas admin exclui prontuario de paciente" ON public.pacientes_alunos;
+DROP POLICY IF EXISTS "Cuidadores visualizam apenas dependentes vinculados" ON public.pacientes_alunos;
+
+-- Leitura de prontuário: profissional autorizado/RT/admin OU cuidador vinculado (somente SELECT)
+CREATE POLICY "LGPD_Prontuario_Select_Autorizado" ON public.pacientes_alunos
+  FOR SELECT TO authenticated
+  USING (
+    public.fn_usuario_autorizado_paciente(id)
+    OR public.fn_cuidador_vinculado_paciente(id)
+  );
+
+-- Inserção de prontuário: admin, RT da instituição ou terapeuta responsável
+CREATE POLICY "LGPD_Prontuario_Insert_Profissional_e_RT" ON public.pacientes_alunos
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    public.fn_is_admin()
+    OR (
+      public.fn_current_user_role() = 'terapeuta'::user_role
+      AND (
+        terapeuta_responsavel_id = public.fn_current_usuario_id()
+        OR (instituicao_id IS NOT NULL AND public.fn_usuario_rt_instituicao(instituicao_id))
+      )
+    )
+  );
+
+-- Atualização de prontuário: exclusivamente profissionais autorizados, RT da instituição ou admin
+CREATE POLICY "LGPD_Prontuario_Update_Profissional_e_RT" ON public.pacientes_alunos
+  FOR UPDATE TO authenticated
+  USING (public.fn_usuario_autorizado_paciente(id))
+  WITH CHECK (public.fn_usuario_autorizado_paciente(id));
+
+-- Exclusão de prontuário: exclusivamente administrador (governança)
+CREATE POLICY "LGPD_Prontuario_Delete_Admin" ON public.pacientes_alunos
+  FOR DELETE TO authenticated
+  USING (public.fn_is_admin());
 
 -- =============================================================================
 -- 5. POVOAMENTO DAS INSTITUIÇÕES

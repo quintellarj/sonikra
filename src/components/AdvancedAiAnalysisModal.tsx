@@ -71,8 +71,8 @@ export const AdvancedAiAnalysisModal: React.FC<AdvancedAiAnalysisModalProps> = (
   const historyRaw = patientHistoricalLatency[patientId] || [];
   const chartForecastData = [
     ...historyRaw.map((item) => ({
-      sessao: `S${item.sessionNumber}`,
-      latenciaReal: item.latencyMs,
+      sessao: `S${item.sessao_numero}`,
+      latenciaReal: item.latencia_media_ms,
       latenciaProjetada: null as number | null,
     })),
     // Projeções futuras

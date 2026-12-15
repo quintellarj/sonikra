@@ -103,7 +103,7 @@ export const ResearchPortalView: React.FC = () => {
     URL.revokeObjectURL(url);
 
     addSessionLog({
-      categoria: 'seguranca',
+      categoria: 'salvaguarda',
       tipo: 'seguranca',
       titulo: 'Exportação de Dataset FHIR R4 Realizada',
       detalhes: `Exportados ${filteredDataset.length} registros anonimizados com hashes SHA-256 para pesquisa multicêntrica.`,

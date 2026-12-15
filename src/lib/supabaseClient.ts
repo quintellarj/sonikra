@@ -517,7 +517,20 @@ export const supabase = {
       const session = this.getSession();
       return session?.user || null;
     },
+
+    getAccessToken(): string | null {
+      const session = this.getSession();
+      return session?.access_token || null;
+    },
   },
 };
+
+/**
+ * Retorna cabeçalho Authorization com o JWT ativo da sessão Supabase.
+ */
+export function getAuthHeaders(): Record<string, string> {
+  const token = supabase.auth.getAccessToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
 
 export default supabase;

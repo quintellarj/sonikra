@@ -4,8 +4,9 @@
 -- ARQUIVO: 03_functions_views.sql
 -- =============================================================================
 
--- 1. View Consolidada de Progresso da Coorte Clínica
-CREATE OR REPLACE VIEW public.vw_coorte_progresso_clinico AS
+-- 1. View Consolidada de Progresso da Coorte Clínica (respeita RLS do chamador)
+CREATE OR REPLACE VIEW public.vw_coorte_progresso_clinico
+WITH (security_invoker = true) AS
 WITH sessoes_ordenadas AS (
   SELECT
     h.prontuario,
@@ -56,8 +57,9 @@ LEFT JOIN public.usuarios u ON p.terapeuta_responsavel_id = u.id
 LEFT JOIN basal b ON p.prontuario = b.prontuario
 LEFT JOIN atual a ON p.prontuario = a.prontuario;
 
--- 2. View de Resumo da Prática do Terapeuta
-CREATE OR REPLACE VIEW public.vw_painel_terapeuta_resumo AS
+-- 2. View de Resumo da Prática do Terapeuta (respeita RLS do chamador)
+CREATE OR REPLACE VIEW public.vw_painel_terapeuta_resumo
+WITH (security_invoker = true) AS
 SELECT
   u.id AS terapeuta_id,
   u.nome AS terapeuta_nome,
@@ -72,11 +74,12 @@ LEFT JOIN public.vw_coorte_progresso_clinico c ON c.prontuario = p.prontuario
 WHERE u.role = 'terapeuta'
 GROUP BY u.id, u.nome, u.registro_profissional;
 
--- 3. Função SQL para Cálculo Instantâneo de Ganho Neuromotor
+-- 3. Função SQL para Cálculo Instantâneo de Ganho Neuromotor (SECURITY INVOKER: respeita RLS)
 CREATE OR REPLACE FUNCTION public.fn_calcular_ganho_latencia(p_prontuario VARCHAR)
 RETURNS JSONB
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY INVOKER
+SET search_path = public
 AS $$
 DECLARE
   v_basal INT;

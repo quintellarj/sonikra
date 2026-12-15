@@ -296,7 +296,94 @@ ALTER TABLE public.laudos_clinicos_ia ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.diario_cuidador_humor ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.solicitacoes_servico_piloto ENABLE ROW LEVEL SECURITY;
 
--- Políticas de Consulta para Biblioteca Sonora (Pública para todos os autenticados)
+-- Funções auxiliares SECURITY DEFINER (evitam recursão infinita em public.usuarios)
+CREATE OR REPLACE FUNCTION public.fn_current_usuario_id()
+RETURNS UUID
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT u.id
+  FROM public.usuarios u
+  WHERE u.auth_user_id = auth.uid()
+    AND u.ativo = TRUE
+  LIMIT 1;
+$$;
+
+CREATE OR REPLACE FUNCTION public.fn_current_user_role()
+RETURNS user_role
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT u.role
+  FROM public.usuarios u
+  WHERE u.auth_user_id = auth.uid()
+    AND u.ativo = TRUE
+  LIMIT 1;
+$$;
+
+CREATE OR REPLACE FUNCTION public.fn_is_admin()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT COALESCE(public.fn_current_user_role() = 'admin'::user_role, FALSE);
+$$;
+
+CREATE OR REPLACE FUNCTION public.fn_cuidador_vinculado_paciente(p_paciente_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.cuidadores_vinculos cv
+    WHERE cv.paciente_id = p_paciente_id
+      AND cv.cuidador_usuario_id = public.fn_current_usuario_id()
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.fn_usuario_autorizado_paciente(p_paciente_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT
+    public.fn_is_admin()
+    OR EXISTS (
+      SELECT 1
+      FROM public.pacientes_alunos p
+      WHERE p.id = p_paciente_id
+        AND public.fn_current_user_role() = 'terapeuta'::user_role
+        AND p.terapeuta_responsavel_id = public.fn_current_usuario_id()
+    );
+$$;
+
+CREATE OR REPLACE FUNCTION public.fn_usuario_autorizado_prontuario(p_prontuario VARCHAR)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.pacientes_alunos p
+    WHERE p.prontuario = p_prontuario
+      AND public.fn_usuario_autorizado_paciente(p.id)
+  );
+$$;
+
+-- Políticas de Consulta para Biblioteca Sonora (Catálogo clínico para autenticados)
 DROP POLICY IF EXISTS "Sons visíveis para usuários autenticados" ON public.biblioteca_timbres_sons;
 CREATE POLICY "Sons visíveis para usuários autenticados" ON public.biblioteca_timbres_sons
   FOR SELECT TO authenticated USING (ativo = TRUE);
@@ -305,103 +392,177 @@ DROP POLICY IF EXISTS "Escalas visíveis para usuários autenticados" ON public.
 CREATE POLICY "Escalas visíveis para usuários autenticados" ON public.escalas_musicais
   FOR SELECT TO authenticated USING (ativo = TRUE);
 
--- Terapeutas e Admins possuem acesso completo aos dados de pacientes
-DROP POLICY IF EXISTS "Terapeutas visualizam pacientes sob seus cuidados" ON public.pacientes_alunos;
-CREATE POLICY "Terapeutas visualizam pacientes sob seus cuidados" ON public.pacientes_alunos
-  FOR ALL TO authenticated
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.usuarios u
-      WHERE u.auth_user_id = auth.uid()
-      AND u.role IN ('admin', 'terapeuta')
+-- Políticas RLS para Usuários (sem recursão e sem escalação de papel)
+DROP POLICY IF EXISTS "Usuarios visualizam seu proprio perfil ou admin" ON public.usuarios;
+CREATE POLICY "Usuarios visualizam seu proprio perfil ou admin" ON public.usuarios
+  FOR SELECT TO authenticated
+  USING (auth_user_id = auth.uid() OR public.fn_is_admin());
+
+DROP POLICY IF EXISTS "Usuarios atualizam apenas dados proprios sem alterar papel" ON public.usuarios;
+CREATE POLICY "Usuarios atualizam apenas dados proprios sem alterar papel" ON public.usuarios
+  FOR UPDATE TO authenticated
+  USING (auth_user_id = auth.uid() OR public.fn_is_admin())
+  WITH CHECK (
+    public.fn_is_admin()
+    OR (
+      auth_user_id = auth.uid()
+      AND role = public.fn_current_user_role()
     )
   );
 
--- Cuidadores acessam apenas os registros de seus dependentes vinculados
-DROP POLICY IF EXISTS "Cuidadores visualizam apenas dependentes vinculados" ON public.pacientes_alunos;
-CREATE POLICY "Cuidadores visualizam apenas dependentes vinculados" ON public.pacientes_alunos
+DROP POLICY IF EXISTS "Apenas admin gerencia cadastro e exclusao de usuarios" ON public.usuarios;
+CREATE POLICY "Apenas admin gerencia cadastro e exclusao de usuarios" ON public.usuarios
+  FOR INSERT TO authenticated
+  WITH CHECK (public.fn_is_admin());
+
+DROP POLICY IF EXISTS "Apenas admin remove usuarios" ON public.usuarios;
+CREATE POLICY "Apenas admin remove usuarios" ON public.usuarios
+  FOR DELETE TO authenticated
+  USING (public.fn_is_admin());
+
+-- Políticas RLS para Perfis de Terapeutas
+DROP POLICY IF EXISTS "Terapeutas gerenciam proprio perfil ou admin" ON public.terapeutas_perfis;
+CREATE POLICY "Terapeutas gerenciam proprio perfil ou admin" ON public.terapeutas_perfis
+  FOR ALL TO authenticated
+  USING (usuario_id = public.fn_current_usuario_id() OR public.fn_is_admin())
+  WITH CHECK (usuario_id = public.fn_current_usuario_id() OR public.fn_is_admin());
+
+DROP POLICY IF EXISTS "Cuidadores visualizam perfil do terapeuta do dependente" ON public.terapeutas_perfis;
+CREATE POLICY "Cuidadores visualizam perfil do terapeuta do dependente" ON public.terapeutas_perfis
   FOR SELECT TO authenticated
   USING (
     EXISTS (
-      SELECT 1 FROM public.cuidadores_vinculos cv
-      JOIN public.usuarios u ON cv.cuidador_usuario_id = u.id
-      WHERE u.auth_user_id = auth.uid()
-      AND cv.paciente_id = public.pacientes_alunos.id
+      SELECT 1
+      FROM public.pacientes_alunos p
+      WHERE p.terapeuta_responsavel_id = public.terapeutas_perfis.usuario_id
+        AND public.fn_cuidador_vinculado_paciente(p.id)
     )
   );
 
--- Inserção aberta para solicitações de serviço institucional (com leitura restrita à governança)
+-- Políticas RLS para Pacientes (apenas vínculo autorizado; cuidadores somente leitura)
+DROP POLICY IF EXISTS "Terapeutas visualizam pacientes sob seus cuidados" ON public.pacientes_alunos;
+CREATE POLICY "Terapeutas visualizam pacientes sob seus cuidados" ON public.pacientes_alunos
+  FOR SELECT TO authenticated
+  USING (public.fn_usuario_autorizado_paciente(id));
+
+DROP POLICY IF EXISTS "Profissionais autorizados inserem pacientes" ON public.pacientes_alunos;
+CREATE POLICY "Profissionais autorizados inserem pacientes" ON public.pacientes_alunos
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    public.fn_is_admin()
+    OR (
+      public.fn_current_user_role() = 'terapeuta'::user_role
+      AND terapeuta_responsavel_id = public.fn_current_usuario_id()
+    )
+  );
+
+DROP POLICY IF EXISTS "Profissionais autorizados atualizam pacientes vinculados" ON public.pacientes_alunos;
+CREATE POLICY "Profissionais autorizados atualizam pacientes vinculados" ON public.pacientes_alunos
+  FOR UPDATE TO authenticated
+  USING (public.fn_usuario_autorizado_paciente(id))
+  WITH CHECK (public.fn_usuario_autorizado_paciente(id));
+
+DROP POLICY IF EXISTS "Apenas admin exclui prontuario de paciente" ON public.pacientes_alunos;
+CREATE POLICY "Apenas admin exclui prontuario de paciente" ON public.pacientes_alunos
+  FOR DELETE TO authenticated
+  USING (public.fn_is_admin());
+
+DROP POLICY IF EXISTS "Cuidadores visualizam apenas dependentes vinculados" ON public.pacientes_alunos;
+CREATE POLICY "Cuidadores visualizam apenas dependentes vinculados" ON public.pacientes_alunos
+  FOR SELECT TO authenticated
+  USING (public.fn_cuidador_vinculado_paciente(id));
+
+-- Políticas RLS para Vínculos de Cuidadores
+DROP POLICY IF EXISTS "Cuidadores e equipe vinculada visualizam vinculos" ON public.cuidadores_vinculos;
+CREATE POLICY "Cuidadores e equipe vinculada visualizam vinculos" ON public.cuidadores_vinculos
+  FOR SELECT TO authenticated
+  USING (
+    cuidador_usuario_id = public.fn_current_usuario_id()
+    OR public.fn_usuario_autorizado_paciente(paciente_id)
+  );
+
+DROP POLICY IF EXISTS "Equipe autorizada gerencia vinculos de cuidadores" ON public.cuidadores_vinculos;
+CREATE POLICY "Equipe autorizada gerencia vinculos de cuidadores" ON public.cuidadores_vinculos
+  FOR ALL TO authenticated
+  USING (public.fn_usuario_autorizado_paciente(paciente_id))
+  WITH CHECK (public.fn_usuario_autorizado_paciente(paciente_id));
+
+-- Inserção aberta para solicitações de serviço institucional (leitura restrita a administradores)
 DROP POLICY IF EXISTS "Qualquer visitante pode enviar solicitação de serviço" ON public.solicitacoes_servico_piloto;
 CREATE POLICY "Qualquer visitante pode enviar solicitação de serviço" ON public.solicitacoes_servico_piloto
   FOR INSERT TO anon, authenticated WITH CHECK (TRUE);
 
 DROP POLICY IF EXISTS "Apenas admins e terapeutas visualizam solicitações de serviço" ON public.solicitacoes_servico_piloto;
-CREATE POLICY "Apenas admins e terapeutas visualizam solicitações de serviço" ON public.solicitacoes_servico_piloto
+DROP POLICY IF EXISTS "Apenas admins visualizam e gerenciam solicitacoes de servico" ON public.solicitacoes_servico_piloto;
+CREATE POLICY "Apenas admins visualizam e gerenciam solicitacoes de servico" ON public.solicitacoes_servico_piloto
   FOR SELECT TO authenticated
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.usuarios u
-      WHERE u.auth_user_id = auth.uid()
-      AND u.role IN ('admin', 'terapeuta')
-    )
-  );
+  USING (public.fn_is_admin());
 
--- Políticas RLS para Usuários (auto-gestão de perfil e controle de admin)
-DROP POLICY IF EXISTS "Usuarios visualizam seu proprio perfil ou admin" ON public.usuarios;
-CREATE POLICY "Usuarios visualizam seu proprio perfil ou admin" ON public.usuarios
-  FOR SELECT TO authenticated
-  USING (
-    auth_user_id = auth.uid()
-    OR EXISTS (
-      SELECT 1 FROM public.usuarios u
-      WHERE u.auth_user_id = auth.uid() AND u.role = 'admin'
-    )
-  );
+DROP POLICY IF EXISTS "Apenas admins atualizam solicitacoes de servico" ON public.solicitacoes_servico_piloto;
+CREATE POLICY "Apenas admins atualizam solicitacoes de servico" ON public.solicitacoes_servico_piloto
+  FOR UPDATE TO authenticated
+  USING (public.fn_is_admin())
+  WITH CHECK (public.fn_is_admin());
 
--- Políticas RLS para Sessões Clínicas
+-- Políticas RLS para Sessões Clínicas (vinculadas ao paciente autorizado)
 DROP POLICY IF EXISTS "Profissionais autorizados gerenciam sessoes clinicas" ON public.sessoes_clinicas;
 CREATE POLICY "Profissionais autorizados gerenciam sessoes clinicas" ON public.sessoes_clinicas
   FOR ALL TO authenticated
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.usuarios u
-      WHERE u.auth_user_id = auth.uid()
-      AND u.role IN ('admin', 'terapeuta')
-    )
-  );
+  USING (public.fn_usuario_autorizado_paciente(paciente_id))
+  WITH CHECK (public.fn_usuario_autorizado_paciente(paciente_id));
 
--- Políticas RLS para Telemetria de Toques
+DROP POLICY IF EXISTS "Cuidadores visualizam sessoes de dependentes vinculados" ON public.sessoes_clinicas;
+CREATE POLICY "Cuidadores visualizam sessoes de dependentes vinculados" ON public.sessoes_clinicas
+  FOR SELECT TO authenticated
+  USING (public.fn_cuidador_vinculado_paciente(paciente_id));
+
+-- Políticas RLS para Telemetria de Toques (vinculada ao paciente autorizado)
 DROP POLICY IF EXISTS "Profissionais autorizados gerenciam telemetria" ON public.telemetria_toques;
 CREATE POLICY "Profissionais autorizados gerenciam telemetria" ON public.telemetria_toques
   FOR ALL TO authenticated
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.usuarios u
-      WHERE u.auth_user_id = auth.uid()
-      AND u.role IN ('admin', 'terapeuta')
-    )
-  );
+  USING (public.fn_usuario_autorizado_paciente(paciente_id))
+  WITH CHECK (public.fn_usuario_autorizado_paciente(paciente_id));
 
--- Políticas RLS para Histórico Longitudinal de Latência
+-- Políticas RLS para Histórico Longitudinal de Latência (vinculado ao prontuário autorizado)
 DROP POLICY IF EXISTS "Profissionais autorizados visualizam historico longitudinal" ON public.historico_latencia_longitudinal;
 CREATE POLICY "Profissionais autorizados visualizam historico longitudinal" ON public.historico_latencia_longitudinal
   FOR ALL TO authenticated
+  USING (public.fn_usuario_autorizado_prontuario(prontuario))
+  WITH CHECK (public.fn_usuario_autorizado_prontuario(prontuario));
+
+DROP POLICY IF EXISTS "Cuidadores visualizam historico longitudinal de dependentes vinculados" ON public.historico_latencia_longitudinal;
+CREATE POLICY "Cuidadores visualizam historico longitudinal de dependentes vinculados" ON public.historico_latencia_longitudinal
+  FOR SELECT TO authenticated
   USING (
     EXISTS (
-      SELECT 1 FROM public.usuarios u
-      WHERE u.auth_user_id = auth.uid()
-      AND u.role IN ('admin', 'terapeuta')
+      SELECT 1
+      FROM public.pacientes_alunos p
+      WHERE p.prontuario = public.historico_latencia_longitudinal.prontuario
+        AND public.fn_cuidador_vinculado_paciente(p.id)
     )
   );
 
--- Políticas RLS para Laudos Clínicos IA
+-- Políticas RLS para Laudos Clínicos IA (restritos a profissionais vinculados ao prontuário)
 DROP POLICY IF EXISTS "Profissionais autorizados gerenciam laudos de IA" ON public.laudos_clinicos_ia;
 CREATE POLICY "Profissionais autorizados gerenciam laudos de IA" ON public.laudos_clinicos_ia
   FOR ALL TO authenticated
+  USING (public.fn_usuario_autorizado_prontuario(prontuario))
+  WITH CHECK (public.fn_usuario_autorizado_prontuario(prontuario));
+
+-- Políticas RLS para Diário do Cuidador
+DROP POLICY IF EXISTS "Cuidadores gerenciam diario de dependentes vinculados" ON public.diario_cuidador_humor;
+CREATE POLICY "Cuidadores gerenciam diario de dependentes vinculados" ON public.diario_cuidador_humor
+  FOR ALL TO authenticated
   USING (
-    EXISTS (
-      SELECT 1 FROM public.usuarios u
-      WHERE u.auth_user_id = auth.uid()
-      AND u.role IN ('admin', 'terapeuta')
-    )
+    cuidador_usuario_id = public.fn_current_usuario_id()
+    AND public.fn_cuidador_vinculado_paciente(paciente_id)
+  )
+  WITH CHECK (
+    cuidador_usuario_id = public.fn_current_usuario_id()
+    AND public.fn_cuidador_vinculado_paciente(paciente_id)
   );
+
+DROP POLICY IF EXISTS "Profissionais autorizados visualizam diario do cuidador" ON public.diario_cuidador_humor;
+CREATE POLICY "Profissionais autorizados visualizam diario do cuidador" ON public.diario_cuidador_humor
+  FOR SELECT TO authenticated
+  USING (public.fn_usuario_autorizado_paciente(paciente_id));

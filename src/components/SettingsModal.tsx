@@ -305,19 +305,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                 </div>
               </div>
 
-              {/* Limiter Fixo 65 dBA */}
-              <div className="p-3.5 rounded-2xl bg-[#E8F3EA] border border-[#7CA787] flex items-center justify-between">
+              {/* Limiter Digital de Referência 65 dBA */}
+              <div className="p-3.5 rounded-2xl bg-[#E8F3EA] border border-[#7CA787] flex items-start justify-between gap-3">
                 <div>
                   <strong className="font-lexend text-xs text-[#21432D] flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-[#3E674B]" />
-                    Limiter Fixo de &le;65 dBA
+                    Limiter Digital de Referência (&le;65 dBA)
                   </strong>
-                  <span className="text-[11px] text-[#414942]">
-                    Proteção ativa contra hipersensibilidade auditiva (TEA)
+                  <span className="text-[11px] text-[#414942] block mt-0.5 leading-relaxed">
+                    Atenuação digital contra picos abruptos. O volume real em dBA depende do aparelho, do volume do sistema operacional e do fone de ouvido utilizado — o software não substitui calibração física de SPL.
                   </span>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#3E674B] text-white">
-                  Obrigatório
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#3E674B] text-white shrink-0">
+                  Ativo
                 </span>
               </div>
             </div>
@@ -343,7 +343,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                 </span>
               ) : (
                 <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#F2EFEB] text-[#727971] border border-[#D8CEBF]">
-                  Modo Demonstração Local
+                  {import.meta.env.DEV ? 'Modo Demonstração Local (DEV)' : 'Supabase não configurado'}
                 </span>
               )}
             </div>
