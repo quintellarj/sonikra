@@ -16,14 +16,7 @@ import {
   TrendingDown,
   Activity,
   Layers,
-  Sparkles,
   Check,
-  Calendar,
-  Sliders,
-  ChevronRight,
-  Info,
-  Zap,
-  Target,
   FileDown,
   Copy,
   BarChart2,
@@ -88,17 +81,20 @@ export const TenSessionsComparisonChart: React.FC = () => {
   const firstOfTen = tenSessions[0];
   const lastOfTen = tenSessions[tenSessions.length - 1];
 
-  const deltaLatencyMs = firstOfTen && lastOfTen ? lastOfTen.latencia_media_ms - firstOfTen.latencia_media_ms : 0;
+  const deltaLatencyMs =
+    firstOfTen && lastOfTen ? Math.round(lastOfTen.latencia_media_ms - firstOfTen.latencia_media_ms) : 0;
   const deltaLatencyPct =
     firstOfTen && lastOfTen
       ? (((firstOfTen.latencia_media_ms - lastOfTen.latencia_media_ms) / firstOfTen.latencia_media_ms) * 100).toFixed(1)
       : '0.0';
 
   const deltaRhythmPoints =
-    firstOfTen && lastOfTen ? lastOfTen.sincronia_ritmica_pct - firstOfTen.sincronia_ritmica_pct : 0;
+    firstOfTen && lastOfTen
+      ? Number((lastOfTen.sincronia_ritmica_pct - firstOfTen.sincronia_ritmica_pct).toFixed(1))
+      : 0;
 
   const deltaStdDev =
-    firstOfTen && lastOfTen ? firstOfTen.desvio_padrao_ms - lastOfTen.desvio_padrao_ms : 0;
+    firstOfTen && lastOfTen ? Math.round(firstOfTen.desvio_padrao_ms - lastOfTen.desvio_padrao_ms) : 0;
 
   // Selected or latest session for clinical card
   const activeSession = selectedSessionIndex !== null ? chartData[selectedSessionIndex] : chartData[chartData.length - 1];
@@ -324,13 +320,13 @@ Janela Analisada: Sessões #${firstOfTen?.sessao_numero} a #${lastOfTen?.sessao_
       </div>
 
       {/* ================= 4 COMPARATIVE METRICS (LAST 10 SESSIONS) ================= */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
         {/* Metric 1: Variação de Latência */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E1DA] shadow-xs">
-          <span className="text-[11px] font-lexend font-semibold text-[#727971] block mb-1">
+        <div className="p-4 rounded-2xl bg-white border border-[#E8E1DA] shadow-xs min-w-0 overflow-hidden">
+          <span className="text-[11px] font-lexend font-semibold text-[#727971] block mb-1 wrap-break-word">
             Redução de Latência (10 sessões)
           </span>
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="font-lexend font-bold text-2xl text-[#21432D]">
               {deltaLatencyMs} ms
             </span>
@@ -338,33 +334,33 @@ Janela Analisada: Sessões #${firstOfTen?.sessao_numero} a #${lastOfTen?.sessao_
               (-{deltaLatencyPct}%)
             </span>
           </div>
-          <span className="text-[10px] text-[#635F59] mt-1 block">
+          <span className="text-[10px] text-[#635F59] mt-1 block wrap-break-word">
             De {firstOfTen?.latencia_media_ms}ms (S#{firstOfTen?.sessao_numero}) para {lastOfTen?.latencia_media_ms}ms (S#{lastOfTen?.sessao_numero})
           </span>
         </div>
 
         {/* Metric 2: Ganho de Engajamento Rítmico */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E1DA] shadow-xs">
-          <span className="text-[11px] font-lexend font-semibold text-[#727971] block mb-1">
+        <div className="p-4 rounded-2xl bg-white border border-[#E8E1DA] shadow-xs min-w-0 overflow-hidden">
+          <span className="text-[11px] font-lexend font-semibold text-[#727971] block mb-1 wrap-break-word">
             Ganho de Engajamento Rítmico
           </span>
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="font-lexend font-bold text-2xl text-[#126397]">
-              +{deltaRhythmPoints}%
+              {deltaRhythmPoints >= 0 ? `+${deltaRhythmPoints.toFixed(1)}` : deltaRhythmPoints.toFixed(1)}%
             </span>
             <span className="text-xs font-semibold text-[#126397]">precisão</span>
           </div>
-          <span className="text-[10px] text-[#635F59] mt-1 block">
-            De {firstOfTen?.sincronia_ritmica_pct}% para {lastOfTen?.sincronia_ritmica_pct}% no metrônomo
+          <span className="text-[10px] text-[#635F59] mt-1 block wrap-break-word">
+            De {Number(firstOfTen?.sincronia_ritmica_pct ?? 0).toFixed(1)}% para {Number(lastOfTen?.sincronia_ritmica_pct ?? 0).toFixed(1)}% no metrônomo
           </span>
         </div>
 
         {/* Metric 3: Consistência Motora */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E1DA] shadow-xs">
-          <span className="text-[11px] font-lexend font-semibold text-[#727971] block mb-1">
+        <div className="p-4 rounded-2xl bg-white border border-[#E8E1DA] shadow-xs min-w-0 overflow-hidden">
+          <span className="text-[11px] font-lexend font-semibold text-[#727971] block mb-1 wrap-break-word">
             Estabilidade / Dispersão (±σ)
           </span>
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="font-lexend font-bold text-2xl text-[#483570]">
               ±{lastOfTen?.desvio_padrao_ms} ms
             </span>
@@ -372,23 +368,23 @@ Janela Analisada: Sessões #${firstOfTen?.sessao_numero} a #${lastOfTen?.sessao_
               (-{deltaStdDev}ms)
             </span>
           </div>
-          <span className="text-[10px] text-[#635F59] mt-1 block">
-            Oscilação motora reduzida em {( (deltaStdDev / (firstOfTen?.desvio_padrao_ms || 1)) * 100 ).toFixed(0)}%
+          <span className="text-[10px] text-[#635F59] mt-1 block wrap-break-word">
+            Oscilação motora reduzida em {((deltaStdDev / (firstOfTen?.desvio_padrao_ms || 1)) * 100).toFixed(0)}%
           </span>
         </div>
 
         {/* Metric 4: Correlação de Entrainment */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E8E1DA] shadow-xs">
-          <span className="text-[11px] font-lexend font-semibold text-[#727971] block mb-1">
+        <div className="p-4 rounded-2xl bg-white border border-[#E8E1DA] shadow-xs min-w-0 overflow-hidden">
+          <span className="text-[11px] font-lexend font-semibold text-[#727971] block mb-1 wrap-break-word">
             Correlação de Entrainment NMT
           </span>
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="font-lexend font-bold text-2xl text-[#B96214]">
               r = -0.96
             </span>
             <span className="text-xs font-bold text-[#B96214]">Alta</span>
           </div>
-          <span className="text-[10px] text-[#635F59] mt-1 block">
+          <span className="text-[10px] text-[#635F59] mt-1 block wrap-break-word">
             Maior sincronia = menor tempo de resposta
           </span>
         </div>

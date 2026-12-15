@@ -245,16 +245,16 @@ export const ClinicalDashboard: React.FC = () => {
         />
 
         {/* ================= MAIN CLINICAL WORKSPACE ================= */}
-        <main className="flex-1 flex flex-col gap-5">
-          {/* Patient Header matching Screen 2 */}
-          <div className="bg-[#FAF5EE] rounded-[2.25rem] p-5 sm:p-6 border border-[#E8E1DA] tactile-card flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="flex items-start gap-4">
+        <main className="flex-1 min-w-0 flex flex-col gap-5">
+          {/* Patient Header matching Screen 2 (empilhado verticalmente; overflow-visible para não cortar o popover de notificações) */}
+          <div className="relative z-20 bg-[#FAF5EE] rounded-3xl sm:rounded-[2.25rem] p-5 sm:p-6 border border-[#E8E1DA] tactile-card flex flex-col gap-4">
+            <div className="flex items-start gap-4 w-full min-w-0">
               <div className="w-14 h-14 rounded-2xl bg-[#3E674B] text-white font-lexend font-bold text-xl flex items-center justify-center shadow-md shrink-0">
                 {activePatient.nome.slice(0, 2).toUpperCase()}
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-lexend font-bold text-xl sm:text-2xl text-[#1E1B17]">
+                  <h1 className="font-lexend font-bold text-xl sm:text-2xl text-[#1E1B17] wrap-break-word">
                     {activePatient.nome}
                   </h1>
                   <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#EAE6E0] text-[#414942] font-semibold">
@@ -264,7 +264,7 @@ export const ClinicalDashboard: React.FC = () => {
                     {activePatient.nivel_suporte}
                   </span>
                   {activePatient.diagnostico_base && (
-                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#E8F1FA] text-[#126397] font-semibold border border-[#B3D4F0]">
+                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#E8F1FA] text-[#126397] font-semibold border border-[#B3D4F0] max-w-full wrap-break-word">
                       {activePatient.diagnostico_base}
                     </span>
                   )}
@@ -301,7 +301,7 @@ export const ClinicalDashboard: React.FC = () => {
             </div>
 
             {/* Quick Actions */}
-            <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <div className="flex flex-wrap items-center gap-2 w-full pt-3 border-t border-[#E8E1DA]">
               <button
                 onClick={() => {
                   if (!lgpdAccess.allowed) {

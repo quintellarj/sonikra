@@ -107,14 +107,6 @@ export const APP_ROUTES: AppRouteDefinition[] = [
     i18nKey: 'researchPortal',
   },
   {
-    id: 'pricing',
-    path: '/planos',
-    allowedRoles: ALL_ROLES,
-    allowGuest: true,
-    title: 'Planos & Preços',
-    i18nKey: 'pricingPlans',
-  },
-  {
     id: 'service_detail',
     path: '/servicos',
     allowedRoles: ALL_ROLES,

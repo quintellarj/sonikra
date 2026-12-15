@@ -1,4 +1,10 @@
 import { SupportedLocale } from './index.ts';
+import {
+  PANEL_PHRASE_DICTIONARY,
+  PANEL_SEGMENT_REPLACEMENTS,
+  applyPatternReplacements,
+  applyInlinePatternReplacements,
+} from './panelTranslations.ts';
 
 type TranslationTuple = [en: string, es: string, fr: string];
 
@@ -24,7 +30,6 @@ const PHRASE_DICTIONARY: Record<string, TranslationTuple> = {
   'Para Quem É': ['Who It Is For', 'Para Quién Es', 'Pour Qui'],
   'Serviços Clínicos': ['Clinical Services', 'Servicios Clínicos', 'Services Cliniques'],
   'Solicitar Serviço': ['Request Service', 'Solicitar Servicio', 'Demander un Service'],
-  'Planos & Preços': ['Plans & Pricing', 'Planes y Precios', 'Forfaits et Tarifs'],
   'Acessar Painel': ['Open Dashboard', 'Acceder al Panel', 'Ouvrir le Tableau'],
   'Musicoterapia • Neuroacústica • LGPD': [
     'Music Therapy • Neuroacoustics • Privacy',
@@ -719,6 +724,26 @@ const LOCALE_INDEX: Record<'en' | 'es' | 'fr', 0 | 1 | 2> = {
   fr: 2,
 };
 
+const COMBINED_PHRASE_DICTIONARY: Record<string, TranslationTuple> = {
+  ...PHRASE_DICTIONARY,
+  ...PANEL_PHRASE_DICTIONARY,
+};
+
+const LOWERCASE_PHRASE_MAP = new Map<string, TranslationTuple>(
+  Object.entries(COMBINED_PHRASE_DICTIONARY).map(([k, v]) => [k.toLowerCase(), v])
+);
+
+const ALL_SEGMENT_REPLACEMENTS = [...PANEL_SEGMENT_REPLACEMENTS, ...SEGMENT_REPLACEMENTS].sort(
+  (a, b) => b.pt.length - a.pt.length
+);
+
+const DOCUMENT_TITLES: Record<SupportedLocale, string> = {
+  pt: 'Resonare — Musicoterapia Neurológica Adaptativa e NMT',
+  en: 'Resonare — Adaptive Neurologic Music Therapy (NMT)',
+  es: 'Resonare — Musicoterapia Neurológica Adaptativa y NMT',
+  fr: 'Resonare — Musicothérapie Neurologique Adaptative (NMT)',
+};
+
 /**
  * Traduz uma string em Português para o idioma selecionado (pt, en, es, fr)
  * preservando espaços periféricos.
@@ -734,15 +759,22 @@ export function translateString(rawText: string, locale: SupportedLocale): strin
 
   const tupleIdx = LOCALE_INDEX[locale];
 
-  // 1. Correspondência exata no dicionário principal
-  const exact = PHRASE_DICTIONARY[trimmed];
+  // 1. Correspondência exata (ou case-insensitive) no dicionário unificado (landing + painéis)
+  const exact =
+    COMBINED_PHRASE_DICTIONARY[trimmed] || LOWERCASE_PHRASE_MAP.get(trimmed.toLowerCase());
   if (exact) {
     return `${leadingSpace}${exact[tupleIdx]}${trailingSpace}`;
   }
 
-  // 2. Substituição inteligente de frases/termos compostos
-  let result = trimmed;
-  for (const seg of SEGMENT_REPLACEMENTS) {
+  // 2. Padrões dinâmicos com números, contadores e datas
+  const patternMatch = applyPatternReplacements(trimmed, locale);
+  if (patternMatch !== null) {
+    return `${leadingSpace}${patternMatch}${trailingSpace}`;
+  }
+
+  // 3. Substituição inteligente de frases/termos compostos + padrões inline (para fragmentos JSX)
+  let result = applyInlinePatternReplacements(trimmed, locale);
+  for (const seg of ALL_SEGMENT_REPLACEMENTS) {
     if (result.includes(seg.pt)) {
       result = result.split(seg.pt).join(seg[locale]);
     }
@@ -774,14 +806,24 @@ export function applySystemTranslationToDom(
   isApplyingDomTranslation = true;
   try {
     document.documentElement.lang = locale;
+    document.title = DOCUMENT_TITLES[locale] || DOCUMENT_TITLES.pt;
 
-    // 1. Traduzir nós de texto visíveis
+    // 1. Traduzir nós de texto visíveis (incluindo <option> e painéis internos)
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         const parent = node.parentElement;
         if (!parent) return NodeFilter.FILTER_REJECT;
         const tag = parent.tagName;
-        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'NOSCRIPT') {
+        if (
+          tag === 'SCRIPT' ||
+          tag === 'STYLE' ||
+          tag === 'CODE' ||
+          tag === 'PRE' ||
+          tag === 'NOSCRIPT'
+        ) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        if (parent.closest('[data-no-translate="true"]')) {
           return NodeFilter.FILTER_REJECT;
         }
         return NodeFilter.FILTER_ACCEPT;
@@ -817,6 +859,8 @@ export function applySystemTranslationToDom(
     // 2. Traduzir atributos de acessibilidade e formulários (placeholder, title, aria-label)
     const elements = root.querySelectorAll('[placeholder], [title], [aria-label]');
     elements.forEach((el) => {
+      if (el.closest('[data-no-translate="true"]')) return;
+
       let attrMap = elementAttrCache.get(el);
       if (!attrMap) {
         attrMap = {};

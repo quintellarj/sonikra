@@ -35,8 +35,7 @@ export type AppActiveView =
   | 'service_detail'
   | 'neuro_assessment'
   | 'school_apae'
-  | 'research'
-  | 'pricing';
+  | 'research';
 
 interface ClinicalContextType {
   activeView: AppActiveView;

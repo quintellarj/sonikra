@@ -329,6 +329,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
                     </span>
 
                     <span
+                      data-no-translate="true"
                       className={`text-xs ${
                         isSelected
                           ? 'font-bold text-[#1E1B17]'

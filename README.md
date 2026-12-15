@@ -146,7 +146,7 @@ Todas as credenciais, e-mails de destino e URLs devem ser configurados exclusiva
    - Libera acesso apenas para `admin` e `terapeuta` em todas as rotas clínicas (`POST /api/gemini/analisar-telemetria`, `POST /api/ai-assessment`, `POST /api/telemetry` e `GET /api/telemetry`).
    - Opera em modo *fail-closed* (`401`/`403`) sem token válido e ignora cabeçalhos de papel enviados pelo cliente.
 4. **Roteamento Frontend com RBAC (`src/routes.ts` + `ProtectedRouteGuard`):**
-   - Rotas públicas: `/`, `/planos`, `/servicos/:serviceId`, `/prado-sensorial`.
+   - Rotas públicas: `/`, `/servicos/:serviceId`, `/prado-sensorial`.
    - Rotas de cuidador/família: `/family` (`admin`, `terapeuta`, `tutor`).
    - Rotas clínicas restritas: `/clinical`, `/modulation`, `/laudo`, `/sessoes`, `/perfil-terapeuta`, `/usuarios`, `/avaliacao-neurofuncional`, `/escolas-apae`, `/pesquisa` (`admin`, `terapeuta`).
 5. **Trilha de Auditoria (`05_auditoria.sql`):**

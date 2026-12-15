@@ -29,11 +29,22 @@
     --font-lexend: 'Lexend', 'Lexend-Fallback', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   }
 
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
   body {
     font-family: var(--font-atkinson);
     background-color: #FFF8F1;
     color: #1E1B17;
     transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  #root {
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   /* Foco acessível WCAG 2.1/2.2 AA para todos os controles interativos */

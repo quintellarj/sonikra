@@ -52,7 +52,6 @@ export function buildRobotsTxt(appUrl: string): string {
 
 const PUBLIC_SITEMAP_PATHS: Array<{ path: string; changefreq: string; priority: string }> = [
   { path: '/', changefreq: 'weekly', priority: '1.0' },
-  { path: '/planos', changefreq: 'weekly', priority: '0.9' },
   { path: '/prado-sensorial', changefreq: 'monthly', priority: '0.8' },
   { path: '/servicos', changefreq: 'weekly', priority: '0.9' },
   { path: '/servicos/implantacao-clinica', changefreq: 'monthly', priority: '0.8' },

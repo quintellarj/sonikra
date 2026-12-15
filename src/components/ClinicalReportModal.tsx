@@ -165,7 +165,7 @@ export const ClinicalReportModal: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8F1] text-[#1E1B17] font-atkinson p-4 sm:p-8 max-w-6xl mx-auto">
+    <div className="min-h-screen w-full max-w-6xl mx-auto overflow-x-clip bg-[#FFF8F1] text-[#1E1B17] font-atkinson p-4 sm:p-8">
       {/* Top Header & Navigation */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-[#E8E1DA] mb-6">
         <div>
@@ -336,24 +336,24 @@ export const ClinicalReportModal: React.FC = () => {
       {activeTab === 'laudo' && (
         <div className="space-y-6">
           {/* Header Metadata Card */}
-          <div className="bg-[#FAF5EE] rounded-[2rem] p-6 border border-[#E8E1DA] tactile-card">
+          <div className="bg-[#FAF5EE] rounded-3xl sm:rounded-[2rem] p-5 sm:p-6 border border-[#E8E1DA] tactile-card overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E8E1DA]">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#3E674B] text-white font-lexend font-bold text-lg flex items-center justify-center">
-                  LM
+              <div className="flex items-center gap-4 min-w-0 flex-1">
+                <div className="w-12 h-12 rounded-2xl bg-[#3E674B] text-white font-lexend font-bold text-lg flex items-center justify-center shrink-0">
+                  {(clinicalReport?.paciente.nome || activePatient.nome).slice(0, 2).toUpperCase()}
                 </div>
-                <div>
-                  <h2 className="font-lexend font-bold text-lg text-[#1E1B17]">
+                <div className="min-w-0">
+                  <h2 className="font-lexend font-bold text-lg text-[#1E1B17] wrap-break-word">
                     {clinicalReport?.paciente.nome || activePatient.nome}
                   </h2>
-                  <p className="text-xs text-[#635F59]">
-                    Prontuário: <span className="font-mono">{clinicalReport?.paciente.id || activePatient.prontuario}</span> &bull; {clinicalReport?.paciente.idade || 9} anos &bull; {clinicalReport?.paciente.diagnostico_base}
+                  <p className="text-xs text-[#635F59] wrap-break-word">
+                    Prontuário: <span className="font-mono">{clinicalReport?.paciente.id || activePatient.prontuario}</span> &bull; {clinicalReport?.paciente.idade || activePatient.idade} anos &bull; {clinicalReport?.paciente.diagnostico_base}
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-col sm:items-end gap-1.5">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-col sm:items-end gap-1.5 shrink-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[11px] font-semibold text-[#3E674B] bg-[#E2F1E6] px-3 py-1 rounded-full border border-[#7CA787]/30">
                     {clinicalReport?.motor_ia || 'Gemini Clinical NMT'}
                   </span>
@@ -373,59 +373,59 @@ export const ClinicalReportModal: React.FC = () => {
             </div>
 
             {/* Directive 1 Badge: Linguagem Afirmativa */}
-            <div className="mt-4 p-3 rounded-2xl bg-[#E8F3EA] border border-[#7CA787]/40 flex items-center justify-between">
-              <span className="text-xs text-[#21432D] font-lexend font-semibold flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#3E674B]" />
-                Diretriz Clínica 1 Atendida: Linguagem afirmativa neurodivergente (sem rótulos punitivos ou de incapacidade).
+            <div className="mt-4 p-3 rounded-2xl bg-[#E8F3EA] border border-[#7CA787]/40 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-[#21432D] font-lexend font-semibold flex items-start sm:items-center gap-2 min-w-0 wrap-break-word">
+                <ShieldCheck className="w-4 h-4 text-[#3E674B] shrink-0 mt-0.5 sm:mt-0" />
+                <span>Diretriz Clínica 1 Atendida: Linguagem afirmativa neurodivergente (sem rótulos punitivos ou de incapacidade).</span>
               </span>
-              <span className="text-[10px] font-mono font-bold text-[#3E674B]">Conforme NMT</span>
+              <span className="text-[10px] font-mono font-bold text-[#3E674B] shrink-0">Conforme NMT</span>
             </div>
           </div>
 
           {/* Telemetria Quantitativa */}
-          <div className="bg-[#FAF5EE] rounded-[2rem] p-6 border border-[#E8E1DA] tactile-card">
+          <div className="bg-[#FAF5EE] rounded-3xl sm:rounded-[2rem] p-5 sm:p-6 border border-[#E8E1DA] tactile-card overflow-hidden">
             <h3 className="font-lexend font-bold text-base text-[#1E1B17] mb-4 flex items-center gap-2">
-              <Activity className="w-5 h-5 text-[#3E674B]" />
-              1. Telemetria Quantitativa Consolidada
+              <Activity className="w-5 h-5 text-[#3E674B] shrink-0" />
+              <span>1. Telemetria Quantitativa Consolidada</span>
             </h3>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
-              <div className="p-4 rounded-2xl bg-[#F2EFEB]">
-                <span className="text-[11px] text-[#727971] block font-lexend">Latência Média Atual</span>
-                <strong className="font-lexend font-bold text-2xl text-[#1E1B17]">
+            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4">
+              <div className="p-4 rounded-2xl bg-[#F2EFEB] min-w-0 overflow-hidden">
+                <span className="text-[11px] text-[#727971] block font-lexend wrap-break-word">Latência Média Atual</span>
+                <strong className="font-lexend font-bold text-xl sm:text-2xl text-[#1E1B17] block truncate">
                   {clinicalReport?.telemetria_quantitativa.latencia_motora_media_ms} ms
                 </strong>
-                <span className="text-[10px] text-[#3E674B] block font-semibold mt-1">
+                <span className="text-[10px] text-[#3E674B] block font-semibold mt-1 wrap-break-word">
                   Basal: {clinicalReport?.telemetria_quantitativa.latencia_basal_ms} ms
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F2EFEB]">
-                <span className="text-[11px] text-[#727971] block font-lexend">Redução da Latência</span>
-                <strong className="font-lexend font-bold text-2xl text-[#3E674B]">
+              <div className="p-4 rounded-2xl bg-[#F2EFEB] min-w-0 overflow-hidden">
+                <span className="text-[11px] text-[#727971] block font-lexend wrap-break-word">Redução da Latência</span>
+                <strong className="font-lexend font-bold text-xl sm:text-2xl text-[#3E674B] block truncate">
                   -{clinicalReport?.telemetria_quantitativa.reducao_latencia_percentual}%
                 </strong>
-                <span className="text-[10px] text-[#727971] block mt-1">
+                <span className="text-[10px] text-[#727971] block mt-1 wrap-break-word">
                   Ganho substancial de resposta
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F2EFEB]">
-                <span className="text-[11px] text-[#727971] block font-lexend">Precisão de Sincronia</span>
-                <strong className="font-lexend font-bold text-2xl text-[#126397]">
+              <div className="p-4 rounded-2xl bg-[#F2EFEB] min-w-0 overflow-hidden">
+                <span className="text-[11px] text-[#727971] block font-lexend wrap-break-word">Precisão de Sincronia</span>
+                <strong className="font-lexend font-bold text-xl sm:text-2xl text-[#126397] block truncate">
                   {clinicalReport?.telemetria_quantitativa.precisao_sincronia_percentual}%
                 </strong>
-                <span className="text-[10px] text-[#126397] block font-semibold mt-1">
+                <span className="text-[10px] text-[#126397] block font-semibold mt-1 wrap-break-word">
                   Offset médio: &plusmn;{clinicalReport?.telemetria_quantitativa.offset_medio_ms} ms
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F2EFEB]">
-                <span className="text-[11px] text-[#727971] block font-lexend">Aderência Semanal</span>
-                <strong className="font-lexend font-bold text-2xl text-[#665493]">
+              <div className="p-4 rounded-2xl bg-[#F2EFEB] min-w-0 overflow-hidden">
+                <span className="text-[11px] text-[#727971] block font-lexend wrap-break-word">Aderência Semanal</span>
+                <strong className="font-lexend font-bold text-xl sm:text-2xl text-[#665493] block truncate">
                   {clinicalReport?.telemetria_quantitativa.aderencia_semanal_minutos} min
                 </strong>
-                <span className="text-[10px] text-[#665493] block font-semibold mt-1">
+                <span className="text-[10px] text-[#665493] block font-semibold mt-1 wrap-break-word">
                   Meta: 50 min/sem (96%)
                 </span>
               </div>
@@ -474,50 +474,50 @@ export const ClinicalReportModal: React.FC = () => {
           </div>
 
           {/* Diretriz 3: Prescrição Dinâmica e Parâmetros Musicais */}
-          <div className="bg-[#FAF5EE] rounded-[2rem] p-6 border border-[#E8E1DA] tactile-card">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-lexend font-bold text-base text-[#1E1B17] flex items-center gap-2">
-                <Sliders className="w-5 h-5 text-[#3E674B]" />
-                3. Ajustes Práticos de Parâmetros Musicais Recomendados
+          <div className="bg-[#FAF5EE] rounded-3xl sm:rounded-[2rem] p-5 sm:p-6 border border-[#E8E1DA] tactile-card overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h3 className="font-lexend font-bold text-base text-[#1E1B17] flex items-center gap-2 min-w-0">
+                <Sliders className="w-5 h-5 text-[#3E674B] shrink-0" />
+                <span>3. Ajustes Práticos de Parâmetros Musicais Recomendados</span>
               </h3>
               <button
                 onClick={() => {
                   applyPrescriptionRecommendation();
                   setActiveView('clinical');
                 }}
-                className="px-4 py-2 rounded-xl bg-[#3E674B] text-white text-xs font-lexend font-semibold hover:bg-[#34573F] transition-all shadow-sm cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#3E674B] text-white text-xs font-lexend font-semibold hover:bg-[#34573F] transition-all shadow-sm cursor-pointer shrink-0"
               >
                 Aplicar Diretamente no Prescritor
               </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-              <div className="p-3.5 rounded-2xl bg-[#F2EFEB]">
+              <div className="p-3.5 rounded-2xl bg-[#F2EFEB] min-w-0 overflow-hidden">
                 <span className="text-[10px] text-[#727971] block font-lexend">Andamento Prescrito</span>
-                <strong className="font-lexend font-bold text-lg text-[#3E674B]">
+                <strong className="font-lexend font-bold text-lg text-[#3E674B] block wrap-break-word">
                   {clinicalReport?.prescricao_musical_dinamica.bpm_recomendado} BPM
                 </strong>
-                <span className="text-[10px] text-[#727971] block mt-0.5">
+                <span className="text-[10px] text-[#727971] block mt-0.5 wrap-break-word">
                   Desaceleração do tônus respiratório
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-[#F2EFEB]">
+              <div className="p-3.5 rounded-2xl bg-[#F2EFEB] min-w-0 overflow-hidden">
                 <span className="text-[10px] text-[#727971] block font-lexend">Escala Recomendada</span>
-                <strong className="font-lexend font-bold text-lg text-[#126397]">
+                <strong className="font-lexend font-bold text-lg text-[#126397] block wrap-break-word">
                   {clinicalReport?.prescricao_musical_dinamica.escala_recomendada}
                 </strong>
-                <span className="text-[10px] text-[#727971] block mt-0.5">
+                <span className="text-[10px] text-[#727971] block mt-0.5 wrap-break-word">
                   Pentatônica / Dórico de alta consonância
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-[#F2EFEB]">
+              <div className="p-3.5 rounded-2xl bg-[#F2EFEB] min-w-0 overflow-hidden">
                 <span className="text-[10px] text-[#727971] block font-lexend">Teto Limiter (Referência) &amp; Ataque</span>
-                <strong className="font-lexend font-bold text-lg text-[#665493]">
+                <strong className="font-lexend font-bold text-lg text-[#665493] block wrap-break-word">
                   &le;65 dBA* &bull; {clinicalReport?.prescricao_musical_dinamica.envelope_ataque_ms || 65} ms
                 </strong>
-                <span className="text-[10px] text-[#727971] block mt-0.5">
+                <span className="text-[10px] text-[#727971] block mt-0.5 wrap-break-word">
                   *Teto digital de referência; o volume real depende do aparelho e do fone
                 </span>
               </div>

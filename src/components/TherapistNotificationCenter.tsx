@@ -5,19 +5,14 @@ import {
   Calendar,
   Sparkles,
   AlertTriangle,
-  Clock,
   Check,
   ChevronRight,
   X,
   PlusCircle,
-  FileText,
-  Activity,
-  Layers,
   Trash2,
-  Sliders,
 } from 'lucide-react';
 import { useClinical } from '../context/ClinicalContext.tsx';
-import { TherapistNotification, NotificationType } from '../types/clinical.ts';
+import { TherapistNotification } from '../types/clinical.ts';
 
 type FilterType = 'todas' | 'nova_sessao' | 'laudo_ia' | 'nao_lidas';
 
@@ -146,7 +141,7 @@ export const TherapistNotificationCenter: React.FC = () => {
 
         {/* Counter Badge */}
         {unreadNotificationsCount > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-[#C93B2B] text-white text-[10px] font-lexend font-bold flex items-center justify-center shadow-xs animate-pulse">
+          <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-[#C93B2B] text-white text-[10px] font-lexend font-bold flex items-center justify-center shadow-xs animate-pulse">
             {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
           </span>
         )}
@@ -154,7 +149,7 @@ export const TherapistNotificationCenter: React.FC = () => {
 
       {/* ================= DROPDOWN POPOVER ================= */}
       {isOpen && (
-        <div className="absolute right-0 mt-2.5 w-[360px] sm:w-[440px] max-h-[560px] bg-[#FAF5EE] rounded-3xl border border-[#D8CEBF] shadow-2xl z-50 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute right-0 mt-2.5 w-90 sm:w-110 max-w-[calc(100vw-2rem)] max-h-140 bg-[#FAF5EE] rounded-3xl border border-[#D8CEBF] shadow-2xl z-50 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
           {/* Header */}
           <div className="p-4 bg-white border-b border-[#E8E1DA] flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -243,14 +238,14 @@ export const TherapistNotificationCenter: React.FC = () => {
           </div>
 
           {/* Notifications Scroll List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-[#E8E1DA] max-h-[360px] p-2 space-y-1.5">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#E8E1DA] max-h-90 p-2 space-y-1.5">
             {filteredNotifications.length === 0 ? (
               <div className="p-8 text-center flex flex-col items-center justify-center text-[#727971]">
                 <Bell className="w-8 h-8 text-[#D8CEBF] mb-2" />
                 <strong className="font-lexend text-xs text-[#2E2820] block">
                   Nenhuma notificação encontrada
                 </strong>
-                <p className="text-[11px] mt-1 max-w-[220px]">
+                <p className="text-[11px] mt-1 max-w-55">
                   Todos os alertas para o filtro selecionado foram visualizados.
                 </p>
               </div>
@@ -258,7 +253,6 @@ export const TherapistNotificationCenter: React.FC = () => {
               filteredNotifications.map((notif) => {
                 const isNewSession = notif.tipo === 'nova_sessao';
                 const isAiReport = notif.tipo === 'laudo_ia';
-                const isAlert = notif.tipo === 'alerta_clinico';
 
                 return (
                   <div

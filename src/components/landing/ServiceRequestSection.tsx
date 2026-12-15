@@ -59,8 +59,8 @@ export const ServiceRequestSection: React.FC<ServiceRequestSectionProps> = ({
   onOpenLogin,
   onResetForm,
 }) => (
-  <section id="solicitar-servico" className="py-16 px-4 sm:px-8 max-w-4xl mx-auto w-full">
-    <div className="bg-[#FAF5EE] rounded-[2.5rem] p-6 sm:p-10 border border-[#E8E1DA] tactile-card">
+  <section id="solicitar-servico" className="py-16 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full min-w-0">
+    <div className="bg-[#FAF5EE] rounded-3xl sm:rounded-[2.5rem] p-5 sm:p-10 border border-[#E8E1DA] tactile-card overflow-hidden">
       <div className="text-center max-w-xl mx-auto mb-8">
         <span className="text-xs font-lexend font-bold uppercase tracking-wider text-[#3E674B] block mb-2">
           Credenciamento &amp; Parcerias Clínicas

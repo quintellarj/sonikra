@@ -9,6 +9,29 @@ import {
 import { AI_REPORT_DISCLAIMER } from '../lib/gemini/config.ts';
 
 /**
+ * Sanitiza caracteres Unicode fora da tabela WinAnsi do jsPDF (Helvetica)
+ * para evitar erro de medição de largura, sobreposição ou glifos quebrados no PDF.
+ */
+export function sanitizePdfText(raw: unknown): string {
+  if (raw === null || raw === undefined) return '';
+  return String(raw)
+    .replace(/\u2264/g, '<=')
+    .replace(/\u2265/g, '>=')
+    .replace(/\u2192/g, '->')
+    .replace(/\u2190/g, '<-')
+    .replace(/\u2022/g, '·')
+    .replace(/\u2014/g, '-')
+    .replace(/\u2013/g, '-')
+    .replace(/\u201C|\u201D/g, '"')
+    .replace(/\u2018|\u2019/g, "'")
+    .replace(/\u00A0/g, ' ')
+    // Remove emojis e símbolos fora do plano básico latino suportado por Helvetica
+    .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
  * Builds a TherapeuticTelemetryReport object strictly adhering to the schema
  */
 export function buildTherapeuticTelemetryReport(
@@ -45,7 +68,10 @@ export function buildTherapeuticTelemetryReport(
     metrics_summary: {
       mean_latency_ms: clinicalReport.telemetria_quantitativa.latencia_motora_media_ms,
       latency_evolution_pct: -Math.abs(clinicalReport.telemetria_quantitativa.reducao_latencia_percentual),
-      rhythmic_synchronization_index: Math.min(100, Math.max(0, clinicalReport.telemetria_quantitativa.precisao_sincronia_percentual)),
+      rhythmic_synchronization_index: Math.min(
+        100,
+        Math.max(0, clinicalReport.telemetria_quantitativa.precisao_sincronia_percentual)
+      ),
       engagement_rate_pct: Math.min(
         100,
         Math.round((clinicalReport.telemetria_quantitativa.aderencia_semanal_minutos / 50) * 100)
@@ -54,20 +80,25 @@ export function buildTherapeuticTelemetryReport(
     clinical_insights: insights,
     recommended_audio_adjustments: {
       target_bpm: clinicalReport.prescricao_musical_dinamica.bpm_recomendado || prescription.bpm || 62,
-      recommended_scale: clinicalReport.prescricao_musical_dinamica.escala_recomendada || prescription.escala || 'Dórico Suave',
+      recommended_scale:
+        clinicalReport.prescricao_musical_dinamica.escala_recomendada ||
+        prescription.escala ||
+        'Dórico Suave',
       recommended_timbre:
-        clinicalReport.prescricao_musical_dinamica.timbres_indicados[0] || prescription.timbre_global || 'Marimba Suave (Madeira)',
+        clinicalReport.prescricao_musical_dinamica.timbres_indicados[0] ||
+        prescription.timbre_global ||
+        'Marimba Suave (Madeira)',
       max_session_duration_minutes: sessionData.duracao_minutos || 18,
     },
     therapist_brief_summary:
       clinicalReport.orientacoes_para_tutor_e_terapeuta.parecer_terapeuta ||
-      `Paciente ${patient.nome} apresentou evolução neuromotora consistente com redução de latência motora para ${clinicalReport.telemetria_quantitativa.latencia_motora_media_ms}ms e sincronia rítmica de ${clinicalReport.telemetria_quantitativa.precisao_sincronia_percentual}%. Prescrito protocolo NMT com limite acústico de 65 dBA.`,
+      `Paciente ${patient.nome} apresentou evolução neuromotora consistente com redução de latência motora para ${clinicalReport.telemetria_quantitativa.latencia_motora_media_ms}ms e sincronia rítmica de ${clinicalReport.telemetria_quantitativa.precisao_sincronia_percentual}%. Prescrito protocolo NMT com referência digital de 65 dBA.`,
   };
 }
 
 /**
- * Generates and downloads a clean, beautifully formatted, clinical-grade PDF report
- * with optimal typography, generous leading, dynamic card heights, and clear structure.
+ * Generates and downloads a clean, clinical-grade PDF report with exact dynamic
+ * box sizing, strict font-before-wrap measurements, and zero overlapping text.
  */
 export async function exportClinicalReportToPdf(
   clinicalReport: ClinicalReportSchema,
@@ -91,219 +122,304 @@ export async function exportClinicalReportToPdf(
 
   const pageWidth = doc.internal.pageSize.getWidth(); // 210 mm
   const pageHeight = doc.internal.pageSize.getHeight(); // 297 mm
-  const margin = 16;
-  const contentWidth = pageWidth - margin * 2; // 178 mm
+  const margin = 15;
+  const contentWidth = pageWidth - margin * 2; // 180 mm
+  const bottomLimit = pageHeight - 20; // Margem segura acima do rodapé (277 mm)
 
   // Paleta de cores corporativa NMT
-  const cForest: [number, number, number] = [33, 67, 45]; // #21432D
-  const cSage: [number, number, number] = [62, 103, 75]; // #3E674B
-  const cCharcoal: [number, number, number] = [30, 27, 23]; // #1E1B17
-  const cMuted: [number, number, number] = [99, 95, 89]; // #635F59
-  const cLightBg: [number, number, number] = [252, 249, 245]; // #FCF9F5
-  const cBorder: [number, number, number] = [224, 217, 209]; // #E0D9D1
-  const cWine: [number, number, number] = [158, 26, 42]; // #9E1A2A
-  const cBlueAccent: [number, number, number] = [18, 99, 151]; // #126397
+  const cForest: [number, number, number] = [33, 67, 45];
+  const cSage: [number, number, number] = [62, 103, 75];
+  const cCharcoal: [number, number, number] = [30, 27, 23];
+  const cMuted: [number, number, number] = [99, 95, 89];
+  const cLightBg: [number, number, number] = [252, 249, 245];
+  const cBorder: [number, number, number] = [224, 217, 209];
+  const cWine: [number, number, number] = [158, 26, 42];
+  const cBlueAccent: [number, number, number] = [18, 99, 151];
 
-  const lineHeight = 4.8; // Espaçamento confortável e respirável entre linhas
   const isDraft = clinicalReport.status_revisao !== 'revisado_e_assinado';
   const isAiAssisted = clinicalReport.gerado_por_ia !== false;
   const aiDisclaimer = clinicalReport.aviso_ia || AI_REPORT_DISCLAIMER;
 
-  const drawHeader = (isFirstPage: boolean) => {
-    // Barra de topo
+  type FontFamily = 'helvetica' | 'courier';
+  type FontStyle = 'normal' | 'bold' | 'italic';
+
+  // SEMPRE define fonte e tamanho antes de medir para garantir quebra exata
+  const wrapLines = (
+    text: string,
+    maxWidth: number,
+    style: FontStyle = 'normal',
+    fontSize: number = 8.2,
+    family: FontFamily = 'helvetica'
+  ): string[] => {
+    doc.setFont(family, style);
+    doc.setFontSize(fontSize);
+    const cleaned = sanitizePdfText(text);
+    if (!cleaned) return [''];
+    return doc.splitTextToSize(cleaned, Math.max(10, maxWidth));
+  };
+
+  // Desenha linha a linha com passo vertical explícito (sem depender do lineHeight interno do jsPDF)
+  const drawLines = (
+    lines: string[],
+    x: number,
+    startY: number,
+    stepMm: number,
+    options?: {
+      style?: FontStyle;
+      fontSize?: number;
+      color?: [number, number, number];
+      family?: FontFamily;
+      align?: 'left' | 'center' | 'right';
+    }
+  ): number => {
+    doc.setFont(options?.family || 'helvetica', options?.style || 'normal');
+    doc.setFontSize(options?.fontSize || 8.2);
+    if (options?.color) {
+      doc.setTextColor(...options.color);
+    }
+    lines.forEach((line, idx) => {
+      doc.text(line, x, startY + idx * stepMm, options?.align ? { align: options.align } : undefined);
+    });
+    return startY + lines.length * stepMm;
+  };
+
+  const drawHeader = (isFirstPage: boolean): number => {
+    // Barra superior de status
     doc.setFillColor(...(isDraft ? cWine : cForest));
-    doc.rect(0, 0, pageWidth, 7, 'F');
+    doc.rect(0, 0, pageWidth, 7.5, 'F');
 
     if (isDraft) {
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7.5);
-      doc.setTextColor(255, 255, 255);
-      doc.text(
-        'RASCUNHO · GERADO COM APOIO DE IA — REQUER REVISÃO E ASSINATURA DO PROFISSIONAL RESPONSÁVEL',
-        pageWidth / 2,
-        4.7,
-        { align: 'center' }
+      const topBarLines = wrapLines(
+        'RASCUNHO · GERADO COM APOIO DE IA - REQUER REVISÃO E ASSINATURA DO PROFISSIONAL RESPONSÁVEL',
+        contentWidth,
+        'bold',
+        7.2
       );
+      drawLines(topBarLines.slice(0, 1), pageWidth / 2, 5, 3.6, {
+        style: 'bold',
+        fontSize: 7.2,
+        color: [255, 255, 255],
+        align: 'center',
+      });
     }
 
-    let curY = 15;
+    let curY = 14.5;
 
     if (isFirstPage) {
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(14);
+      doc.setFontSize(13.5);
       doc.setTextColor(...cForest);
-      doc.text('RESONARE · MUSICOTERAPIA NEUROLÓGICA (NMT)', margin, curY);
+      doc.text(sanitizePdfText('RESONARE · MUSICOTERAPIA NEUROLÓGICA (NMT)'), margin, curY);
 
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.5);
-      doc.setTextColor(...cMuted);
-      curY += 5;
-      doc.text(
+      curY += 4.8;
+      const subLines = wrapLines(
         'Centro Clínico de Neuroreabilitação · Telemetria em Tempo Real & Salvaguardas Acústicas (LGPD Art. 11)',
-        margin,
-        curY
+        contentWidth,
+        'normal',
+        8
       );
+      curY = drawLines(subLines, margin, curY, 3.8, {
+        style: 'normal',
+        fontSize: 8,
+        color: cMuted,
+      });
 
-      curY += 4;
+      curY += 1.2;
       doc.setDrawColor(...cBorder);
       doc.setLineWidth(0.4);
       doc.line(margin, curY, pageWidth - margin, curY);
 
-      curY += 7;
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(12.5);
-      doc.setTextColor(...cCharcoal);
-      doc.text(
-        isDraft
-          ? 'RASCUNHO DE LAUDO DE AVALIAÇÃO NEUROMUSICAL (IA)'
-          : 'PRONTUÁRIO CLÍNICO E LAUDO DE AVALIAÇÃO NEUROMUSICAL',
-        margin,
-        curY
-      );
-
+      // Bloco de título à esquerda e metadados à direita em colunas isoladas (zero sobreposição)
+      curY += 6;
       const dataFormatada = new Date().toLocaleDateString('pt-BR');
       const horaFormatada = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
       const laudoId = `LAU-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${patient.prontuario.replace(/[^A-Za-z0-9]/g, '')}`;
 
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      doc.setTextColor(...cMuted);
-      doc.text(`ID do Registro: ${laudoId}`, pageWidth - margin, curY - 3.5, { align: 'right' });
-      doc.text(`Data de Emissão: ${dataFormatada} às ${horaFormatada}`, pageWidth - margin, curY + 1, { align: 'right' });
+      const titleColW = contentWidth - 58;
+      const titleText = isDraft
+        ? 'RASCUNHO DE LAUDO DE AVALIAÇÃO NEUROMUSICAL (IA)'
+        : 'PRONTUÁRIO CLÍNICO E LAUDO DE AVALIAÇÃO NEUROMUSICAL';
+      const titleLines = wrapLines(titleText, titleColW, 'bold', 11.2);
+      const titleEndY = drawLines(titleLines, margin, curY, 5.0, {
+        style: 'bold',
+        fontSize: 11.2,
+        color: cCharcoal,
+      });
 
-      curY += 4.5;
-      doc.setFont('helvetica', 'italic');
-      doc.setFontSize(8.5);
-      doc.setTextColor(...cSage);
-      doc.text('Protocolos de Rhythmic Auditory Stimulation (RAS) & TIMP · Conformidade Ética e CIF-OMS', margin, curY);
+      // Metadados na coluna direita
+      const metaLines = [
+        sanitizePdfText(`ID: ${laudoId}`),
+        sanitizePdfText(`Emissão: ${dataFormatada} às ${horaFormatada}`),
+      ];
+      const metaEndY = drawLines(metaLines, pageWidth - margin, curY - 0.5, 4.2, {
+        style: 'normal',
+        fontSize: 7.6,
+        color: cMuted,
+        align: 'right',
+      });
+
+      curY = Math.max(titleEndY, metaEndY) + 1.2;
+
+      const protoLines = wrapLines(
+        'Protocolos de Rhythmic Auditory Stimulation (RAS) & TIMP · Conformidade Ética e CIF-OMS',
+        contentWidth,
+        'italic',
+        8
+      );
+      curY = drawLines(protoLines, margin, curY, 3.8, {
+        style: 'italic',
+        fontSize: 8,
+        color: cSage,
+      });
 
       if (isAiAssisted) {
-        curY += 4;
+        curY += 2.2;
         const bannerText = isDraft
           ? `RASCUNHO (APOIO DE IA): ${aiDisclaimer}`
           : `TRANSPARÊNCIA DE IA: ${aiDisclaimer} Revisado e confirmado por ${clinicalReport.revisao_profissional?.revisado_por || 'profissional responsável'} (${clinicalReport.revisao_profissional?.registro_profissional || 'registro não informado'}).`;
-        const bannerLines = doc.splitTextToSize(bannerText, contentWidth - 8);
-        const bannerHeight = Math.max(9, bannerLines.length * 4 + 4);
+        const bannerStep = 3.8;
+        const bannerLines = wrapLines(bannerText, contentWidth - 8, 'bold', 7.5);
+        const bannerHeight = bannerLines.length * bannerStep + 5.2;
 
         doc.setFillColor(isDraft ? 254 : 236, isDraft ? 243 : 248, isDraft ? 199 : 240);
         doc.setDrawColor(isDraft ? 180 : 62, isDraft ? 83 : 103, isDraft ? 9 : 75);
         doc.setLineWidth(0.4);
         doc.roundedRect(margin, curY, contentWidth, bannerHeight, 2, 2, 'FD');
 
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(7.5);
-        doc.setTextColor(isDraft ? 146 : 33, isDraft ? 64 : 67, isDraft ? 14 : 45);
-        doc.text(bannerLines, margin + 4, curY + 4.8);
+        drawLines(bannerLines, margin + 4, curY + 4.8, bannerStep, {
+          style: 'bold',
+          fontSize: 7.5,
+          color: isDraft ? [146, 64, 14] : cForest,
+        });
         curY += bannerHeight;
       }
 
       return curY + 5;
-    } else {
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10.5);
-      doc.setTextColor(...cForest);
-      doc.text(
-        isDraft
-          ? 'RESONARE · RASCUNHO DE LAUDO NMT (CONTINUAÇÃO)'
-          : 'RESONARE · PRONTUÁRIO CLÍNICO NMT (CONTINUAÇÃO)',
-        margin,
-        curY
-      );
-
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      doc.setTextColor(...cMuted);
-      doc.text(`Paciente: ${patient.nome} · Prontuário: ${patient.prontuario}`, pageWidth - margin, curY, {
-        align: 'right',
-      });
-
-      curY += 4;
-      doc.setDrawColor(...cBorder);
-      doc.setLineWidth(0.3);
-      doc.line(margin, curY, pageWidth - margin, curY);
-
-      return curY + 7;
     }
+
+    // Cabeçalho das páginas seguintes (colunas separadas)
+    const leftHeadLines = wrapLines(
+      isDraft
+        ? 'RESONARE · RASCUNHO DE LAUDO NMT (CONTINUAÇÃO)'
+        : 'RESONARE · PRONTUÁRIO CLÍNICO NMT (CONTINUAÇÃO)',
+      contentWidth - 65,
+      'bold',
+      9.5
+    );
+    drawLines(leftHeadLines.slice(0, 1), margin, curY, 4.2, {
+      style: 'bold',
+      fontSize: 9.5,
+      color: cForest,
+    });
+
+    const rightHeadText = sanitizePdfText(`Paciente: ${patient.nome} · ${patient.prontuario}`);
+    const rightHeadLines = wrapLines(rightHeadText, 64, 'normal', 7.6);
+    drawLines(rightHeadLines.slice(0, 1), pageWidth - margin, curY, 4.0, {
+      style: 'normal',
+      fontSize: 7.6,
+      color: cMuted,
+      align: 'right',
+    });
+
+    curY += 4;
+    doc.setDrawColor(...cBorder);
+    doc.setLineWidth(0.3);
+    doc.line(margin, curY, pageWidth - margin, curY);
+
+    return curY + 6;
   };
 
-  // Start on page 1
   let y = drawHeader(true);
 
-  // Helper to ensure page breaks with fresh header
   const checkPageBreak = (neededHeight: number): void => {
-    if (y + neededHeight > pageHeight - 18) {
+    if (y + neededHeight > bottomLimit) {
       doc.addPage();
       y = drawHeader(false);
     }
   };
 
-  // ==========================================
-  // BOX 1: DADOS CADASTRAIS DO PACIENTE & SESSÃO
-  // ==========================================
-  const perfilLines = doc.splitTextToSize(patient.perfil_sensorial, contentWidth - 36);
-  const patientBoxPadding = 5.5;
-  const patientRowHeight = 6.4;
-  const perfilExtraHeight = Math.max(0, (perfilLines.length - 1) * lineHeight);
-  const patientBoxHeight = patientBoxPadding * 2 + patientRowHeight * 3 + perfilExtraHeight + 7;
+  const drawSectionTitle = (title: string, minFollowingSpace = 28): void => {
+    checkPageBreak(minFollowingSpace);
+    const lines = wrapLines(title, contentWidth, 'bold', 10.2);
+    y = drawLines(lines, margin, y, 4.8, {
+      style: 'bold',
+      fontSize: 10.2,
+      color: cForest,
+    });
+    y += 1.5;
+  };
 
-  checkPageBreak(patientBoxHeight + 8);
+  // ==========================================
+  // BOX 1: DADOS CADASTRAIS DO PACIENTE & SESSÃO (2 COLUNAS COM QUEBRA REAL)
+  // ==========================================
+  const boxPadX = 4;
+  const boxPadTop = 5.2;
+  const boxPadBottom = 4;
+  const colGap = 6;
+  const leftColW = (contentWidth - boxPadX * 2 - colGap) / 2; // 83 mm
+  const rightColW = leftColW; // 83 mm
+  const leftColX = margin + boxPadX;
+  const rightColX = leftColX + leftColW + colGap;
+  const kvStep = 4.2;
+
+  const patientRows: Array<{ left: string; right?: string; fullWidth?: boolean }> = [
+    {
+      left: `Paciente: ${patient.nome} (${patient.idade} anos)`,
+      right: `Prontuário: ${patient.prontuario}`,
+    },
+    {
+      left: `Diagnóstico: ${patient.diagnostico_base}`,
+      right: `Nível de Suporte: ${patient.nivel_suporte}`,
+    },
+    {
+      left: `Perfil Sensorial: ${patient.perfil_sensorial}`,
+      fullWidth: true,
+    },
+    {
+      left: `Sessão Analisada: Sessão #${clinicalReport.sessao_analisada.sessao_numero} (${sessionData.duracao_minutos} min de telemetria)`,
+      right: `Terapeuta Resp.: ${patient.terapeuta_responsavel || 'Profissional Responsável'}`,
+    },
+  ];
+
+  const measuredPatientRows = patientRows.map((row) => {
+    if (row.fullWidth) {
+      const lines = wrapLines(row.left, contentWidth - boxPadX * 2, 'normal', 8.3);
+      return { leftLines: lines, rightLines: [] as string[], fullWidth: true, height: lines.length * kvStep + 1.8 };
+    }
+    const leftLines = wrapLines(row.left, leftColW, 'normal', 8.3);
+    const rightLines = wrapLines(row.right || '', rightColW, 'normal', 8.3);
+    const maxLines = Math.max(leftLines.length, rightLines.length);
+    return { leftLines, rightLines, fullWidth: false, height: maxLines * kvStep + 1.8 };
+  });
+
+  const patientBoxHeight =
+    boxPadTop + measuredPatientRows.reduce((sum, r) => sum + r.height, 0) + boxPadBottom - 1.8;
+
+  checkPageBreak(patientBoxHeight + 6);
 
   doc.setFillColor(...cLightBg);
   doc.setDrawColor(...cBorder);
   doc.setLineWidth(0.35);
-  doc.roundedRect(margin, y, contentWidth, patientBoxHeight, 3, 3, 'FD');
+  doc.roundedRect(margin, y, contentWidth, patientBoxHeight, 2.5, 2.5, 'FD');
 
-  let pY = y + patientBoxPadding + 4;
+  let pY = y + boxPadTop + 1.2;
+  measuredPatientRows.forEach((row) => {
+    drawLines(row.leftLines, leftColX, pY, kvStep, {
+      style: 'normal',
+      fontSize: 8.3,
+      color: cCharcoal,
+    });
+    if (!row.fullWidth && row.rightLines.length > 0) {
+      drawLines(row.rightLines, rightColX, pY, kvStep, {
+        style: 'normal',
+        fontSize: 8.3,
+        color: cCharcoal,
+      });
+    }
+    pY += row.height;
+  });
 
-  // Linha 1: Nome e Prontuário
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(...cCharcoal);
-  doc.text('Paciente:', margin + 4, pY);
-  doc.setFont('helvetica', 'normal');
-  doc.text(`${patient.nome} (${patient.idade} anos)`, margin + 22, pY);
-
-  doc.setFont('helvetica', 'bold');
-  doc.text('Prontuário:', margin + 98, pY);
-  doc.setFont('helvetica', 'normal');
-  doc.text(patient.prontuario, margin + 120, pY);
-
-  // Linha 2: Diagnóstico e Suporte
-  pY += patientRowHeight;
-  doc.setFont('helvetica', 'bold');
-  doc.text('Diagnóstico:', margin + 4, pY);
-  doc.setFont('helvetica', 'normal');
-  doc.text(patient.diagnostico_base, margin + 26, pY);
-
-  doc.setFont('helvetica', 'bold');
-  doc.text('Nível de Suporte:', margin + 98, pY);
-  doc.setFont('helvetica', 'normal');
-  doc.text(patient.nivel_suporte, margin + 128, pY);
-
-  // Linha 3: Perfil Sensorial (com quebra inteligente para prevenir transbordo)
-  pY += patientRowHeight;
-  doc.setFont('helvetica', 'bold');
-  doc.text('Perfil Sensorial:', margin + 4, pY);
-  doc.setFont('helvetica', 'normal');
-  doc.text(perfilLines, margin + 30, pY);
-
-  // Linha 4: Sessão Analisada e Terapeuta
-  pY += perfilLines.length > 1 ? perfilLines.length * lineHeight : patientRowHeight;
-  doc.setFont('helvetica', 'bold');
-  doc.text('Sessão Analisada:', margin + 4, pY);
-  doc.setFont('helvetica', 'normal');
-  doc.text(
-    `Sessão #${clinicalReport.sessao_analisada.sessao_numero} (${sessionData.duracao_minutos} minutos de telemetria contínua)`,
-    margin + 33,
-    pY
-  );
-
-  doc.setFont('helvetica', 'bold');
-  doc.text('Terapeuta Resp.:', margin + 98, pY);
-  doc.setFont('helvetica', 'normal');
-  doc.text(patient.terapeuta_responsavel, margin + 126, pY);
-
-  y += patientBoxHeight + 7;
+  y += patientBoxHeight + 5.5;
 
   // ==========================================
   // BADGE: STATUS GERAL DE PROGRESSO CLÍNICO
@@ -332,145 +448,171 @@ export async function exportClinicalReportToPdf(
   };
 
   const statusInfo = statusLabels[telemetryReport.overall_progress_status];
-  checkPageBreak(18);
+  const statusLabelLines = wrapLines(statusInfo.label, contentWidth - 8, 'bold', 8.2);
+  const statusDescLines = wrapLines(statusInfo.desc, contentWidth - 8, 'normal', 7.6);
+  const statusBoxHeight = 4.5 + statusLabelLines.length * 4.0 + statusDescLines.length * 3.8 + 3.2;
+
+  checkPageBreak(statusBoxHeight + 6);
 
   doc.setFillColor(236, 246, 239);
   doc.setDrawColor(124, 167, 135);
   doc.setLineWidth(0.4);
-  doc.roundedRect(margin, y, contentWidth, 13, 2.5, 2.5, 'FD');
+  doc.roundedRect(margin, y, contentWidth, statusBoxHeight, 2.5, 2.5, 'FD');
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.5);
-  doc.setTextColor(...cForest);
-  doc.text(statusInfo.label, margin + 4, y + 5.2);
+  let stY = drawLines(statusLabelLines, margin + 4, y + 5, 4.0, {
+    style: 'bold',
+    fontSize: 8.2,
+    color: cForest,
+  });
+  drawLines(statusDescLines, margin + 4, stY + 0.5, 3.8, {
+    style: 'normal',
+    fontSize: 7.6,
+    color: cCharcoal,
+  });
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.6);
-  doc.setTextColor(...cCharcoal);
-  doc.text(statusInfo.desc, margin + 4, y + 9.8);
-
-  y += 19;
+  y += statusBoxHeight + 6;
 
   // ==========================================
   // SEÇÃO 1: TELEMETRIA QUANTITATIVA & EVOLUÇÃO
   // ==========================================
-  checkPageBreak(42);
+  const cardGap = 3;
+  const colWidth = (contentWidth - cardGap * 3) / 4; // 42.75 mm cada
+  const cardInnerW = colWidth - 6;
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(...cForest);
-  doc.text('1. Telemetria Quantitativa Consolidada & Resposta Motora', margin, y);
-
-  y += 5;
-
-  // 4 Cartões de Métricas com proporção respirável
-  const colWidth = (contentWidth - 6) / 4;
   const metrics = [
     {
       label: 'Latência Média Atual',
       val: `${clinicalReport.telemetria_quantitativa.latencia_motora_media_ms} ms`,
       sub: `Linha Basal: ${clinicalReport.telemetria_quantitativa.latencia_basal_ms} ms`,
+      highlight: false,
     },
     {
       label: 'Evolução da Latência',
       val: `-${clinicalReport.telemetria_quantitativa.reducao_latencia_percentual}%`,
       sub: 'Ganho neuromotor real',
+      highlight: true,
     },
     {
       label: 'Sincronia Rítmica',
       val: `${clinicalReport.telemetria_quantitativa.precisao_sincronia_percentual}%`,
       sub: `Offset: ±${clinicalReport.telemetria_quantitativa.offset_medio_ms} ms`,
+      highlight: false,
     },
     {
       label: 'Aderência Semanal',
       val: `${clinicalReport.telemetria_quantitativa.aderencia_semanal_minutos} min`,
       sub: 'Meta: 50 min/sem (96%)',
+      highlight: false,
     },
   ];
 
-  metrics.forEach((m, idx) => {
-    const xPos = margin + idx * (colWidth + 2);
+  const measuredMetrics = metrics.map((m) => {
+    const labelLines = wrapLines(m.label, cardInnerW, 'normal', 7.0);
+    const valLines = wrapLines(m.val, cardInnerW, 'bold', 10.5);
+    const subLines = wrapLines(m.sub, cardInnerW, 'normal', 6.6);
+    const height = 4.2 + labelLines.length * 3.4 + 1.2 + valLines.length * 5.0 + subLines.length * 3.3 + 2.5;
+    return { ...m, labelLines, valLines, subLines, height };
+  });
+
+  const metricCardHeight = Math.max(20, ...measuredMetrics.map((m) => m.height));
+
+  drawSectionTitle('1. Telemetria Quantitativa Consolidada & Resposta Motora', metricCardHeight + 18);
+
+  measuredMetrics.forEach((m, idx) => {
+    const xPos = margin + idx * (colWidth + cardGap);
     doc.setFillColor(...cLightBg);
     doc.setDrawColor(...cBorder);
     doc.setLineWidth(0.35);
-    doc.roundedRect(xPos, y, colWidth, 19, 2.5, 2.5, 'FD');
+    doc.roundedRect(xPos, y, colWidth, metricCardHeight, 2.5, 2.5, 'FD');
 
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.2);
-    doc.setTextColor(...cMuted);
-    doc.text(m.label, xPos + 3.5, y + 5.2);
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11.5);
-    doc.setTextColor(idx === 1 ? cForest[0] : cCharcoal[0], idx === 1 ? cForest[1] : cCharcoal[1], idx === 1 ? cForest[2] : cCharcoal[2]);
-    doc.text(m.val, xPos + 3.5, y + 12);
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(6.8);
-    doc.setTextColor(...cMuted);
-    doc.text(m.sub, xPos + 3.5, y + 16.5);
+    let cY = drawLines(m.labelLines, xPos + 3, y + 4.8, 3.4, {
+      style: 'normal',
+      fontSize: 7.0,
+      color: cMuted,
+    });
+    cY = drawLines(m.valLines, xPos + 3, cY + 1.6, 5.0, {
+      style: 'bold',
+      fontSize: 10.5,
+      color: m.highlight ? cForest : cCharcoal,
+    });
+    drawLines(m.subLines, xPos + 3, cY + 0.4, 3.3, {
+      style: 'normal',
+      fontSize: 6.6,
+      color: cMuted,
+    });
   });
 
-  y += 26;
+  y += metricCardHeight + 5;
 
-  // Texto explicativo da evolução motora
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.5);
-  doc.setTextColor(...cCharcoal);
-  doc.text('Análise Clínica da Curva de Latência Motora:', margin, y);
-
-  y += 5;
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.2);
-  doc.setTextColor(...cCharcoal);
-  const evolucaoLines = doc.splitTextToSize(
+  const evolucaoTitleLines = wrapLines('Análise Clínica da Curva de Latência Motora:', contentWidth, 'bold', 8.3);
+  const evolucaoLines = wrapLines(
     clinicalReport.analise_comportamental_e_clinica.evolucao_latencia_motora,
-    contentWidth
+    contentWidth,
+    'normal',
+    8.1
   );
-  doc.text(evolucaoLines, margin, y);
-  y += evolucaoLines.length * lineHeight + 7;
+  checkPageBreak(evolucaoTitleLines.length * 4.2 + evolucaoLines.length * 4.2 + 6);
+  y = drawLines(evolucaoTitleLines, margin, y, 4.2, {
+    style: 'bold',
+    fontSize: 8.3,
+    color: cCharcoal,
+  });
+  y = drawLines(evolucaoLines, margin, y + 0.8, 4.2, {
+    style: 'normal',
+    fontSize: 8.1,
+    color: cCharcoal,
+  });
+  y += 5;
 
   // ==========================================
   // SEÇÃO 2: ANÁLISE COMPORTAMENTAL & AUTORREGULAÇÃO
   // ==========================================
-  checkPageBreak(32);
+  const autorregTitleLines = wrapLines(
+    'Ganhos de Autorregulação e Engajamento Positivo:',
+    contentWidth - 8,
+    'bold',
+    8.2
+  );
+  const autorregLines = wrapLines(
+    clinicalReport.analise_comportamental_e_clinica.ganhos_autorregulacao,
+    contentWidth - 8,
+    'normal',
+    8.0
+  );
+  const autorregBoxHeight = 4.8 + autorregTitleLines.length * 4.0 + autorregLines.length * 4.2 + 3.5;
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(...cForest);
-  doc.text('2. Análise Comportamental, Autorregulação & Fadiga Sensorial', margin, y);
-  y += 5.5;
-
-  // Bloco de Autorregulação
-  const autorregText = clinicalReport.analise_comportamental_e_clinica.ganhos_autorregulacao;
-  const autorregLines = doc.splitTextToSize(autorregText, contentWidth - 10);
-  const autorregBoxHeight = 10 + autorregLines.length * lineHeight + 4;
-
-  checkPageBreak(autorregBoxHeight + 5);
+  drawSectionTitle('2. Análise Comportamental, Autorregulação & Fadiga Sensorial', autorregBoxHeight + 12);
 
   doc.setFillColor(242, 249, 244);
   doc.setDrawColor(180, 215, 188);
   doc.setLineWidth(0.35);
   doc.roundedRect(margin, y, contentWidth, autorregBoxHeight, 2.5, 2.5, 'FD');
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.2);
-  doc.setTextColor(...cForest);
-  doc.text('Ganhos de Autorregulação e Engajamento Positivo:', margin + 4, y + 5.5);
+  let arY = drawLines(autorregTitleLines, margin + 4, y + 5.2, 4.0, {
+    style: 'bold',
+    fontSize: 8.2,
+    color: cForest,
+  });
+  drawLines(autorregLines, margin + 4, arY + 0.8, 4.2, {
+    style: 'normal',
+    fontSize: 8.0,
+    color: cCharcoal,
+  });
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(...cCharcoal);
-  doc.text(autorregLines, margin + 4, y + 10.5);
+  y += autorregBoxHeight + 5;
 
-  y += autorregBoxHeight + 6;
-
-  // Bloco de Sobrecarga Sensorial (se identificada)
   const sob = clinicalReport.analise_comportamental_e_clinica.sinais_sobrecarga_sensorial;
   if (sob.identificados) {
-    const padraoLines = doc.splitTextToSize(`Padrão Clínico: ${sob.padrao_observado}`, contentWidth - 10);
-    const gatilhoLines = doc.splitTextToSize(`Gatilho Acústico: ${sob.gatilho_provavel}`, contentWidth - 10);
-    const sobBoxHeight = 11 + (padraoLines.length + gatilhoLines.length) * lineHeight + 4;
+    const sobTitleLines = wrapLines(
+      `Alerta de Fadiga Sensorial Detectada (Aos ${sob.momento_minutos || 4.5} minutos de intervenção contínua):`,
+      contentWidth - 8,
+      'bold',
+      8.2
+    );
+    const padraoLines = wrapLines(`Padrão Clínico: ${sob.padrao_observado}`, contentWidth - 8, 'normal', 8.0);
+    const gatilhoLines = wrapLines(`Gatilho Acústico: ${sob.gatilho_provavel}`, contentWidth - 8, 'normal', 8.0);
+    const sobBoxHeight =
+      4.8 + sobTitleLines.length * 4.0 + (padraoLines.length + gatilhoLines.length) * 4.2 + 4.5;
 
     checkPageBreak(sobBoxHeight + 5);
 
@@ -479,301 +621,335 @@ export async function exportClinicalReportToPdf(
     doc.setLineWidth(0.35);
     doc.roundedRect(margin, y, contentWidth, sobBoxHeight, 2.5, 2.5, 'FD');
 
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.2);
-    doc.setTextColor(...cWine);
-    doc.text(
-      `Alerta de Fadiga Sensorial Detectada (Aos ${sob.momento_minutos || 4.5} minutos de intervenção contínua):`,
-      margin + 4,
-      y + 5.5
-    );
+    let sY = drawLines(sobTitleLines, margin + 4, y + 5.2, 4.0, {
+      style: 'bold',
+      fontSize: 8.2,
+      color: cWine,
+    });
+    sY = drawLines(padraoLines, margin + 4, sY + 0.8, 4.2, {
+      style: 'normal',
+      fontSize: 8.0,
+      color: cCharcoal,
+    });
+    drawLines(gatilhoLines, margin + 4, sY + 0.6, 4.2, {
+      style: 'normal',
+      fontSize: 8.0,
+      color: cCharcoal,
+    });
 
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(...cCharcoal);
-    doc.text(padraoLines, margin + 4, y + 10.5);
-    doc.text(gatilhoLines, margin + 4, y + 10.5 + padraoLines.length * lineHeight);
-
-    y += sobBoxHeight + 6;
+    y += sobBoxHeight + 5.5;
   }
 
   // ==========================================
   // SEÇÃO 3: PRESCRIÇÃO MUSICAL DINÂMICA
   // ==========================================
-  checkPageBreak(42);
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(...cForest);
-  doc.text('3. Prescrição Musical Dinâmica & Salvaguardas Acústicas', margin, y);
-  y += 5.5;
-
   const presc = clinicalReport.prescricao_musical_dinamica;
-  const timbresText = `Timbres Indicados: ${presc.timbres_indicados.join(', ')}`;
-  const timbresLines = doc.splitTextToSize(timbresText, contentWidth - 10);
+  const bpmColLines = wrapLines(
+    `Andamento: ${presc.bpm_recomendado} BPM (desaceleração regulatória)`,
+    leftColW,
+    'bold',
+    8.1
+  );
+  const scaleColLines = wrapLines(
+    `Escala Recomendada: ${presc.escala_recomendada}`,
+    rightColW,
+    'bold',
+    8.1
+  );
+  const prescRow1Height = Math.max(bpmColLines.length, scaleColLines.length) * 4.2 + 1.8;
 
-  const protecaoText = `Salvaguardas Acústicas: Limiter digital de referência ≤65 dBA (volume real depende do aparelho e fone) · Ataque suave anti-sobressalto (${presc.envelope_ataque_ms || 65} ms) · Filtro passa-baixa em ${presc.filtro_frequencia_corte_khz || 4.2} kHz`;
-  const protecaoLines = doc.splitTextToSize(protecaoText, contentWidth - 10);
-
-  const justText = `Justificativa NMT: ${presc.justificativa_nmt}`;
-  const justLines = doc.splitTextToSize(justText, contentWidth - 10);
+  const timbresLines = wrapLines(
+    `Timbres Indicados: ${presc.timbres_indicados.join(', ')}`,
+    contentWidth - 8,
+    'normal',
+    8.0
+  );
+  const protecaoLines = wrapLines(
+    `Salvaguardas Acústicas: Limiter digital de referência <=65 dBA (volume real depende do aparelho e fone) · Ataque suave anti-sobressalto (${presc.envelope_ataque_ms || 65} ms) · Filtro passa-baixa em ${presc.filtro_frequencia_corte_khz || 4.2} kHz`,
+    contentWidth - 8,
+    'normal',
+    8.0
+  );
+  const justLines = wrapLines(
+    `Justificativa NMT: ${presc.justificativa_nmt}`,
+    contentWidth - 8,
+    'italic',
+    7.8
+  );
 
   const prescBoxHeight =
-    12 +
-    7 + // Linha 1 (Andamento e Escala)
-    timbresLines.length * lineHeight +
-    protecaoLines.length * lineHeight +
-    justLines.length * lineHeight +
-    5;
+    5.2 +
+    prescRow1Height +
+    timbresLines.length * 4.2 +
+    1.2 +
+    protecaoLines.length * 4.2 +
+    1.5 +
+    justLines.length * 4.0 +
+    3.8;
+
+  drawSectionTitle('3. Prescrição Musical Dinâmica & Salvaguardas Acústicas', prescBoxHeight + 12);
 
   doc.setFillColor(...cLightBg);
   doc.setDrawColor(...cBorder);
   doc.setLineWidth(0.35);
   doc.roundedRect(margin, y, contentWidth, prescBoxHeight, 2.5, 2.5, 'FD');
 
-  let curBoxY = y + 5.5;
+  let curBoxY = y + 5.6;
+  drawLines(bpmColLines, leftColX, curBoxY, 4.2, {
+    style: 'bold',
+    fontSize: 8.1,
+    color: cForest,
+  });
+  drawLines(scaleColLines, rightColX, curBoxY, 4.2, {
+    style: 'bold',
+    fontSize: 8.1,
+    color: cForest,
+  });
+  curBoxY += prescRow1Height;
 
-  // Linha 1: Andamento & Escala
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.2);
-  doc.setTextColor(...cForest);
-  doc.text('Andamento:', margin + 4, curBoxY);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(...cCharcoal);
-  doc.text(`${presc.bpm_recomendado} BPM (desaceleração regulatória)`, margin + 25, curBoxY);
+  curBoxY = drawLines(timbresLines, margin + 4, curBoxY, 4.2, {
+    style: 'normal',
+    fontSize: 8.0,
+    color: cCharcoal,
+  });
+  curBoxY += 1.2;
 
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(...cForest);
-  doc.text('Escala Recomendada:', margin + 98, curBoxY);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(...cCharcoal);
-  doc.text(presc.escala_recomendada, margin + 132, curBoxY);
+  curBoxY = drawLines(protecaoLines, margin + 4, curBoxY, 4.2, {
+    style: 'normal',
+    fontSize: 8.0,
+    color: cCharcoal,
+  });
+  curBoxY += 1.5;
 
-  // Linha 2: Timbres com auto-wrap
-  curBoxY += 6.5;
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(...cCharcoal);
-  doc.text(timbresLines, margin + 4, curBoxY);
-  curBoxY += timbresLines.length * lineHeight;
+  drawLines(justLines, margin + 4, curBoxY, 4.0, {
+    style: 'italic',
+    fontSize: 7.8,
+    color: cMuted,
+  });
 
-  // Linha 3: Salvaguardas Acústicas com auto-wrap
-  doc.text(protecaoLines, margin + 4, curBoxY);
-  curBoxY += protecaoLines.length * lineHeight;
-
-  // Linha 4: Justificativa NMT
-  doc.setFont('helvetica', 'italic');
-  doc.setFontSize(7.8);
-  doc.setTextColor(...cMuted);
-  doc.text(justLines, margin + 4, curBoxY + 1);
-
-  y += prescBoxHeight + 8;
+  y += prescBoxHeight + 6;
 
   // ==========================================
   // SEÇÃO 4: ORIENTAÇÕES PARA TUTOR E FAMÍLIA
   // ==========================================
-  checkPageBreak(36);
+  const tutorLabel = patient.tutor_nome
+    ? `Orientações Práticas para ${patient.tutor_nome} (${patient.tutor_parentesco || 'Responsável / Tutor'}):`
+    : 'Orientações Práticas para a Família e Cuidadores:';
+  const cuidTitleLines = wrapLines(tutorLabel, contentWidth - 8, 'bold', 8.2);
+  const cuidLines = wrapLines(
+    clinicalReport.orientacoes_para_tutor_e_terapeuta.orientacao_cuidador,
+    contentWidth - 8,
+    'normal',
+    8.0
+  );
+  const cuidBoxHeight = 4.8 + cuidTitleLines.length * 4.0 + cuidLines.length * 4.2 + 3.8;
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(...cForest);
-  doc.text('4. Diretrizes e Orientações para a Família e Tutores', margin, y);
-  y += 5.5;
-
-  const cuidText = clinicalReport.orientacoes_para_tutor_e_terapeuta.orientacao_cuidador;
-  const cuidLines = doc.splitTextToSize(cuidText, contentWidth - 10);
-  const cuidBoxHeight = 10 + cuidLines.length * lineHeight + 5;
-
-  checkPageBreak(cuidBoxHeight + 5);
+  drawSectionTitle('4. Diretrizes e Orientações para a Família e Tutores', cuidBoxHeight + 12);
 
   doc.setFillColor(...cLightBg);
   doc.setDrawColor(...cBorder);
   doc.setLineWidth(0.35);
   doc.roundedRect(margin, y, contentWidth, cuidBoxHeight, 2.5, 2.5, 'FD');
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.2);
-  doc.setTextColor(...cBlueAccent);
-  doc.text('Orientações Práticas para Marina Mendonça (Mãe / Tutora):', margin + 4, y + 5.5);
+  let cuY = drawLines(cuidTitleLines, margin + 4, y + 5.2, 4.0, {
+    style: 'bold',
+    fontSize: 8.2,
+    color: cBlueAccent,
+  });
+  drawLines(cuidLines, margin + 4, cuY + 0.8, 4.2, {
+    style: 'normal',
+    fontSize: 8.0,
+    color: cCharcoal,
+  });
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(...cCharcoal);
-  doc.text(cuidLines, margin + 4, y + 10.5);
-
-  y += cuidBoxHeight + 7;
+  y += cuidBoxHeight + 6;
 
   // ==========================================
   // SEÇÃO 5: SÍNTESE CONCISA PARA PRONTUÁRIO ELETRÔNICO (PEP / TISS)
   // ==========================================
-  checkPageBreak(36);
+  const terapeutaNome =
+    clinicalReport.revisao_profissional?.revisado_por ||
+    patient.terapeuta_responsavel ||
+    'Profissional Responsável';
+  const parecerTitleLines = wrapLines(
+    `Registro Clínico NMT (${terapeutaNome}):`,
+    contentWidth - 8,
+    'bold',
+    8.2
+  );
+  const parecerLines = wrapLines(telemetryReport.therapist_brief_summary, contentWidth - 8, 'normal', 8.0);
+  const parecerBoxHeight = 4.8 + parecerTitleLines.length * 4.0 + parecerLines.length * 4.2 + 3.8;
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(...cForest);
-  doc.text('5. Parecer Oficial para Registro em Prontuário (PEP / TISS)', margin, y);
-  y += 5.5;
-
-  const parecerText = telemetryReport.therapist_brief_summary;
-  const parecerLines = doc.splitTextToSize(parecerText, contentWidth - 10);
-  const parecerBoxHeight = 10 + parecerLines.length * lineHeight + 5;
-
-  checkPageBreak(parecerBoxHeight + 5);
+  drawSectionTitle('5. Parecer Oficial para Registro em Prontuário (PEP / TISS)', parecerBoxHeight + 12);
 
   doc.setFillColor(245, 248, 253);
   doc.setDrawColor(180, 205, 235);
   doc.setLineWidth(0.35);
   doc.roundedRect(margin, y, contentWidth, parecerBoxHeight, 2.5, 2.5, 'FD');
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.2);
-  doc.setTextColor(...cForest);
-  doc.text('Registro Clínico Oficial NMT (Dra. Beatriz Santos):', margin + 4, y + 5.5);
+  let paY = drawLines(parecerTitleLines, margin + 4, y + 5.2, 4.0, {
+    style: 'bold',
+    fontSize: 8.2,
+    color: cForest,
+  });
+  drawLines(parecerLines, margin + 4, paY + 0.8, 4.2, {
+    style: 'normal',
+    fontSize: 8.0,
+    color: cCharcoal,
+  });
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(...cCharcoal);
-  doc.text(parecerLines, margin + 4, y + 10.5);
-
-  y += parecerBoxHeight + 8;
+  y += parecerBoxHeight + 6;
 
   // ==========================================
   // SEÇÃO 6: SÍNTESE DE EVIDÊNCIAS CLÍNICAS
   // ==========================================
-  checkPageBreak(40);
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(...cForest);
-  doc.text('6. Síntese de Evidências Clínicas (Qualitativa & Sensório-Motora)', margin, y);
-  y += 5.5;
+  drawSectionTitle('6. Síntese de Evidências Clínicas (Qualitativa & Sensório-Motora)', 26);
 
   telemetryReport.clinical_insights.forEach((insight) => {
-    const inLines = doc.splitTextToSize(insight, contentWidth - 12);
-    const itemHeight = inLines.length * lineHeight + 3;
+    const inLines = wrapLines(insight, contentWidth - 9, 'normal', 8.0);
+    const itemHeight = inLines.length * 4.2 + 2.2;
 
-    checkPageBreak(itemHeight + 3);
+    checkPageBreak(itemHeight + 2);
 
     doc.setFillColor(...cForest);
-    doc.circle(margin + 2.5, y + 2.4, 0.9, 'F');
+    doc.circle(margin + 2.2, y - 0.8, 0.85, 'F');
 
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(...cCharcoal);
-    doc.text(inLines, margin + 6, y + 3.2);
+    drawLines(inLines, margin + 6, y, 4.2, {
+      style: 'normal',
+      fontSize: 8.0,
+      color: cCharcoal,
+    });
 
-    y += itemHeight + 2;
+    y += itemHeight;
   });
 
-  y += 4;
+  y += 3;
 
   // ==========================================
   // SEÇÃO 7: PAYLOAD TÉCNICO INTEROPERÁVEL (JSON SCHEMA COMPLIANCE)
   // ==========================================
-  checkPageBreak(48);
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
-  doc.setTextColor(...cForest);
-  doc.text('7. Estrutura de Interoperabilidade Digital (TherapeuticTelemetryReport Schema)', margin, y);
-  y += 4;
-
   const jsonPayloadString = JSON.stringify(telemetryReport, null, 2);
+  doc.setFont('courier', 'normal');
+  doc.setFontSize(6.4);
+  const rawJsonLines = doc.splitTextToSize(sanitizePdfText(jsonPayloadString), contentWidth - 8);
+  const previewJsonLines = rawJsonLines.slice(0, 10);
+  if (rawJsonLines.length > 10) {
+    previewJsonLines.push('  ... [Payload estruturado completo validado contra draft-07 schema]');
+  }
+  const jsonStep = 3.3;
+  const jsonBoxHeight = previewJsonLines.length * jsonStep + 6.5;
+
+  drawSectionTitle(
+    '7. Estrutura de Interoperabilidade Digital (TherapeuticTelemetryReport Schema)',
+    jsonBoxHeight + 12
+  );
+
   doc.setFillColor(30, 27, 23);
   doc.setDrawColor(60, 55, 48);
   doc.setLineWidth(0.35);
-  doc.roundedRect(margin, y, contentWidth, 38, 2.5, 2.5, 'FD');
+  doc.roundedRect(margin, y, contentWidth, jsonBoxHeight, 2.5, 2.5, 'FD');
 
-  doc.setFont('courier', 'normal');
-  doc.setFontSize(6.5);
-  doc.setTextColor(165, 209, 175);
-  const jsonLines = doc.splitTextToSize(jsonPayloadString, contentWidth - 8);
-  const previewJsonLines = jsonLines.slice(0, 10);
-  if (jsonLines.length > 10) {
-    previewJsonLines.push('  ... [Payload estruturado completo validado contra draft-07 schema]');
-  }
-  doc.text(previewJsonLines, margin + 4, y + 4.5);
+  drawLines(previewJsonLines, margin + 4, y + 4.8, jsonStep, {
+    family: 'courier',
+    style: 'normal',
+    fontSize: 6.4,
+    color: [165, 209, 175],
+  });
 
-  y += 44;
+  y += jsonBoxHeight + 7;
 
   // ==========================================
   // SEÇÃO DE ASSINATURA E AUTENTICAÇÃO DIGITAL
   // ==========================================
-  checkPageBreak(32);
+  const certWidth = 86;
+  const sigGap = 8;
+  const sigWidth = contentWidth - certWidth - sigGap; // 86 mm
+  const sigX = margin + certWidth + sigGap;
 
-  const sigY = y + 2;
-  const sigWidth = 85;
-  const sigX = pageWidth - margin - sigWidth;
+  const certTitleLines = wrapLines('CERTIFICAÇÃO TÉCNICA CLÍNICA NMT', certWidth - 7, 'bold', 7.4);
+  const certBullets = [
+    'Diretriz 1: Linguagem afirmativa neurodivergente.',
+    'Diretriz 2: Mapeamento precoce de fadiga sensorial.',
+    'Diretriz 3: Limiter digital de ref. <=65 dBA (volume real depende do aparelho e fone).',
+    'Padrão Internacional: NMT-CBMT / WFMT',
+  ].map((item) => wrapLines(item, certWidth - 7, 'normal', 6.7));
 
-  // Carimbo de Conformidade Ética
+  const certContentHeight =
+    4.5 +
+    certTitleLines.length * 3.6 +
+    1.0 +
+    certBullets.reduce((acc, lines) => acc + lines.length * 3.3 + 0.8, 0) +
+    2.5;
+
+  const sigTitleText = isDraft
+    ? 'RASCUNHO - SEM ASSINATURA DEFINITIVA'
+    : clinicalReport.revisao_profissional?.revisado_por ||
+      patient.terapeuta_responsavel ||
+      'Profissional Responsável';
+  const sigSub1Text = isDraft
+    ? 'Requer revisão e assinatura do profissional responsável'
+    : `${clinicalReport.revisao_profissional?.registro_profissional || 'Registro Profissional'} · Revisado e Assinado`;
+  const sigSub2Text = isDraft
+    ? 'Nome / CRMT / Carimbo do Profissional'
+    : clinicalReport.revisao_profissional?.revisado_em_iso
+      ? `Confirmado em ${new Date(clinicalReport.revisao_profissional.revisado_em_iso).toLocaleString('pt-BR')}`
+      : 'Resonare Centro de Neuroreabilitação';
+
+  const sigTitleLines = wrapLines(sigTitleText, sigWidth - 4, 'bold', isDraft ? 7.6 : 8.2);
+  const sigSub1Lines = wrapLines(sigSub1Text, sigWidth - 4, 'normal', 6.9);
+  const sigSub2Lines = wrapLines(sigSub2Text, sigWidth - 4, 'normal', 6.9);
+  const sigContentHeight =
+    13 + sigTitleLines.length * 3.8 + sigSub1Lines.length * 3.5 + sigSub2Lines.length * 3.5 + 3;
+
+  const footerBlockHeight = Math.max(certContentHeight, sigContentHeight, 26);
+  checkPageBreak(footerBlockHeight + 6);
+
+  const sigY = y;
+
+  // Caixa de Certificação à esquerda
   doc.setFillColor(242, 248, 243);
   doc.setDrawColor(124, 167, 135);
   doc.setLineWidth(0.35);
-  doc.roundedRect(margin, sigY, 78, 24, 2.5, 2.5, 'FD');
+  doc.roundedRect(margin, sigY, certWidth, footerBlockHeight, 2.5, 2.5, 'FD');
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7.5);
-  doc.setTextColor(...cForest);
-  doc.text('CERTIFICAÇÃO TÉCNICA CLÍNICA NMT', margin + 3.5, sigY + 5);
+  let cBoxY = drawLines(certTitleLines, margin + 3.5, sigY + 4.8, 3.6, {
+    style: 'bold',
+    fontSize: 7.4,
+    color: cForest,
+  });
+  cBoxY += 0.8;
+  certBullets.forEach((lines) => {
+    cBoxY = drawLines(lines, margin + 3.5, cBoxY, 3.3, {
+      style: 'normal',
+      fontSize: 6.7,
+      color: cCharcoal,
+    });
+    cBoxY += 0.8;
+  });
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(6.7);
-  doc.setTextColor(...cCharcoal);
-  doc.text('Diretriz 1: Linguagem afirmativa neurodivergente.', margin + 3.5, sigY + 9.5);
-  doc.text('Diretriz 2: Mapeamento precoce de fadiga sensorial.', margin + 3.5, sigY + 13.5);
-  doc.text('Diretriz 3: Limiter digital de ref. ≤65 dBA (depende do fone/aparelho).', margin + 3.5, sigY + 17.5);
-  doc.text('Padrão Internacional: NMT-CBMT / WFMT', margin + 3.5, sigY + 21);
-
-  // Linha de assinatura
+  // Linha e bloco de assinatura à direita
   doc.setDrawColor(...cCharcoal);
   doc.setLineWidth(0.4);
-  doc.line(sigX, sigY + 10, sigX + sigWidth, sigY + 10);
+  doc.line(sigX + 2, sigY + 10, sigX + sigWidth - 2, sigY + 10);
 
-  if (isDraft) {
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
-    doc.setTextColor(...cWine);
-    doc.text('RASCUNHO — SEM ASSINATURA DEFINITIVA', sigX + sigWidth / 2, sigY + 14, { align: 'center' });
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7);
-    doc.setTextColor(...cMuted);
-    doc.text('Requer revisão e assinatura do profissional responsável', sigX + sigWidth / 2, sigY + 18, {
-      align: 'center',
-    });
-    doc.text('Nome / CRMT / Carimbo do Profissional', sigX + sigWidth / 2, sigY + 21.5, {
-      align: 'center',
-    });
-  } else {
-    const revisao = clinicalReport.revisao_profissional;
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.5);
-    doc.setTextColor(...cCharcoal);
-    doc.text(
-      revisao?.revisado_por || patient.terapeuta_responsavel || 'Profissional Responsável',
-      sigX + sigWidth / 2,
-      sigY + 14,
-      { align: 'center' }
-    );
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.2);
-    doc.setTextColor(...cMuted);
-    doc.text(
-      `${revisao?.registro_profissional || 'Registro Profissional'} · Revisado e Assinado`,
-      sigX + sigWidth / 2,
-      sigY + 18,
-      { align: 'center' }
-    );
-    doc.text(
-      revisao?.revisado_em_iso
-        ? `Confirmado em ${new Date(revisao.revisado_em_iso).toLocaleString('pt-BR')}`
-        : 'Resonare Centro de Neuroreabilitação',
-      sigX + sigWidth / 2,
-      sigY + 21.5,
-      { align: 'center' }
-    );
-  }
+  let sBoxY = drawLines(sigTitleLines, sigX + sigWidth / 2, sigY + 14.2, 3.8, {
+    style: 'bold',
+    fontSize: isDraft ? 7.6 : 8.2,
+    color: isDraft ? cWine : cCharcoal,
+    align: 'center',
+  });
+  sBoxY = drawLines(sigSub1Lines, sigX + sigWidth / 2, sBoxY + 0.5, 3.5, {
+    style: 'normal',
+    fontSize: 6.9,
+    color: cMuted,
+    align: 'center',
+  });
+  drawLines(sigSub2Lines, sigX + sigWidth / 2, sBoxY + 0.4, 3.5, {
+    style: 'normal',
+    fontSize: 6.9,
+    color: cMuted,
+    align: 'center',
+  });
 
   // ==========================================
   // RODAPÉ EM TODAS AS PÁGINAS (NUMERAÇÃO DINÂMICA)
@@ -781,29 +957,32 @@ export async function exportClinicalReportToPdf(
   const totalPages = doc.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.5);
-    doc.setTextColor(...cMuted);
     doc.setDrawColor(...cBorder);
     doc.setLineWidth(0.25);
-    doc.line(margin, pageHeight - 12, pageWidth - margin, pageHeight - 12);
+    doc.line(margin, pageHeight - 13, pageWidth - margin, pageHeight - 13);
 
-    doc.text(
-      isDraft
-        ? 'RASCUNHO (Apoio de IA — requer revisão e assinatura profissional) · LGPD Art. 11 · Confidencial'
-        : 'Resonare Clínica · Gerado com apoio de IA e revisado pelo profissional · LGPD Art. 11 · Confidencial',
-      margin,
-      pageHeight - 8
-    );
-    doc.text(`Página ${i} de ${totalPages}`, pageWidth - margin, pageHeight - 8, { align: 'right' });
+    const footerLeftText = isDraft
+      ? 'RASCUNHO (Apoio de IA - requer revisão e assinatura profissional) · LGPD Art. 11 · Confidencial'
+      : 'Resonare Clínica · Gerado com apoio de IA e revisado pelo profissional · LGPD Art. 11 · Confidencial';
+    const footerLeftLines = wrapLines(footerLeftText, contentWidth - 28, 'normal', 7.0);
+    drawLines(footerLeftLines.slice(0, 1), margin, pageHeight - 8.5, 3.2, {
+      style: 'normal',
+      fontSize: 7.0,
+      color: cMuted,
+    });
+
+    drawLines([`Página ${i} de ${totalPages}`], pageWidth - margin, pageHeight - 8.5, 3.2, {
+      style: 'normal',
+      fontSize: 7.0,
+      color: cMuted,
+      align: 'right',
+    });
   }
 
-  // Nome do arquivo para download direto
   const sanitizedPatient = patient.nome.replace(/\s+/g, '_');
   const draftSuffix = isDraft ? '_RASCUNHO' : '';
   const filename = `Prontuario_NMT_${sanitizedPatient}_Sessao${clinicalReport.sessao_analisada.sessao_numero}_${new Date().toISOString().slice(0, 10)}${draftSuffix}.pdf`;
 
-  // Download imediato via jspdf save
   doc.save(filename);
 
   return {

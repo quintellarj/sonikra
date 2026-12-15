@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef } from 'react';
-import { Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
 import { ShieldAlert, Lock, ArrowLeft } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext.tsx';
 import { ClinicalProvider, useClinical, AppActiveView } from './context/ClinicalContext.tsx';
@@ -26,7 +26,6 @@ const NeurofunctionalAssessmentView = lazy(() => import('./components/Neurofunct
 const SensoryProfileModal = lazy(() => import('./components/SensoryProfileModal.tsx').then(m => ({ default: m.SensoryProfileModal })));
 const SchoolApaeView = lazy(() => import('./components/SchoolApaeView.tsx').then(m => ({ default: m.SchoolApaeView })));
 const ResearchPortalView = lazy(() => import('./components/ResearchPortalView.tsx').then(m => ({ default: m.ResearchPortalView })));
-const PricingPlansView = lazy(() => import('./components/PricingPlansView.tsx').then(m => ({ default: m.PricingPlansView })));
 const AdvancedAiAnalysisModal = lazy(() => import('./components/AdvancedAiAnalysisModal.tsx').then(m => ({ default: m.AdvancedAiAnalysisModal })));
 const SpecializedReportsModal = lazy(() => import('./components/SpecializedReportsModal.tsx').then(m => ({ default: m.SpecializedReportsModal })));
 
@@ -144,6 +143,7 @@ function MainAppContent() {
   const { currentUser, isLoginModalOpen, setIsLoginModalOpen } = useAuth();
   const { isSettingsModalOpen, setIsSettingsModalOpen } = useAccessibility();
   const { locale } = useLocale();
+  const location = useLocation();
   const appRootRef = useRef<HTMLDivElement>(null);
 
   // Tenta sincronizar telemetria offline pendente assim que o usuário se autenticar online
@@ -153,31 +153,43 @@ function MainAppContent() {
     }
   }, [currentUser, isOnline, syncOfflineTelemetry]);
 
-  // Sincroniza tradução de todo o sistema ao trocar o idioma, mudar de tela ou abrir modais
+  // Sincroniza tradução de todo o site (landing + todos os painéis, rotas, modais e textos dinâmicos)
   useEffect(() => {
-    const rootEl = appRootRef.current || document.body;
-    applySystemTranslationToDom(locale, rootEl);
+    const targetEl = document.body || appRootRef.current;
+    if (!targetEl) return;
+
+    applySystemTranslationToDom(locale, targetEl);
 
     let rafId: number | null = null;
-    const observer = new MutationObserver(() => {
+    const scheduleTranslate = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
-        applySystemTranslationToDom(locale, rootEl);
+        applySystemTranslationToDom(locale, targetEl);
       });
-    });
+    };
 
-    observer.observe(rootEl, {
+    const observer = new MutationObserver(scheduleTranslate);
+    observer.observe(targetEl, {
       childList: true,
       subtree: true,
+      characterData: true,
     });
+
+    // Garante tradução após montagem assíncrona de módulos lazy (React.lazy / Suspense)
+    const lazyFollowupTimer = window.setTimeout(() => {
+      applySystemTranslationToDom(locale, targetEl);
+    }, 150);
 
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      window.clearTimeout(lazyFollowupTimer);
       observer.disconnect();
     };
   }, [
     locale,
+    location.pathname,
     activeView,
+    activePatient.id,
     isLoginModalOpen,
     isSettingsModalOpen,
     isSensoryProfileModalOpen,
@@ -200,7 +212,7 @@ function MainAppContent() {
   return (
     <div
       ref={appRootRef}
-      className="min-h-screen bg-[#FFF8F1] flex flex-col selection:bg-[#7CA787]/30 selection:text-[#1E1B17]"
+      className="min-h-screen w-full max-w-full overflow-x-clip bg-[#FFF8F1] flex flex-col selection:bg-[#7CA787]/30 selection:text-[#1E1B17]"
     >
       {/* Skip to Content Link for Keyboard and Screen Reader Accessibility (WCAG 2.4.1) */}
       <a
@@ -303,14 +315,6 @@ function MainAppContent() {
               element={
                 <ProtectedRouteGuard view="research">
                   <ResearchPortalView />
-                </ProtectedRouteGuard>
-              }
-            />
-            <Route
-              path="/planos"
-              element={
-                <ProtectedRouteGuard view="pricing">
-                  <PricingPlansView />
                 </ProtectedRouteGuard>
               }
             />

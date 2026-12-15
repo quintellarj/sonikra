@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { computeTelemetryMetrics } from '../server/routes/telemetry.ts';
-import { buildTherapeuticTelemetryReport } from '../utils/clinicalPdfExport.ts';
+import { buildTherapeuticTelemetryReport, sanitizePdfText } from '../utils/clinicalPdfExport.ts';
 import { THERAPEUTIC_TONES_CATALOG } from '../data/therapeuticTonesData.ts';
 import { soundEngine } from '../audio/soundEngine.ts';
 import { redactSensitiveData } from '../server/logger.ts';
@@ -180,5 +180,10 @@ describe('Salvaguardas Acústicas e Privacidade de Logs', () => {
     expect(sanitized.authorization).toBe('[REDACTED]');
     expect(sanitized.observacao).toBe('Contato em [REDACTED_EMAIL] CPF [REDACTED_CPF]');
     expect(sanitized.statusCode).toBe(200);
+  });
+
+  it('sanitiza caracteres fora do WinAnsi (<=, em-dash, emojis) antes da geração de PDF', () => {
+    const clean = sanitizePdfText('Teto ≤65 dBA — revisão clínica 🌱 → OK');
+    expect(clean).toBe('Teto <=65 dBA - revisão clínica -> OK');
   });
 });

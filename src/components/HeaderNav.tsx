@@ -21,7 +21,6 @@ import {
   Users,
   Brain,
   School,
-  CreditCard,
   ChevronDown,
   Layers,
   WifiOff,
@@ -172,21 +171,14 @@ export const HeaderNav: React.FC = () => {
       visible: role === 'admin' || role === 'terapeuta',
       desc: 'Auditoria cronológica da telemetria acústica',
     },
-    {
-      id: 'pricing' as const,
-      label: 'Planos & Preços',
-      icon: CreditCard,
-      visible: true,
-      desc: 'Plano Clínico Pro e Institucional APAE',
-    },
   ];
 
   // Verifica se alguma view secundária está atualmente selecionada
   const isSecondaryActive = secondaryLinks.some((link) => link.id === activeView);
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF7F2]/90 backdrop-blur-xl border-b border-[#EAE4DC]/80 shadow-[0_1px_10px_rgba(33,67,45,0.04)] font-atkinson transition-all">
-      <div className="max-w-[1600px] mx-auto h-15 px-3 sm:px-5 flex items-center justify-between gap-2.5 sm:gap-4 flex-nowrap">
+    <header className="sticky top-0 z-40 w-full max-w-full bg-[#FAF7F2]/90 backdrop-blur-xl border-b border-[#EAE4DC]/80 shadow-[0_1px_10px_rgba(33,67,45,0.04)] font-atkinson transition-all">
+      <div className="max-w-[1600px] mx-auto min-h-15 py-1.5 px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
         
         {/* ================= 1. ESQUERDA: MARCA RESONARE ================= */}
         <div
@@ -216,10 +208,10 @@ export const HeaderNav: React.FC = () => {
           </div>
         </div>
 
-        {/* ================= 2. CENTRO: LINKS PRIMÁRIOS + DROPDOWN DE MÓDULOS (LINHA ÚNICA MODERNA) ================= */}
+        {/* ================= 2. CENTRO: LINKS PRIMÁRIOS + DROPDOWN DE MÓDULOS ================= */}
         <nav
           aria-label="Navegação Principal"
-          className="flex items-center bg-[#F3EFE9]/80 backdrop-blur-xs p-1 rounded-2xl border border-[#E5DFD6] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] gap-1 shrink-0 flex-nowrap"
+          className="flex items-center flex-wrap sm:flex-nowrap bg-[#F3EFE9]/80 backdrop-blur-xs p-1 rounded-2xl border border-[#E5DFD6] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] gap-1 min-w-0"
         >
           {primaryLinks
             .filter((item) => item.visible)
@@ -263,7 +255,7 @@ export const HeaderNav: React.FC = () => {
                   ? 'bg-white text-[#21432D] shadow-xs border border-[#D8CEBF]'
                   : 'text-[#554E45] hover:text-[#1E1B17] hover:bg-white/70'
               }`}
-              title="Acessar módulos institucionais, pesquisa, usuários e planos"
+              title="Acessar módulos institucionais, pesquisa e gestão de usuários"
             >
               <Layers className="w-3.5 h-3.5 text-[#3E674B] shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Módulos</span>
