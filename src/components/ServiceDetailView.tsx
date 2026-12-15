@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CLINICAL_SERVICES, ServiceItem } from '../data/servicesData.ts';
 import {
   ArrowLeft,
@@ -20,16 +20,29 @@ import {
 
 interface ServiceDetailViewProps {
   initialServiceId?: string;
+  onSelectService?: (serviceId: string) => void;
   onBackToLanding: () => void;
   onRequestService: (serviceName: string) => void;
 }
 
 export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({
   initialServiceId = 'implantacao-clinica',
+  onSelectService,
   onBackToLanding,
   onRequestService,
 }) => {
   const [selectedServiceId, setSelectedServiceId] = useState<string>(initialServiceId);
+
+  useEffect(() => {
+    setSelectedServiceId(initialServiceId);
+  }, [initialServiceId]);
+
+  const handleSelectService = (id: string) => {
+    setSelectedServiceId(id);
+    if (onSelectService) {
+      onSelectService(id);
+    }
+  };
 
   const currentService: ServiceItem =
     CLINICAL_SERVICES.find((s) => s.id === selectedServiceId) || CLINICAL_SERVICES[0];
@@ -82,7 +95,7 @@ export const ServiceDetailView: React.FC<ServiceDetailViewProps> = ({
             return (
               <button
                 key={s.id}
-                onClick={() => setSelectedServiceId(s.id)}
+                onClick={() => handleSelectService(s.id)}
                 className={`flex items-center gap-2 p-3 rounded-2xl text-left border transition-all cursor-pointer ${
                   isSelected
                     ? 'bg-[#3E674B] text-white border-[#3E674B] shadow-md ring-2 ring-[#7CA787]/40'

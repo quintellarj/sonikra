@@ -1,14 +1,38 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, Plugin } from 'vite';
 
 const currentDir = import.meta.dirname || path.dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig(() => {
+function seoAppUrlPlugin(appUrl: string): Plugin {
+  const normalizedUrl = appUrl.trim().replace(/\/+$/, '') || 'http://localhost:3000';
   return {
-    plugins: [react(), tailwindcss()],
+    name: 'resonare-seo-app-url',
+    transformIndexHtml(html) {
+      return html.replace(/__APP_URL__/g, normalizedUrl);
+    },
+    closeBundle() {
+      const distDir = path.resolve(currentDir, 'dist');
+      for (const fileName of ['robots.txt', 'sitemap.xml']) {
+        const targetFile = path.join(distDir, fileName);
+        if (fs.existsSync(targetFile)) {
+          const content = fs.readFileSync(targetFile, 'utf-8');
+          fs.writeFileSync(targetFile, content.replace(/__APP_URL__/g, normalizedUrl), 'utf-8');
+        }
+      }
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, currentDir, '');
+  const appUrl = process.env.APP_URL || env.APP_URL || 'http://localhost:3000';
+
+  return {
+    plugins: [react(), tailwindcss(), seoAppUrlPlugin(appUrl)],
     resolve: {
       alias: {
         '@': path.resolve(currentDir, '.'),

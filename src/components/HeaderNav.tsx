@@ -24,6 +24,8 @@ import {
   CreditCard,
   ChevronDown,
   Layers,
+  WifiOff,
+  CloudUpload,
 } from 'lucide-react';
 import { useAccessibility } from '../context/AccessibilityContext.tsx';
 import { TherapistNotificationCenter } from './TherapistNotificationCenter.tsx';
@@ -37,6 +39,9 @@ export const HeaderNav: React.FC = () => {
     toggleEmergencyMute,
     isMetronomePulsing,
     sessionData,
+    isOnline,
+    pendingOfflineTelemetryCount,
+    syncOfflineTelemetry,
   } = useClinical();
 
   const { currentUser, logout, setIsLoginModalOpen, isSupabaseActive } = useAuth();
@@ -61,7 +66,7 @@ export const HeaderNav: React.FC = () => {
     setActiveView('landing');
   };
 
-  const role = currentUser?.role || 'terapeuta';
+  const role = currentUser?.role || null;
 
   // Role badge formatting
   const getRoleBadge = () => {
@@ -202,7 +207,7 @@ export const HeaderNav: React.FC = () => {
                 Resonare
               </span>
               <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-[#EAE6E0] text-[#414942] border border-[#DDD6CC]">
-                v2.4
+                v2.5
               </span>
             </div>
             <p className="text-[10px] text-[#727971] hidden xl:block leading-none mt-1">
@@ -324,12 +329,44 @@ export const HeaderNav: React.FC = () => {
 
         {/* ================= 3. DIREITA: UTILITÁRIOS, SEGURANÇA E PERFIL (1 LINHA) ================= */}
         <div className="flex items-center gap-2 shrink-0 flex-nowrap">
+          {/* Indicador de Telemetria Offline / Sincronização Pendente (IndexedDB) */}
+          {(!isOnline || pendingOfflineTelemetryCount > 0) && (
+            <button
+              type="button"
+              onClick={() => {
+                if (isOnline) void syncOfflineTelemetry();
+              }}
+              aria-live="polite"
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-lexend font-semibold border shrink-0 transition-all ${
+                !isOnline
+                  ? 'bg-amber-50 text-amber-900 border-amber-300'
+                  : 'bg-[#E2F1E6] text-[#21432D] border-[#7CA787]/40 hover:bg-[#D5EAD9] cursor-pointer'
+              }`}
+              title={
+                !isOnline
+                  ? `Sem conexão. ${pendingOfflineTelemetryCount} evento(s) salvo(s) localmente em IndexedDB para envio automático.`
+                  : `Sincronizar ${pendingOfflineTelemetryCount} evento(s) de telemetria pendente(s) no servidor.`
+              }
+            >
+              {!isOnline ? (
+                <WifiOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <CloudUpload className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              )}
+              <span className="hidden xl:inline">
+                {!isOnline
+                  ? `Offline${pendingOfflineTelemetryCount > 0 ? ` (${pendingOfflineTelemetryCount})` : ''}`
+                  : `Sincronizar (${pendingOfflineTelemetryCount})`}
+              </span>
+            </button>
+          )}
+
           {/* Medidor de Decibéis (dBA) compacto */}
           <div
             role="status"
             aria-live="polite"
             className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F0ECE4] border border-[#DDD6CC] text-xs font-mono shrink-0 select-none"
-            title="Pressão sonora estimada • Teto protetivo ≤65 dBA ativo"
+            title="Estimativa digital de saída (referência ≤65 dBA). O volume real depende do aparelho, do volume do sistema e do fone utilizado."
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" aria-hidden="true" />
             <span className="font-lexend font-bold text-xs text-[#1E1B17]">

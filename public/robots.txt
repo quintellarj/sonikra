@@ -3,6 +3,15 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /clinical
+Disallow: /modulation
+Disallow: /laudo
+Disallow: /sessoes
+Disallow: /usuarios
+Disallow: /perfil-terapeuta
+Disallow: /avaliacao-neurofuncional
+Disallow: /escolas-apae
+Disallow: /pesquisa
 
 # Localização do Mapa do Site
-Sitemap: https://resonare.com.br/sitemap.xml
+Sitemap: __APP_URL__/sitemap.xml

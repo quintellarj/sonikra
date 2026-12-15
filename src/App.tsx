@@ -1,11 +1,14 @@
 import React, { Suspense, lazy, useEffect, useRef } from 'react';
+import { Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { ShieldAlert, Lock, ArrowLeft } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext.tsx';
-import { ClinicalProvider, useClinical } from './context/ClinicalContext.tsx';
+import { ClinicalProvider, useClinical, AppActiveView } from './context/ClinicalContext.tsx';
 import { AccessibilityProvider, useAccessibility } from './context/AccessibilityContext.tsx';
 import { HeaderNav } from './components/HeaderNav.tsx';
 import { LandingPage } from './components/LandingPage.tsx';
 import { useLocale } from './hooks/useLocale.ts';
 import { applySystemTranslationToDom } from './i18n/systemTranslator.ts';
+import { canRoleAccessView, getDefaultViewForRole, getRouteByView } from './routes.ts';
 
 // Lazy loading sob demanda de todas as telas clínicas e modais pesados (Code Splitting / Redução de TBT e LCP)
 const ClinicalDashboard = lazy(() => import('./components/ClinicalDashboard.tsx').then(m => ({ default: m.ClinicalDashboard })));
@@ -39,11 +42,94 @@ const ClinicalModuleLoader: React.FC = () => (
   </div>
 );
 
+function ProtectedRouteGuard({
+  view,
+  children,
+}: {
+  view: AppActiveView;
+  children: React.ReactNode;
+}) {
+  const { currentUser, setIsLoginModalOpen } = useAuth();
+  const { setActiveView } = useClinical();
+  const role = currentUser?.role || null;
+  const route = getRouteByView(view);
+
+  if (canRoleAccessView(view, role)) {
+    return <>{children}</>;
+  }
+
+  const fallbackView = getDefaultViewForRole(role);
+
+  return (
+    <section
+      aria-labelledby="route-guard-title"
+      className="flex-1 flex items-center justify-center p-6 sm:p-10 bg-[#FFF8F1]"
+    >
+      <div className="max-w-lg w-full bg-white rounded-3xl border border-[#E8DFD5] p-6 sm:p-8 shadow-sm text-center space-y-5">
+        <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FDF4E5] border border-[#E2A752]/40 text-[#8A5A12] flex items-center justify-center">
+          {currentUser ? <ShieldAlert className="w-6 h-6" /> : <Lock className="w-6 h-6" />}
+        </div>
+        <div className="space-y-2">
+          <h1
+            id="route-guard-title"
+            className="font-lexend font-bold text-xl text-[#1E1B17]"
+          >
+            {currentUser ? 'Acesso Restrito ao Perfil' : 'Autenticação Necessária'}
+          </h1>
+          <p className="text-sm font-atkinson text-[#554E45] leading-relaxed">
+            {currentUser
+              ? `O módulo "${route.title}" é restrito aos perfis autorizados (${route.allowedRoles.join(', ')}). Seu perfil atual (${currentUser.role}) não possui permissão para esta área clínica.`
+              : `O módulo "${route.title}" contém dados clínicos protegidos (LGPD Art. 11). Faça login com uma conta autorizada para continuar.`}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          {!currentUser && (
+            <button
+              type="button"
+              onClick={() => setIsLoginModalOpen(true)}
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#21432D] text-white text-sm font-lexend font-bold hover:bg-[#183322] transition-all cursor-pointer inline-flex items-center gap-2"
+            >
+              <Lock className="w-4 h-4" />
+              <span>Entrar na Conta</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setActiveView(fallbackView)}
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FAF5EE] border border-[#D8CEBF] text-[#2E2820] text-sm font-lexend font-semibold hover:bg-[#F0E9DF] transition-all cursor-pointer inline-flex items-center gap-2"
+          >
+            <ArrowLeft className="w-4 h-4 text-[#3E674B]" />
+            <span>{currentUser ? 'Ir para Minha Área' : 'Voltar ao Início'}</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ServiceDetailRoute({
+  onBackToLanding,
+  onRequestService,
+}: {
+  onBackToLanding: () => void;
+  onRequestService: (serviceName: string) => void;
+}) {
+  const { serviceId } = useParams<{ serviceId?: string }>();
+  const { selectedServiceDetailId, openServiceDetail } = useClinical();
+  return (
+    <ServiceDetailView
+      initialServiceId={serviceId || selectedServiceDetailId}
+      onSelectService={openServiceDetail}
+      onBackToLanding={onBackToLanding}
+      onRequestService={onRequestService}
+    />
+  );
+}
+
 function MainAppContent() {
   const {
     activeView,
     setActiveView,
-    selectedServiceDetailId,
     setPreselectedRequestService,
     activePatient,
     isSensoryProfileModalOpen,
@@ -52,11 +138,20 @@ function MainAppContent() {
     setIsAdvancedAiModalOpen,
     isSpecializedReportsModalOpen,
     setIsSpecializedReportsModalOpen,
+    isOnline,
+    syncOfflineTelemetry,
   } = useClinical();
   const { currentUser, isLoginModalOpen, setIsLoginModalOpen } = useAuth();
   const { isSettingsModalOpen, setIsSettingsModalOpen } = useAccessibility();
   const { locale } = useLocale();
   const appRootRef = useRef<HTMLDivElement>(null);
+
+  // Tenta sincronizar telemetria offline pendente assim que o usuário se autenticar online
+  useEffect(() => {
+    if (currentUser && isOnline) {
+      void syncOfflineTelemetry();
+    }
+  }, [currentUser, isOnline, syncOfflineTelemetry]);
 
   // Sincroniza tradução de todo o sistema ao trocar o idioma, mudar de tela ou abrir modais
   useEffect(() => {
@@ -118,33 +213,128 @@ function MainAppContent() {
       {/* Top persistent navigation bar (rendered on internal portal views) */}
       {activeView !== 'landing' && <HeaderNav />}
 
-      {/* Main View Router com Suspense para isolar carregamento assíncrono */}
+      {/* Main View Router (React Router v7 com URLs reais e guarda RBAC) */}
       <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col focus:outline-none">
-        {activeView === 'landing' ? (
-          <LandingPage />
-        ) : (
-          <Suspense fallback={<ClinicalModuleLoader />}>
-            {activeView === 'clinical' && <ClinicalDashboard />}
-            {activeView === 'prado' && <PradoSensorial />}
-            {activeView === 'family' && <FamilyPortal />}
-            {activeView === 'modulation' && <LiveAcousticConsole standalone={true} />}
-            {activeView === 'session_log' && <SessionLogViewer standalone={true} />}
-            {activeView === 'report_schema' && <ClinicalReportModal />}
-            {activeView === 'therapist_profile' && <TherapistProfilePanel />}
-            {activeView === 'user_management' && <UserManagementView />}
-            {activeView === 'neuro_assessment' && <NeurofunctionalAssessmentView />}
-            {activeView === 'school_apae' && <SchoolApaeView />}
-            {activeView === 'research' && <ResearchPortalView />}
-            {activeView === 'pricing' && <PricingPlansView />}
-            {activeView === 'service_detail' && (
-              <ServiceDetailView
-                initialServiceId={selectedServiceDetailId}
-                onBackToLanding={() => setActiveView('landing')}
-                onRequestService={handleRequestServiceFromDetail}
-              />
-            )}
-          </Suspense>
-        )}
+        <Suspense fallback={<ClinicalModuleLoader />}>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route
+              path="/clinical"
+              element={
+                <ProtectedRouteGuard view="clinical">
+                  <ClinicalDashboard />
+                </ProtectedRouteGuard>
+              }
+            />
+            <Route
+              path="/prado-sensorial"
+              element={
+                <ProtectedRouteGuard view="prado">
+                  <PradoSensorial />
+                </ProtectedRouteGuard>
+              }
+            />
+            <Route
+              path="/family"
+              element={
+                <ProtectedRouteGuard view="family">
+                  <FamilyPortal />
+                </ProtectedRouteGuard>
+              }
+            />
+            <Route
+              path="/modulation"
+              element={
+                <ProtectedRouteGuard view="modulation">
+                  <LiveAcousticConsole standalone={true} />
+                </ProtectedRouteGuard>
+              }
+            />
+            <Route
+              path="/sessoes"
+              element={
+                <ProtectedRouteGuard view="session_log">
+                  <SessionLogViewer standalone={true} />
+                </ProtectedRouteGuard>
+              }
+            />
+            <Route
+              path="/laudo"
+              element={
+                <ProtectedRouteGuard view="report_schema">
+                  <ClinicalReportModal />
+                </ProtectedRouteGuard>
+              }
+            />
+            <Route
+              path="/perfil-terapeuta"
+              element={
+                <ProtectedRouteGuard view="therapist_profile">
+                  <TherapistProfilePanel />
+                </ProtectedRouteGuard>
+              }
+            />
+            <Route
+              path="/usuarios"
+              element={
+                <ProtectedRouteGuard view="user_management">
+                  <UserManagementView />
+                </ProtectedRouteGuard>
+              }
+            />
+            <Route
+              path="/avaliacao-neurofuncional"
+              element={
+                <ProtectedRouteGuard view="neuro_assessment">
+                  <NeurofunctionalAssessmentView />
+                </ProtectedRouteGuard>
+              }
+            />
+            <Route
+              path="/escolas-apae"
+              element={
+                <ProtectedRouteGuard view="school_apae">
+                  <SchoolApaeView />
+                </ProtectedRouteGuard>
+              }
+            />
+            <Route
+              path="/pesquisa"
+              element={
+                <ProtectedRouteGuard view="research">
+                  <ResearchPortalView />
+                </ProtectedRouteGuard>
+              }
+            />
+            <Route
+              path="/planos"
+              element={
+                <ProtectedRouteGuard view="pricing">
+                  <PricingPlansView />
+                </ProtectedRouteGuard>
+              }
+            />
+            <Route
+              path="/servicos"
+              element={
+                <ServiceDetailRoute
+                  onBackToLanding={() => setActiveView('landing')}
+                  onRequestService={handleRequestServiceFromDetail}
+                />
+              }
+            />
+            <Route
+              path="/servicos/:serviceId"
+              element={
+                <ServiceDetailRoute
+                  onBackToLanding={() => setActiveView('landing')}
+                  onRequestService={handleRequestServiceFromDetail}
+                />
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
 
       {/* Modais Pesados carregados sob demanda com Suspense */}

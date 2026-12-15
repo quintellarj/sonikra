@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   PatientProfile,
   AcousticParameters,
@@ -11,7 +12,15 @@ import {
   TherapistNotification,
 } from '../types/clinical.ts';
 import { soundEngine } from '../audio/soundEngine.ts';
-import { supabase } from '../lib/supabaseClient.ts';
+import { supabase, getAuthHeaders } from '../lib/supabaseClient.ts';
+import { AI_REPORT_DISCLAIMER } from '../lib/gemini/config.ts';
+import { getPathForView, resolveViewFromPath } from '../routes.ts';
+import {
+  enqueueTelemetryBatch,
+  flushPendingTelemetry,
+  getPendingTelemetryEventCount,
+} from '../lib/offlineTelemetryDb.ts';
+import { TouchLatencyRecord } from '../components/audio/PentatonicSession.tsx';
 
 export type AppActiveView =
   | 'landing'
@@ -71,6 +80,17 @@ interface ClinicalContextType {
   clinicalReport: ClinicalReportSchema | null;
   isGeneratingReport: boolean;
   generateAIReport: () => Promise<void>;
+  updateClinicalReportDraft: (updates: {
+    parecer_terapeuta?: string;
+    orientacao_cuidador?: string;
+    justificativa_nmt?: string;
+  }) => void;
+  finalizeClinicalReport: (reviewer: {
+    nome: string;
+    registro: string;
+    observacao?: string;
+  }) => void;
+  reopenClinicalReportDraft: () => void;
   applyPrescriptionRecommendation: () => void;
   activeTabPrado: 'tocar' | 'estilos' | 'sons' | 'descanso' | 'comunicador';
   setActiveTabPrado: (tab: 'tocar' | 'estilos' | 'sons' | 'descanso' | 'comunicador') => void;
@@ -90,6 +110,11 @@ interface ClinicalContextType {
   applyAlertCountermeasure: (type: 'simplificar_escala_3_notas' | 'reduzir_bpm' | 'pausa_sensorial') => void;
   audioAlertEnabled: boolean;
   setAudioAlertEnabled: (enabled: boolean) => void;
+
+  // Offline Telemetry & Connectivity Status (IndexedDB Sync)
+  isOnline: boolean;
+  pendingOfflineTelemetryCount: number;
+  syncOfflineTelemetry: () => Promise<void>;
 
   // Therapist Notification System
   notifications: TherapistNotification[];
@@ -278,6 +303,9 @@ const initialClinicalReport: ClinicalReportSchema = {
   },
   timestamp_geracao: '2026-09-30T13:00:00.000Z',
   motor_ia: 'Gemini Clinical NMT',
+  gerado_por_ia: true,
+  status_revisao: 'rascunho',
+  aviso_ia: AI_REPORT_DISCLAIMER,
 };
 
 const seedNotifications: TherapistNotification[] = [
@@ -338,14 +366,47 @@ const seedNotifications: TherapistNotification[] = [
 const ClinicalContext = createContext<ClinicalContextType | undefined>(undefined);
 
 export const ClinicalProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [activeView, setActiveView] = useState<AppActiveView>('landing');
-  const [selectedServiceDetailId, setSelectedServiceDetailId] = useState<string>('implantacao-clinica');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [lastSelectedServiceId, setLastSelectedServiceId] = useState<string>('implantacao-clinica');
   const [preselectedRequestService, setPreselectedRequestService] = useState<string>('Implantação Clínica Completa (Clínicas e Consultórios)');
 
-  const openServiceDetail = (serviceId: string) => {
-    setSelectedServiceDetailId(serviceId);
-    setActiveView('service_detail');
-  };
+  const resolvedRoute = resolveViewFromPath(location.pathname);
+  const activeView: AppActiveView = resolvedRoute.view;
+  const selectedServiceDetailId = resolvedRoute.serviceId || lastSelectedServiceId;
+
+  const setSelectedServiceDetailId = useCallback((id: string) => {
+    setLastSelectedServiceId(id);
+  }, []);
+
+  const setActiveView = useCallback(
+    (view: AppActiveView) => {
+      const targetPath = getPathForView(
+        view,
+        view === 'service_detail' ? selectedServiceDetailId : undefined
+      );
+      if (targetPath !== location.pathname) {
+        navigate(targetPath);
+      }
+    },
+    [location.pathname, navigate, selectedServiceDetailId]
+  );
+
+  const openServiceDetail = useCallback(
+    (serviceId: string) => {
+      setLastSelectedServiceId(serviceId);
+      const targetPath = getPathForView('service_detail', serviceId);
+      if (targetPath !== location.pathname) {
+        navigate(targetPath);
+      }
+    },
+    [location.pathname, navigate]
+  );
+
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [pendingOfflineTelemetryCount, setPendingOfflineTelemetryCount] = useState<number>(0);
 
   const [isSensoryProfileModalOpen, setIsSensoryProfileModalOpen] = useState<boolean>(false);
   const [isAdvancedAiModalOpen, setIsAdvancedAiModalOpen] = useState<boolean>(false);
@@ -692,6 +753,124 @@ export const ClinicalProvider: React.FC<{ children: ReactNode }> = ({ children }
     setCaregiverLogs((prev) => [log, ...prev]);
   };
 
+  const mapPadNameToPentatonicNote = (padName: string): TouchLatencyRecord['note'] => {
+    const normalized = padName.toLowerCase();
+    if (normalized.includes('sálvia') || normalized.includes('salvia') || normalized.includes('c4') || normalized.includes('dó')) return 'C4';
+    if (normalized.includes('gota') || normalized.includes('chuva') || normalized.includes('d4') || normalized.includes('ré')) return 'D4';
+    if (normalized.includes('luz') || normalized.includes('estelar') || normalized.includes('e4') || normalized.includes('mi')) return 'E4';
+    if (normalized.includes('raio') || normalized.includes('sol') || normalized.includes('g4') || normalized.includes('sol')) return 'G4';
+    return 'A4';
+  };
+
+  const refreshPendingOfflineCount = useCallback(async () => {
+    try {
+      const count = await getPendingTelemetryEventCount();
+      setPendingOfflineTelemetryCount(count);
+    } catch {
+      // Fallback silencioso em ambientes sem armazenamento local
+    }
+  }, []);
+
+  const syncOfflineTelemetry = useCallback(async () => {
+    const authHeaders = getAuthHeaders();
+    if (!authHeaders.Authorization) {
+      await refreshPendingOfflineCount();
+      return;
+    }
+
+    const result = await flushPendingTelemetry({
+      getHeaders: getAuthHeaders,
+    });
+    await refreshPendingOfflineCount();
+
+    if (result.syncedEvents > 0) {
+      addSessionLog({
+        categoria: 'salvaguarda',
+        tipo: 'seguranca',
+        titulo: `Telemetria Offline Sincronizada (${result.syncedEvents} evento${result.syncedEvents > 1 ? 's' : ''})`,
+        detalhes: `${result.syncedBatches} lote(s) armazenado(s) localmente em IndexedDB foram enviados ao servidor após reconexão.`,
+        severidade: 'sucesso',
+      });
+    }
+  }, [refreshPendingOfflineCount]);
+
+  // Monitora conectividade do navegador e sincroniza eventos de telemetria offline ao reconectar
+  useEffect(() => {
+    refreshPendingOfflineCount();
+
+    const handleOnline = () => {
+      setIsOnline(true);
+      void syncOfflineTelemetry();
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    if (typeof navigator === 'undefined' || navigator.onLine) {
+      void syncOfflineTelemetry();
+    }
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [refreshPendingOfflineCount, syncOfflineTelemetry]);
+
+  const persistTouchTelemetryWithOfflineFallback = useCallback(
+    (point: TelemetryPoint) => {
+      const sessionId = `sess-${activePatient.prontuario}-${sessionData.sessao_numero}`;
+      const record: TouchLatencyRecord = {
+        id: point.id,
+        note: mapPadNameToPentatonicNote(point.pad_nome),
+        timestamp: point.timestamp,
+        motorLatencyMs: point.latencia_ms,
+        rhythmicDeviationMs: point.offset_ritmico_ms,
+        targetBpm: prescription.bpm,
+      };
+
+      const batchPayload = {
+        sessionId,
+        patientId: activePatient.prontuario,
+        targetBpm: prescription.bpm,
+        events: [record],
+      };
+
+      const currentlyOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      const authHeaders = getAuthHeaders();
+
+      if (currentlyOffline) {
+        void enqueueTelemetryBatch(batchPayload).then(refreshPendingOfflineCount);
+        return;
+      }
+
+      if (!authHeaders.Authorization) {
+        return;
+      }
+
+      void fetch('/api/telemetry', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...authHeaders,
+        },
+        body: JSON.stringify(batchPayload),
+      })
+        .then((res) => {
+          if (!res.ok) {
+            return enqueueTelemetryBatch(batchPayload).then(refreshPendingOfflineCount);
+          }
+          return undefined;
+        })
+        .catch(() => {
+          return enqueueTelemetryBatch(batchPayload).then(refreshPendingOfflineCount);
+        });
+    },
+    [activePatient.prontuario, prescription.bpm, refreshPendingOfflineCount, sessionData.sessao_numero]
+  );
+
   // Called whenever user touches a musical pad in Prado Sensorial
   const recordTouchTelemetry = (padName: string): TelemetryPoint => {
     const now = performance.now();
@@ -774,6 +953,8 @@ export const ClinicalProvider: React.FC<{ children: ReactNode }> = ({ children }
       };
     });
 
+    persistTouchTelemetryWithOfflineFallback(newPoint);
+
     return newPoint;
   };
 
@@ -781,25 +962,13 @@ export const ClinicalProvider: React.FC<{ children: ReactNode }> = ({ children }
   const generateAIReport = async () => {
     setIsGeneratingReport(true);
     try {
-      let userRole = 'terapeuta';
-      let userToken = '';
-      try {
-        const saved = localStorage.getItem('resonare_current_user_v1');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed.role) userRole = parsed.role;
-          if (parsed.id) userToken = parsed.id;
-        }
-      } catch {
-        // Fallback
-      }
+      const authHeaders = getAuthHeaders();
 
       const response = await fetch('/api/gemini/analisar-telemetria', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-resonare-role': userRole,
-          'Authorization': `Bearer ${userToken || 'resonare-clinical-session'}`,
+          ...authHeaders,
         },
         body: JSON.stringify({
           paciente: activePatient,
@@ -811,11 +980,33 @@ export const ClinicalProvider: React.FC<{ children: ReactNode }> = ({ children }
         }),
       });
 
+      if (response.status === 401 || response.status === 403) {
+        const errBody = await response.json().catch(() => ({}));
+        addNotification({
+          tipo: 'laudo_ia',
+          titulo: 'Autenticação Clínica Obrigatória',
+          mensagem:
+            errBody?.error ||
+            'Faça login com uma conta de terapeuta ou administrador autenticada no Supabase para gerar laudos clínicos.',
+          pacienteNome: activePatient.nome,
+          prontuario: activePatient.prontuario,
+          prioridade: 'alta',
+        });
+        return;
+      }
+
       if (!response.ok) {
         throw new Error('Falha na resposta da API');
       }
 
-      const data: ClinicalReportSchema = await response.json();
+      const rawData: ClinicalReportSchema = await response.json();
+      const data: ClinicalReportSchema = {
+        ...rawData,
+        gerado_por_ia: true,
+        status_revisao: 'rascunho',
+        aviso_ia: rawData.aviso_ia || AI_REPORT_DISCLAIMER,
+        revisao_profissional: undefined,
+      };
       setClinicalReport(data);
 
       // Sincronizar com o banco de dados Supabase na tabela laudos_clinicos_ia
@@ -859,6 +1050,81 @@ export const ClinicalProvider: React.FC<{ children: ReactNode }> = ({ children }
     } finally {
       setIsGeneratingReport(false);
     }
+  };
+
+  const updateClinicalReportDraft = (updates: {
+    parecer_terapeuta?: string;
+    orientacao_cuidador?: string;
+    justificativa_nmt?: string;
+  }) => {
+    setClinicalReport((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        status_revisao: 'rascunho',
+        revisao_profissional: undefined,
+        prescricao_musical_dinamica: {
+          ...prev.prescricao_musical_dinamica,
+          justificativa_nmt:
+            updates.justificativa_nmt !== undefined
+              ? updates.justificativa_nmt
+              : prev.prescricao_musical_dinamica.justificativa_nmt,
+        },
+        orientacoes_para_tutor_e_terapeuta: {
+          ...prev.orientacoes_para_tutor_e_terapeuta,
+          parecer_terapeuta:
+            updates.parecer_terapeuta !== undefined
+              ? updates.parecer_terapeuta
+              : prev.orientacoes_para_tutor_e_terapeuta.parecer_terapeuta,
+          orientacao_cuidador:
+            updates.orientacao_cuidador !== undefined
+              ? updates.orientacao_cuidador
+              : prev.orientacoes_para_tutor_e_terapeuta.orientacao_cuidador,
+        },
+      };
+    });
+  };
+
+  const finalizeClinicalReport = (reviewer: {
+    nome: string;
+    registro: string;
+    observacao?: string;
+  }) => {
+    const revisadoEmIso = new Date().toISOString();
+    setClinicalReport((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        gerado_por_ia: prev.gerado_por_ia ?? true,
+        status_revisao: 'revisado_e_assinado',
+        aviso_ia: prev.aviso_ia || AI_REPORT_DISCLAIMER,
+        revisao_profissional: {
+          revisado_por: reviewer.nome.trim(),
+          registro_profissional: reviewer.registro.trim(),
+          revisado_em_iso: revisadoEmIso,
+          observacao_revisao: reviewer.observacao?.trim() || undefined,
+        },
+      };
+    });
+
+    addSessionLog({
+      categoria: 'salvaguarda',
+      tipo: 'seguranca',
+      titulo: 'Laudo IA Revisado e Confirmado pelo Profissional',
+      detalhes: `Rascunho assistido por IA revisado e confirmado por ${reviewer.nome.trim()} (${reviewer.registro.trim()}).`,
+      severidade: 'sucesso',
+    });
+  };
+
+  const reopenClinicalReportDraft = () => {
+    setClinicalReport((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        status_revisao: 'rascunho',
+        revisao_profissional: undefined,
+      };
+    });
   };
 
   // Apply AI Recommendation directly to live prescription
@@ -906,6 +1172,9 @@ export const ClinicalProvider: React.FC<{ children: ReactNode }> = ({ children }
         clinicalReport,
         isGeneratingReport,
         generateAIReport,
+        updateClinicalReportDraft,
+        finalizeClinicalReport,
+        reopenClinicalReportDraft,
         applyPrescriptionRecommendation,
         activeTabPrado,
         setActiveTabPrado,
@@ -923,6 +1192,9 @@ export const ClinicalProvider: React.FC<{ children: ReactNode }> = ({ children }
         applyAlertCountermeasure,
         audioAlertEnabled,
         setAudioAlertEnabled,
+        isOnline,
+        pendingOfflineTelemetryCount,
+        syncOfflineTelemetry,
         notifications,
         unreadNotificationsCount,
         markNotificationAsRead,
