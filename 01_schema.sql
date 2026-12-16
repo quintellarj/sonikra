@@ -1,5 +1,5 @@
 -- =============================================================================
--- RESONARE - ECOSSISTEMA DIGITAL DE MUSICOTERAPIA ADAPTATIVA
+-- SONIKRA - ECOSSISTEMA DIGITAL DE MUSICOTERAPIA ADAPTATIVA
 -- SCRIPT DDL COMPLETO PARA BANCO DE DADOS SUPABASE (POSTGRESQL 15+)
 -- =============================================================================
 

@@ -1,5 +1,5 @@
 -- =============================================================================
--- RESONARE - ECOSSISTEMA DIGITAL DE MUSICOTERAPIA ADAPTATIVA
+-- SONIKRA - ECOSSISTEMA DIGITAL DE MUSICOTERAPIA ADAPTATIVA
 -- SCRIPT SQL: ATUALIZAÇÃO LGPD, INSTITUIÇÕES, PROFISSIONAIS E 30 PACIENTES
 -- ARQUIVO: 04_lgpd_instituicoes_e_novos_pacientes.sql
 -- =============================================================================
@@ -254,15 +254,15 @@ BEGIN
     FROM (
       VALUES
         (
-          'inst-resonare',
-          'Centro Clínico Resonare de Neuroreabilitação e Pesquisa Ltda',
-          'Resonare Clinical Music Care (Matriz SP)',
+          'inst-sonikra',
+          'Centro Clínico Sonikra de Neuroreabilitação e Pesquisa Ltda',
+          'Sonikra Clinical Music Care (Matriz SP)',
           '45.123.789/0001-80',
           'Clínica',
           'Dra. Helena Valente',
           'CRM 149.204/SP · RT Clínica',
           '(11) 3456-7800',
-          'diretoria@resonare.med.br',
+          'diretoria@sonikra.med.br',
           '01310-100',
           'Av. Paulista, 1000 - Cerqueira César',
           'São Paulo',
@@ -392,7 +392,7 @@ INSERT INTO public.usuarios (id, email, nome, role, avatar, cargo, registro_prof
 VALUES
   (
     'a5555555-5555-5555-5555-555555555555',
-    'thiago.albuquerque@resonare.med.br',
+    'thiago.albuquerque@sonikra.med.br',
     'Dr. Thiago Albuquerque',
     'terapeuta',
     'TA',
@@ -463,7 +463,7 @@ SELECT
     FROM public.instituicoes i
     WHERE i.id = v.instituicao_id
        OR i.cnpj = CASE v.instituicao_id
-         WHEN 'inst-resonare' THEN '45.123.789/0001-80'
+         WHEN 'inst-sonikra' THEN '45.123.789/0001-80'
          WHEN 'inst-apae-sp' THEN '12.345.678/0001-90'
          WHEN 'inst-neuroaprender' THEN '23.456.789/0001-01'
          WHEN 'inst-hosp-sta-catarina' THEN '34.567.890/0001-12'
@@ -494,8 +494,8 @@ VALUES
     'TEA Nível 2 de Suporte (DSM-5 / CID-11 6A02.1)', 'CID-11 6A02.1 / F84.0', 'Nível 2 (Moderado)',
     'Hipersensibilidade auditiva acima de 4.5 kHz; resposta imediata a marimba em modo pentatônico.',
     'NMT Intervenção Sensório-Motora Adaptada (RAS + TIMP)', 440, 'Em Sessão',
-    'inst-resonare', 'Centro Clínico Resonare (Matriz SP)', 'Dra. Helena Valente',
-    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@resonare.med.br'],
+    'inst-sonikra', 'Centro Clínico Sonikra (Matriz SP)', 'Dra. Helena Valente',
+    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@sonikra.med.br'],
     'Marina Mendonça', 'Mãe', '(11) 9 8765-4321', 'marina.mendonca@email.com',
     '01310-100', 'Av. Paulista, 1200 - Cerqueira César', 'São Paulo', 'SP',
     'Redução sustentada de latência de 820ms para 438ms. Autorização de prontuário sob protocolo LGPD-RES-2024.'
@@ -505,8 +505,8 @@ VALUES
     'TEA Nível 1 • Linguagem Preservada com Rigidez Cognitiva', 'CID-11 6A02.0 / F84.5', 'Nível 1 (Leve)',
     'Interesse fixo em escalas ascendentes; boa modulação em 68 BPM.',
     'Flexibilização Cognitiva por Variação Rítmica MACT', 410, 'Aguardando',
-    'inst-resonare', 'Centro Clínico Resonare (Matriz SP)', 'Dra. Helena Valente',
-    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@resonare.med.br'],
+    'inst-sonikra', 'Centro Clínico Sonikra (Matriz SP)', 'Dra. Helena Valente',
+    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@sonikra.med.br'],
     'Priscila Castilho', 'Mãe', '(11) 9 9123-4567', 'priscila.castilho@email.com',
     '04530-001', 'Rua Joaquim Floriano, 460 - Itaim Bibi', 'São Paulo', 'SP',
     'Treino de transição com metrônomo visual suave. Resposta tátil estável no Prado Sensorial.'
@@ -516,8 +516,8 @@ VALUES
     'TEA Nível 3 de Suporte com Não-Verbalidade', 'CID-11 6A02.2 / F84.0', 'Nível 3 (Basal)',
     'Busca proprioceptiva intensa por graves; aversão a agudos estridentes.',
     'Comunicação Musical Aumentativa e Ancoragem Proprioceptiva', 540, 'Aguardando',
-    'inst-resonare', 'Centro Clínico Resonare (Matriz SP)', 'Dra. Helena Valente',
-    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@resonare.med.br'],
+    'inst-sonikra', 'Centro Clínico Sonikra (Matriz SP)', 'Dra. Helena Valente',
+    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@sonikra.med.br'],
     'Eduardo Vasconcelos', 'Pai', '(11) 9 8234-5678', 'eduardo.vasconcelos@email.com',
     '02012-000', 'Rua Voluntários da Pátria, 1100 - Santana', 'São Paulo', 'SP',
     'Acompanhamento com co-terapia e fonoaudiologia integrada. Envelopes de ataque em 90ms.'
@@ -527,8 +527,8 @@ VALUES
     'TEA Nível 2 • Dificuldade em Atenção Compartilhada', 'CID-11 6A02.1 / F84.0', 'Nível 2 (Moderado)',
     'Resposta relaxante a handpan e sinos tibetanos afinados em 432 Hz.',
     'Regulação Tonal em Modo Dórico e Contato Ocular Guiado', 470, 'Em Sessão',
-    'inst-resonare', 'Centro Clínico Resonare (Matriz SP)', 'Dra. Helena Valente',
-    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@resonare.med.br'],
+    'inst-sonikra', 'Centro Clínico Sonikra (Matriz SP)', 'Dra. Helena Valente',
+    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@sonikra.med.br'],
     'Juliana Bittencourt', 'Mãe', '(11) 9 7345-6789', 'juliana.bittencourt@email.com',
     '05001-000', 'Av. Francisco Matarazzo, 750 - Água Branca', 'São Paulo', 'SP',
     'Ganho no tempo de permanência sentado de 4min para 16min consecutivos.'
@@ -538,8 +538,8 @@ VALUES
     'TEA Nível 2 com Apraxia de Fala Infantil', 'CID-11 6A02.1 / F80.0', 'Nível 2 (Moderado)',
     'Excelente imitação rítmica quando acompanhado de entonação melódica prévia (MIT).',
     'Terapia de Entonação Melódica (MIT) + Estimulação Rítmica Oral', 450, 'Concluído',
-    'inst-resonare', 'Centro Clínico Resonare (Matriz SP)', 'Dra. Helena Valente',
-    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@resonare.med.br'],
+    'inst-sonikra', 'Centro Clínico Sonikra (Matriz SP)', 'Dra. Helena Valente',
+    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@sonikra.med.br'],
     'Claudia Neves', 'Mãe', '(11) 9 6456-7890', 'claudia.neves@email.com',
     '03102-000', 'Rua da Mooca, 1850 - Mooca', 'São Paulo', 'SP',
     'Concluiu ciclo de 20 sessões com ampliação do repertório vocal e produção espontânea de dissílabos.'
@@ -609,7 +609,7 @@ VALUES
     'Dificuldade na preensão palmar; ritmo auditivo fornece pista compensatória precisa.',
     'TIMP (Treinamento Musical de Padrões Motores) Bimanual', 420, 'Em Sessão',
     'inst-hosp-sta-catarina', 'Hospital Infantil Santa Catarina', 'Dr. Thiago Albuquerque',
-    ARRAY['a5555555-5555-5555-5555-555555555555', 'thiago.albuquerque@resonare.med.br', 'user-admin'],
+    ARRAY['a5555555-5555-5555-5555-555555555555', 'thiago.albuquerque@sonikra.med.br', 'user-admin'],
     'Carla Brandão', 'Mãe', '(11) 9 9012-3456', 'carla.brandao@email.com',
     '01414-001', 'Al. Campinas, 950 - Jardim Paulista', 'São Paulo', 'SP',
     'Melhora de 32% no tempo de alcance e toque sincrônico nos pads laterais.'
@@ -620,7 +620,7 @@ VALUES
     'Espasticidade moderada de membros superiores com encurtamento de flexores.',
     'Treinamento de Extensão Guiada por Feedback Auditivo Sincronizado', 490, 'Em Sessão',
     'inst-hosp-sta-catarina', 'Hospital Infantil Santa Catarina', 'Dr. Thiago Albuquerque',
-    ARRAY['a5555555-5555-5555-5555-555555555555', 'thiago.albuquerque@resonare.med.br', 'user-admin'],
+    ARRAY['a5555555-5555-5555-5555-555555555555', 'thiago.albuquerque@sonikra.med.br', 'user-admin'],
     'Marcelo Meirelles', 'Pai', '(11) 9 8123-4560', 'marcelo.meirelles@email.com',
     '01402-000', 'Rua Bela Cintra, 1400 - Consolação', 'São Paulo', 'SP',
     'Ganho na amplitude articular de punho direito em 18 graus monitorado pela telemetria.'
@@ -631,7 +631,7 @@ VALUES
     'Necessidade de estímulos rítmicos marcados com andamento moderado (72 BPM).',
     'Tonificação Neuromuscular por Resposta Percussiva', 460, 'Aguardando',
     'inst-hosp-sta-catarina', 'Hospital Infantil Santa Catarina', 'Dr. Thiago Albuquerque',
-    ARRAY['a5555555-5555-5555-5555-555555555555', 'thiago.albuquerque@resonare.med.br', 'user-admin'],
+    ARRAY['a5555555-5555-5555-5555-555555555555', 'thiago.albuquerque@sonikra.med.br', 'user-admin'],
     'Fabiana Faria', 'Mãe', '(11) 9 7234-5671', 'fabiana.faria@email.com',
     '04505-001', 'Rua Pamplona, 1600 - Jardim Paulista', 'São Paulo', 'SP',
     'Postura de tronco estabilizada durante sessões de 15 minutos sentada.'
@@ -642,7 +642,7 @@ VALUES
     'Negligência parcial do hemicorpo direito; facilitação bimanual por sons emparelhados.',
     'Reabilitação Motora Induzida por Restrição com Suporte Sonoro', 520, 'Em Sessão',
     'inst-hosp-sta-catarina', 'Hospital Infantil Santa Catarina', 'Dr. Thiago Albuquerque',
-    ARRAY['a5555555-5555-5555-5555-555555555555', 'thiago.albuquerque@resonare.med.br', 'user-admin'],
+    ARRAY['a5555555-5555-5555-5555-555555555555', 'thiago.albuquerque@sonikra.med.br', 'user-admin'],
     'Guilherme Peixoto', 'Pai', '(11) 9 6345-6782', 'guilherme.peixoto@email.com',
     '01308-000', 'Rua Augusta, 1800 - Consolação', 'São Paulo', 'SP',
     'Reativação de reflexo de alcance com a mão parética ao buscar o pad sonoro correspondente.'
@@ -653,7 +653,7 @@ VALUES
     'Dificuldade de desaceleração motora; metrônomo melódico atua como balizador espacial.',
     'Estabilização de Dismetria por Calibração Auditivo-Motora', 470, 'Concluído',
     'inst-hosp-sta-catarina', 'Hospital Infantil Santa Catarina', 'Dr. Thiago Albuquerque',
-    ARRAY['a5555555-5555-5555-5555-555555555555', 'thiago.albuquerque@resonare.med.br', 'user-admin'],
+    ARRAY['a5555555-5555-5555-5555-555555555555', 'thiago.albuquerque@sonikra.med.br', 'user-admin'],
     'Lucia Junqueira', 'Mãe', '(11) 9 5456-7893', 'lucia.junqueira@email.com',
     '01423-000', 'Rua Oscar Freire, 1100 - Cerqueira César', 'São Paulo', 'SP',
     'Atingiu redução de tremores intencionais no toque terminal em 45%, consolidando autonomia.'
@@ -723,7 +723,7 @@ VALUES
     'Alta responsividade a canções com gestos motores e resposta visual colorida.',
     'Estimulação Global do Neurodesenvolvimento (Fala + Motricidade Oral OMREX)', 480, 'Em Sessão',
     'inst-esperanca-down', 'Associação Esperança Down', 'Dra. Beatriz Santos',
-    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@resonare.med.br'],
+    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@sonikra.med.br'],
     'Fernanda Cardoso', 'Mãe', '(11) 9 9667-7889', 'fernanda.cardoso@email.com',
     '03080-000', 'Rua Apucarana, 900 - Tatuapé', 'São Paulo', 'SP',
     'Evolução evidente na coordenação de sopro e vocalização melódica sincronizada.'
@@ -734,7 +734,7 @@ VALUES
     'Sociável, aprende com rapidez sequências rítmicas com palmas e passos.',
     'Coordenação Rítmica e Expressão Corporal com Estímulo Sonoro', 440, 'Em Sessão',
     'inst-esperanca-down', 'Associação Esperança Down', 'Dra. Beatriz Santos',
-    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@resonare.med.br'],
+    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@sonikra.med.br'],
     'Ricardo Melo', 'Pai', '(11) 9 8778-8990', 'ricardo.melo@email.com',
     '03310-000', 'Rua Cantagalo, 1200 - Tatuapé', 'São Paulo', 'SP',
     'Precisão de batida sincronizada no tempo forte melhorou de 40% para 78%.'
@@ -745,7 +745,7 @@ VALUES
     'Necessidade de feedback tátil reforçado ao tocar os pads virtuais.',
     'Exercícios Rítmico-Vocais e Postura Estabilizada', 510, 'Aguardando',
     'inst-esperanca-down', 'Associação Esperança Down', 'Dra. Beatriz Santos',
-    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@resonare.med.br'],
+    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@sonikra.med.br'],
     'Patrícia Magalhães', 'Mãe', '(11) 9 7889-9001', 'patricia.magalhaes@email.com',
     '03333-000', 'Rua Emílio Mallet, 850 - Vila Gomes Cardim', 'São Paulo', 'SP',
     'Excelente interação com o tutor nas sessões recomendadas do Portal Cuidador.'
@@ -756,7 +756,7 @@ VALUES
     'Exploração sensorial lúdica com texturas e timbres suaves de água.',
     'Intervenção Neuroauditiva Precoce e Causa/Efeito Tátil', 550, 'Em Sessão',
     'inst-esperanca-down', 'Associação Esperança Down', 'Dra. Beatriz Santos',
-    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@resonare.med.br'],
+    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@sonikra.med.br'],
     'Mariana Figueira', 'Mãe', '(11) 9 6990-0112', 'mariana.figueira@email.com',
     '03120-000', 'Rua Juventus, 400 - Mooca', 'São Paulo', 'SP',
     'Primeiro ciclo de estimulação motora fina com resposta tátil positiva sem aversão.'
@@ -767,7 +767,7 @@ VALUES
     'Gosto apurado por percussão; alta motivação em acompanhar batidas constantes.',
     'Prática Instrumental Terapêutica em Conjunto e Regulação', 420, 'Concluído',
     'inst-esperanca-down', 'Associação Esperança Down', 'Dra. Beatriz Santos',
-    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@resonare.med.br'],
+    ARRAY['user-terapeuta', 'user-admin', 'beatriz.santos@sonikra.med.br'],
     'Marcos Antunes', 'Pai', '(11) 9 5101-1223', 'marcos.antunes@email.com',
     '03088-000', 'Rua Serra de Bragança, 1300 - Vila Gomes Cardim', 'São Paulo', 'SP',
     'Autonomia plena alcançada para navegar no Prado Sensorial e iniciar treinos autônomos.'
@@ -827,7 +827,7 @@ VALUES
     ARRAY['a6666666-6666-6666-6666-666666666666', 'camila.figueiredo@neuroaprender.com.br', 'user-admin'],
     'Sabrina Dorneles', 'Mãe', '(11) 9 5678-9012', 'sabrina.dorneles@email.com',
     '05406-000', 'Rua Cardeal Arcoverde, 1700 - Pinheiros', 'São Paulo', 'SP',
-    'Latência de início do sono caiu de 90min para 22min com rotina de áudio do Resonare.'
+    'Latência de início do sono caiu de 90min para 22min com rotina de áudio do Sonikra.'
   )
 ) AS v(
   prontuario, nome, idade, data_nascimento, condicao_perfil,
@@ -868,19 +868,19 @@ FROM public.pacientes_alunos p
 LEFT JOIN public.instituicoes inst ON inst.id = p.instituicao_id
 CROSS JOIN public.usuarios u
 WHERE (
-  ((p.instituicao_id = 'inst-resonare' OR inst.cnpj = '45.123.789/0001-80') AND u.email IN ('beatriz.santos@resonare.med.br', 'admin@resonare.med.br'))
-  OR ((p.instituicao_id = 'inst-apae-sp' OR inst.cnpj = '12.345.678/0001-90') AND u.email IN ('roberto.silva@apaesp.org.br', 'admin@resonare.med.br'))
-  OR ((p.instituicao_id = 'inst-neuroaprender' OR inst.cnpj = '23.456.789/0001-01') AND u.email IN ('camila.figueiredo@neuroaprender.com.br', 'admin@resonare.med.br'))
-  OR ((p.instituicao_id = 'inst-hosp-sta-catarina' OR inst.cnpj = '34.567.890/0001-12') AND u.email IN ('thiago.albuquerque@resonare.med.br', 'admin@resonare.med.br'))
-  OR ((p.instituicao_id = 'inst-esperanca-down' OR inst.cnpj = '56.789.012/0001-23') AND u.email IN ('beatriz.santos@resonare.med.br', 'admin@resonare.med.br'))
-  OR ((p.instituicao_id = 'inst-colibri' OR inst.cnpj = '67.890.123/0001-34') AND u.email IN ('marcelo.prado@clinicacolibri.com.br', 'admin@resonare.med.br'))
+  ((p.instituicao_id = 'inst-sonikra' OR inst.cnpj = '45.123.789/0001-80') AND u.email IN ('beatriz.santos@sonikra.med.br', 'admin@sonikra.med.br'))
+  OR ((p.instituicao_id = 'inst-apae-sp' OR inst.cnpj = '12.345.678/0001-90') AND u.email IN ('roberto.silva@apaesp.org.br', 'admin@sonikra.med.br'))
+  OR ((p.instituicao_id = 'inst-neuroaprender' OR inst.cnpj = '23.456.789/0001-01') AND u.email IN ('camila.figueiredo@neuroaprender.com.br', 'admin@sonikra.med.br'))
+  OR ((p.instituicao_id = 'inst-hosp-sta-catarina' OR inst.cnpj = '34.567.890/0001-12') AND u.email IN ('thiago.albuquerque@sonikra.med.br', 'admin@sonikra.med.br'))
+  OR ((p.instituicao_id = 'inst-esperanca-down' OR inst.cnpj = '56.789.012/0001-23') AND u.email IN ('beatriz.santos@sonikra.med.br', 'admin@sonikra.med.br'))
+  OR ((p.instituicao_id = 'inst-colibri' OR inst.cnpj = '67.890.123/0001-34') AND u.email IN ('marcelo.prado@clinicacolibri.com.br', 'admin@sonikra.med.br'))
 )
 ON CONFLICT (paciente_id, profissional_usuario_id) DO NOTHING;
 
 -- Mensagem de confirmação da transação
 DO $$
 BEGIN
-  RAISE NOTICE '✓ RESONARE LGPD: Atualização concluída com sucesso!';
+  RAISE NOTICE '✓ SONIKRA LGPD: Atualização concluída com sucesso!';
   RAISE NOTICE '✓ 6 Instituições registradas com seus Responsáveis Técnicos (RT).';
   RAISE NOTICE '✓ Políticas RLS estritas aplicadas aos prontuários em conformidade com o Art. 11 da LGPD.';
   RAISE NOTICE '✓ 30 Pacientes cadastrados e distribuídos nas 6 condições clínicas atendidas.';

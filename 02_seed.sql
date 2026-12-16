@@ -1,5 +1,5 @@
 -- =============================================================================
--- RESONARE - ECOSSISTEMA DIGITAL DE MUSICOTERAPIA ADAPTATIVA
+-- SONIKRA - ECOSSISTEMA DIGITAL DE MUSICOTERAPIA ADAPTATIVA
 -- SCRIPT DE POVOAMENTO COMPLETO (SEED DATA) PARA SUPABASE / POSTGRESQL
 -- ARQUIVO: 02_seed.sql
 -- =============================================================================
@@ -9,7 +9,7 @@ INSERT INTO public.usuarios (id, email, nome, role, avatar, cargo, registro_prof
 VALUES
   (
     'a1111111-1111-1111-1111-111111111111',
-    'beatriz.santos@resonare.med.br',
+    'beatriz.santos@sonikra.med.br',
     'Dra. Beatriz Santos',
     'terapeuta',
     'BS',
@@ -29,7 +29,7 @@ VALUES
   ),
   (
     'a3333333-3333-3333-3333-333333333333',
-    'lucas.mendonca@aluno.resonare.com',
+    'lucas.mendonca@aluno.sonikra.com',
     'Lucas Mendonça',
     'aluno',
     'LM',
@@ -39,7 +39,7 @@ VALUES
   ),
   (
     'a4444444-4444-4444-4444-444444444444',
-    'admin@resonare.med.br',
+    'admin@sonikra.med.br',
     'Dra. Helena Valente',
     'admin',
     'HV',
@@ -64,7 +64,7 @@ INSERT INTO public.terapeutas_perfis (
 VALUES (
   'a1111111-1111-1111-1111-111111111111',
   'Musicoterapeuta Neurológica Sênior · Fellow NMT',
-  'Centro Clínico Resonare de Neuroreabilitação',
+  'Centro Clínico Sonikra de Neuroreabilitação',
   'CRMT 0482/SP · Crefito 3/10892',
   11,
   'Neuroafirmação, regulação vagal e estimulação auditiva rítmica (RAS)',
@@ -340,7 +340,7 @@ VALUES (
   'Piloto Pedagógico Institucional (APAEs e Escolas Especiais)',
   '21 a 50 praticantes',
   ARRAY['TEA (Níveis 1, 2 ou 3)', 'Deficiência Intelectual', 'Atraso Motor / Coordenação'],
-  'Temos interesse em implementar o Resonare em nossas 4 salas de estimulação multissensorial para atender crianças autistas e com deficiência intelectual.',
+  'Temos interesse em implementar o Sonikra em nossas 4 salas de estimulação multissensorial para atender crianças autistas e com deficiência intelectual.',
   'Pendente'
 )
 ON CONFLICT (protocolo) DO NOTHING;

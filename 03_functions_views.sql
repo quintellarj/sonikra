@@ -1,5 +1,5 @@
 -- =============================================================================
--- RESONARE - ECOSSISTEMA DIGITAL DE MUSICOTERAPIA ADAPTATIVA
+-- SONIKRA - ECOSSISTEMA DIGITAL DE MUSICOTERAPIA ADAPTATIVA
 -- VIEWS ANALÍTICAS E FUNÇÕES DE AUDITORIA CLÍNICA (SUPABASE / POSTGRESQL)
 -- ARQUIVO: 03_functions_views.sql
 -- =============================================================================

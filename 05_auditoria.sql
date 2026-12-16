@@ -1,5 +1,5 @@
 -- =============================================================================
--- RESONARE - ECOSSISTEMA DIGITAL DE MUSICOTERAPIA ADAPTATIVA
+-- SONIKRA - ECOSSISTEMA DIGITAL DE MUSICOTERAPIA ADAPTATIVA
 -- SCRIPT SQL: AUDITORIA CLÍNICA IMUTÁVEL (LGPD ART. 11 & ART. 37) E ENDURECIMENTO RLS
 -- ARQUIVO: 05_auditoria.sql
 -- =============================================================================
@@ -192,5 +192,5 @@ CREATE POLICY "Profissionais autorizados gerenciam laudos de IA" ON public.laudo
 
 DO $$
 BEGIN
-  RAISE NOTICE '✓ RESONARE AUDITORIA: Tabela public.auditoria_clinica, triggers e políticas RLS LGPD aplicados com sucesso.';
+  RAISE NOTICE '✓ SONIKRA AUDITORIA: Tabela public.auditoria_clinica, triggers e políticas RLS LGPD aplicados com sucesso.';
 END $$;
