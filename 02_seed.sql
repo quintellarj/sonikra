@@ -19,7 +19,7 @@ VALUES
   ),
   (
     'a2222222-2222-2222-2222-222222222222',
-    'marina.mendonca@cuidador.com',
+    'marina.mendonca@sonikra.med.br',
     'Marina Mendonça',
     'tutor',
     'MM',
@@ -29,7 +29,7 @@ VALUES
   ),
   (
     'a3333333-3333-3333-3333-333333333333',
-    'lucas.mendonca@aluno.sonikra.com',
+    'lucas@sonikra.med.br',
     'Lucas Mendonça',
     'aluno',
     'LM',
