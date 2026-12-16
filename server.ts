@@ -160,8 +160,8 @@ async function startServer() {
   });
 }
 
-// Evita abrir porta automaticamente quando importado em suítes de teste (Vitest)
-if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) {
+// Evita abrir porta automaticamente quando importado em suítes de teste (Vitest) ou Serverless (Vercel)
+if (process.env.NODE_ENV !== 'test' && !process.env.VITEST && !process.env.VERCEL) {
   startServer();
 }
 

@@ -29,7 +29,12 @@ function seoAppUrlPlugin(appUrl: string): Plugin {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, currentDir, '');
-  const appUrl = process.env.APP_URL || env.APP_URL || 'http://localhost:3000';
+  const vercelProdUrl = (process.env.VERCEL_PROJECT_PRODUCTION_URL || '').trim();
+  const appUrl =
+    process.env.APP_URL ||
+    env.APP_URL ||
+    (vercelProdUrl ? `https://${vercelProdUrl}` : '') ||
+    'http://localhost:3000';
 
   return {
     plugins: [react(), tailwindcss(), seoAppUrlPlugin(appUrl)],

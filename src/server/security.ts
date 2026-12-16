@@ -81,7 +81,9 @@ export function corsMiddleware(req: Request, res: Response, next: () => void) {
     try {
       const parsedOrigin = new URL(origin);
       const isLocal = parsedOrigin.hostname === 'localhost' || parsedOrigin.hostname === '127.0.0.1';
-      const isAllowedHost = req.headers.host && parsedOrigin.host === req.headers.host;
+      const effectiveHost =
+        (req.headers['x-forwarded-host'] as string)?.split(',')[0]?.trim() || req.headers.host;
+      const isAllowedHost = Boolean(effectiveHost) && parsedOrigin.host === effectiveHost;
       if (isLocal || isAllowedHost) {
         res.setHeader('Access-Control-Allow-Origin', origin);
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -106,7 +108,8 @@ export function csrfProtection(req: Request, res: Response, next: () => void) {
     return next();
   }
   const origin = req.headers.origin;
-  const host = req.headers.host;
+  const host =
+    (req.headers['x-forwarded-host'] as string)?.split(',')[0]?.trim() || req.headers.host;
 
   if (origin && host) {
     try {

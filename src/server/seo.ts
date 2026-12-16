@@ -14,10 +14,16 @@ export function resolveAppUrl(req?: Request): string {
     return envUrl;
   }
 
+  const vercelProdUrl = (process.env.VERCEL_PROJECT_PRODUCTION_URL || '').trim().replace(/\/+$/, '');
+  if (vercelProdUrl) {
+    return vercelProdUrl.startsWith('http') ? vercelProdUrl : `https://${vercelProdUrl}`;
+  }
+
   if (req) {
     const forwardedProto = (req.headers['x-forwarded-proto'] as string)?.split(',')[0]?.trim();
     const proto = forwardedProto || req.protocol || 'http';
-    const host = req.get('host');
+    const forwardedHost = (req.headers['x-forwarded-host'] as string)?.split(',')[0]?.trim();
+    const host = forwardedHost || req.get('host');
     if (host) {
       return `${proto}://${host}`.replace(/\/+$/, '');
     }
