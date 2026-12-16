@@ -36,8 +36,38 @@ export default defineConfig(({ mode }) => {
     (vercelProdUrl ? `https://${vercelProdUrl}` : '') ||
     'http://localhost:3000';
 
+  // Suporta automaticamente variáveis da integração Vercel + Supabase (VITE_*, NEXT_PUBLIC_*, SUPABASE_*)
+  // Apenas URL pública e chave pública anon/publishable são injetadas no bundle cliente.
+  const supabasePublicUrl = (
+    process.env.VITE_SUPABASE_URL ||
+    env.VITE_SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.SUPABASE_URL ||
+    env.SUPABASE_URL ||
+    ''
+  ).trim();
+
+  const supabasePublicAnonKey = (
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    env.VITE_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    env.SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    env.SUPABASE_PUBLISHABLE_KEY ||
+    ''
+  ).trim();
+
   return {
     plugins: [react(), tailwindcss(), seoAppUrlPlugin(appUrl)],
+    define: {
+      'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(supabasePublicUrl),
+      'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(supabasePublicAnonKey),
+    },
     resolve: {
       alias: {
         '@': path.resolve(currentDir, '.'),

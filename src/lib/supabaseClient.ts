@@ -65,10 +65,10 @@ export function getSupabaseConfig(): SupabaseConfig {
 
   // Fallback to Vite env variables if not overridden in localStorage
   if (!url) {
-    url = (import.meta as any).env?.VITE_SUPABASE_URL || '';
+    url = import.meta.env.VITE_SUPABASE_URL || '';
   }
   if (!anonKey) {
-    anonKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || '';
+    anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
   }
 
   // Clean trailing slashes & normalize URL
