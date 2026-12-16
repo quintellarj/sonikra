@@ -48,7 +48,7 @@ export function emitStructuredLog(
   const entry = {
     timestamp: new Date().toISOString(),
     level,
-    service: 'resonare-nmt',
+    service: 'sonikra-nmt',
     event,
     ...(redactSensitiveData(meta) as Record<string, unknown>),
   };

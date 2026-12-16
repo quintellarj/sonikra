@@ -17,7 +17,7 @@ const ALL_ROLES: UserRole[] = ['admin', 'terapeuta', 'tutor', 'aluno'];
 const CLINICAL_ROLES: UserRole[] = ['admin', 'terapeuta'];
 
 /**
- * Mapa completo de rotas da aplicação Resonare com URLs reais e controle RBAC.
+ * Mapa completo de rotas da aplicação Sonikra com URLs reais e controle RBAC.
  */
 export const APP_ROUTES: AppRouteDefinition[] = [
   {

@@ -9,7 +9,6 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
-  Radio,
   X,
   Database,
 } from 'lucide-react';
@@ -155,13 +154,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           </button>
         )}
 
-        {/* Logo & Marca Resonare */}
+        {/* Logo & Marca Sonikra */}
         <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-14 h-14 rounded-2xl bg-[#3E674B] text-white flex items-center justify-center shadow-md mb-3">
-            <Radio className="w-7 h-7 text-[#A5D1AF]" aria-hidden="true" />
+          <div className="w-14 h-14 rounded-2xl overflow-hidden bg-white border border-sonikra-border-subtle flex items-center justify-center shadow-sm mb-3">
+            <img
+              src="/logo.jpeg"
+              alt="Logo Sonikra"
+              className="w-full h-full object-cover scale-125"
+            />
           </div>
           <h2 id="login-dialog-title" className="font-lexend font-bold text-2xl text-[#1E1B17]">
-            Resonare
+            Sonikra
           </h2>
           <div className="flex flex-wrap items-center justify-center gap-1.5 mt-1">
             <span className="text-xs font-semibold px-3 py-0.5 rounded-full bg-[#E2F1E6] text-[#21432D] border border-[#7CA787]/30">
@@ -214,7 +217,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Ex: beatriz.santos@resonare.med.br"
+                placeholder="Ex: beatriz.santos@sonikra.med.br"
                 className="w-full bg-[#F2EFEB] border border-[#D8CEBF] rounded-xl py-2.5 pl-9 pr-3 text-xs text-[#1E1B17] focus:outline-none focus:border-[#3E674B]"
                 required
                 aria-required="true"
@@ -264,7 +267,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             disabled={isLoading}
             className="w-full py-3.5 rounded-xl bg-[#21432D] text-white font-lexend text-xs font-bold shadow-md hover:bg-[#183322] transition-all flex items-center justify-center gap-2 mt-4 cursor-pointer disabled:opacity-70"
           >
-            <span>{isLoading ? 'Autenticando com segurança...' : 'Entrar no Resonare'}</span>
+            <span>{isLoading ? 'Autenticando com segurança...' : 'Entrar no Sonikra'}</span>
             <ArrowRight className="w-4 h-4 text-[#A5D1AF]" aria-hidden="true" />
           </button>
         </form>

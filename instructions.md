@@ -1,4 +1,4 @@
-# Projeto Resonare — Diretrizes Técnicas e do Agente
+# Projeto Sonikra — Diretrizes Técnicas e do Agente
 
 ## Stack Real
 - **Frontend:** Vite 8 + React 19 + React Router 7 + TypeScript + Tailwind CSS v4 + Web Audio API / Tone.js + Recharts + jsPDF.

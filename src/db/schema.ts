@@ -1,7 +1,7 @@
 import { UserRole } from '../types/auth.ts';
 
 /**
- * Modelos de tabelas PostgreSQL conforme diretrizes do Projeto Resonare:
+ * Modelos de tabelas PostgreSQL conforme diretrizes do Projeto Sonikra:
  * - Usuários (RBAC)
  * - Sessões Clínicas
  * - Telemetria Acústica e Neuromotora

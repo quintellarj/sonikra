@@ -1,20 +1,33 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="theme-light" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Resonare — Musicoterapia Neurológica Adaptativa e NMT</title>
-    <meta name="description" content="Resonare: Plataforma de musicoterapia neurológica adaptativa, monitoramento em tempo real de latência motora e laudos clínicos estruturados com IA." />
+    <meta name="theme-color" content="#F7F9FA" />
+    <script>
+      try {
+        var s = JSON.parse(localStorage.getItem('sonikra_visual_accessibility_v1') || '{}');
+        if (s.themeSchemaVersion === 2 && s.theme === 'dark') {
+          document.documentElement.classList.remove('theme-light');
+          document.documentElement.classList.add('theme-dark');
+          document.documentElement.setAttribute('data-theme', 'dark');
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', '#0B0D12');
+        }
+      } catch (e) {}
+    </script>
+    <title>Sonikra — Musicoterapia Neurológica Adaptativa e NMT</title>
+    <meta name="description" content="Sonikra: Plataforma de musicoterapia neurológica adaptativa, monitoramento em tempo real de latência motora e laudos clínicos estruturados com IA." />
     <meta name="keywords" content="musicoterapia neurológica, NMT, autismo, TEA, TDAH, latência motora, estímulo sensorial adaptativo, WCAG AAA, laudos clínicos IA" />
-    <meta name="author" content="Resonare Clinical Music Care" />
+    <meta name="author" content="Sonikra Clinical Music Care" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 
     <!-- URL Canônica Oficial -->
     <link rel="canonical" href="__APP_URL__/" />
 
     <!-- Metadados Open Graph (Compartilhamento Social WhatsApp, LinkedIn, Facebook) -->
-    <meta property="og:site_name" content="Resonare Clinical Music Care" />
-    <meta property="og:title" content="Resonare — Musicoterapia Neurológica Adaptativa e NMT" />
+    <meta property="og:site_name" content="Sonikra Clinical Music Care" />
+    <meta property="og:title" content="Sonikra — Musicoterapia Neurológica Adaptativa e NMT" />
     <meta property="og:description" content="Plataforma de musicoterapia neurológica adaptativa, monitoramento em tempo real de latência motora e laudos clínicos estruturados com IA." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="__APP_URL__/" />
@@ -23,18 +36,20 @@
     <meta property="og:image:type" content="image/svg+xml" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Resonare - Ecossistema de Musicoterapia Adaptativa e Desenvolvimento Neurofuncional" />
+    <meta property="og:image:alt" content="Sonikra - Ecossistema de Musicoterapia Adaptativa e Desenvolvimento Neurofuncional" />
     <meta property="og:locale" content="pt_BR" />
 
     <!-- Twitter Cards (X) -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Resonare — Musicoterapia Neurológica Adaptativa e NMT" />
+    <meta name="twitter:title" content="Sonikra — Musicoterapia Neurológica Adaptativa e NMT" />
     <meta name="twitter:description" content="Plataforma de musicoterapia neurológica adaptativa, monitoramento em tempo real de latência motora e laudos clínicos estruturados com IA." />
     <meta name="twitter:image" content="__APP_URL__/og-image.svg" />
-    <meta name="twitter:image:alt" content="Resonare Musicoterapia Clínica" />
+    <meta name="twitter:image:alt" content="Sonikra Musicoterapia Clínica" />
 
-    <!-- Favicon nativo SVG para eliminar erro 404 de ícone no browser -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Favicon Oficial Sonikra -->
+    <link rel="icon" type="image/jpeg" href="/favicon.jpeg" />
+    <link rel="shortcut icon" type="image/jpeg" href="/favicon.jpeg" />
+    <link rel="apple-touch-icon" href="/favicon.jpeg" />
 
     <!-- Otimização de Fontes: Preconnect + Preload + Carregamento Assíncrono Não-Bloqueante (FCP Acelerado) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,9 +68,9 @@
         {
           "@type": "MedicalOrganization",
           "@id": "__APP_URL__/#organization",
-          "name": "Resonare Clinical Music Care",
+          "name": "Sonikra Clinical Music Care",
           "url": "__APP_URL__/",
-          "logo": "__APP_URL__/favicon.svg",
+          "logo": "__APP_URL__/logo.jpeg",
           "description": "Ecossistema digital de musicoterapia neurológica adaptativa (NMT) com regulação sensorial, telemetria motora e laudos com inteligência artificial.",
           "medicalSpecialty": [
             "Neurology",
@@ -78,7 +93,7 @@
         {
           "@type": "SoftwareApplication",
           "@id": "__APP_URL__/#application",
-          "name": "Resonare NMT Platform",
+          "name": "Sonikra NMT Platform",
           "applicationCategory": "HealthApplication",
           "operatingSystem": "Web, iPadOS, Android, Windows",
           "offers": {
@@ -95,7 +110,7 @@
           "@type": "MedicalWebPage",
           "@id": "__APP_URL__/#webpage",
           "url": "__APP_URL__/",
-          "name": "Resonare — Musicoterapia Neurológica Adaptativa e NMT",
+          "name": "Sonikra — Musicoterapia Neurológica Adaptativa e NMT",
           "isPartOf": {
             "@id": "__APP_URL__/#organization"
           },
@@ -115,7 +130,7 @@
     }
     </script>
   </head>
-  <body class="bg-[#FFF8F1] text-[#1E1B17] antialiased font-sans">
+  <body class="bg-[var(--sonikra-bg-base)] text-[var(--sonikra-text-primary)] antialiased font-sans">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

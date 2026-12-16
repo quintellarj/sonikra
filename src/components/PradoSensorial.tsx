@@ -245,7 +245,7 @@ export const PradoSensorial: React.FC = () => {
       <div className="absolute top-10 left-10 w-96 h-96 bg-[#7CA787]/8 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
       <div className="absolute bottom-10 right-10 w-96 h-96 bg-[#6CACE4]/8 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
 
-      {/* Top Bar matching Resonare Sanctuary */}
+      {/* Top Bar matching Sonikra Sanctuary */}
       <div className="w-full max-w-xl flex items-center justify-between pt-1 pb-3 z-10">
         {/* Hold to Exit Button with Keyboard & Switch Alternative (WCAG 2.1.1, 2.5.1) */}
         <button

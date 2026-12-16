@@ -10,7 +10,7 @@ export interface PatternTranslationRule {
 }
 
 /**
- * Dicionário abrangente para todas as telas internas do ecossistema Resonare
+ * Dicionário abrangente para todas as telas internas do ecossistema Sonikra
  * (Painel Clínico, Coorte, Monitor de Latência, Gráficos, Prescritor, Modulação,
  * Prado Sensorial, Portal Cuidador, Laudo IA, Neuroavaliação, Escola/APAE,
  * Pesquisa, Usuários, Logs, Perfil, Notificações, Configurações e Guarda RBAC).

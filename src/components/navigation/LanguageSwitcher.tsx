@@ -351,7 +351,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
             <div className="flex items-center gap-2 text-[11px] text-slate-600">
               <CountryFlagSvg code={activeOption.code} className="w-4 h-3" />
               <span className="leading-tight">
-                Você está no <strong className="text-slate-800">Resonare</strong>
+                Você está no <strong className="text-slate-800">Sonikra</strong>
               </span>
             </div>
             <span className="block text-[10px] font-semibold text-[#3E674B] mt-1">

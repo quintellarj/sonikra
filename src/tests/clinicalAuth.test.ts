@@ -14,7 +14,7 @@ describe('Autorização das Rotas Clínicas e Healthcheck', () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('ok');
-    expect(res.body.service).toBe('resonare-nmt');
+    expect(res.body.service).toBe('sonikra-nmt');
     expect(res.body.dependencies).toBeDefined();
     expect(['redis', 'memory']).toContain(res.body.dependencies.rateLimitStore);
     expect(typeof res.body.dependencies.geminiModel).toBe('string');
@@ -47,10 +47,10 @@ describe('Autorização das Rotas Clínicas e Healthcheck', () => {
     expect(res.status).toBe(401);
   });
 
-  it('ignora cabeçalho forjado x-resonare-role: admin e bloqueia com 401', async () => {
+  it('ignora cabeçalho forjado x-sonikra-role: admin e bloqueia com 401', async () => {
     const res = await request(app)
       .post('/api/gemini/analisar-telemetria')
-      .set('x-resonare-role', 'admin')
+      .set('x-sonikra-role', 'admin')
       .send({});
     expect(res.status).toBe(401);
     expect(res.body.code).toBe('AUTH_TOKEN_REQUIRED');

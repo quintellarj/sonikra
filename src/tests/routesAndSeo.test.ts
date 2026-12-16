@@ -77,14 +77,14 @@ describe('SEO dinâmico com APP_URL (robots.txt e sitemap.xml)', () => {
     const robotsRes = await request(app).get('/robots.txt');
     expect(robotsRes.status).toBe(200);
     expect(robotsRes.text).toContain('Sitemap: https://clinica-exemplo.org.br/sitemap.xml');
-    expect(robotsRes.text).not.toContain('resonare.com.br');
+    expect(robotsRes.text).not.toContain('sonikra.com.br');
 
     const sitemapRes = await request(app).get('/sitemap.xml');
     expect(sitemapRes.status).toBe(200);
     expect(sitemapRes.text).toContain('<loc>https://clinica-exemplo.org.br/</loc>');
     expect(sitemapRes.text).toContain('<loc>https://clinica-exemplo.org.br/prado-sensorial</loc>');
     expect(sitemapRes.text).not.toContain('/planos');
-    expect(sitemapRes.text).not.toContain('resonare.com.br');
+    expect(sitemapRes.text).not.toContain('sonikra.com.br');
   });
 });
 

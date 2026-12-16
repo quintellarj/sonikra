@@ -194,7 +194,7 @@ export const EntityFormModal: React.FC<EntityFormModalProps> = ({
                       instituicaoVinculada: e.target.value,
                     })
                   }
-                  placeholder="Ex.: Clínica Resonare / APAE"
+                  placeholder="Ex.: Clínica Sonikra / APAE"
                   className="w-full px-3 py-2 bg-[#FAF8F5] rounded-xl border border-[#D8CEBF] text-xs focus:outline-none focus:border-[#3E674B]"
                 />
               </div>

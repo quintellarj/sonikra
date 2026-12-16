@@ -1,4 +1,4 @@
-# Changelog — Resonare Musicoterapia
+# Changelog — Sonikra Musicoterapia
 
 Todas as alterações notáveis deste projeto são documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
@@ -8,8 +8,8 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 ## [2.5.0] - 2026-12-15
 
 ### Segurança (LGPD Art. 11)
-- **Autenticação JWT Real no Servidor:** `requireClinicalRole` (`src/server/auth.ts`) passou a validar o token JWT diretamente no Supabase (`supabase.auth.getUser`) e consultar o papel ativo em `public.usuarios`, operando em modo *fail-closed* (`401`/`403`) em todas as rotas clínicas (`/api/gemini/analisar-telemetria`, `/api/ai-assessment`, `POST /api/telemetry` e `GET /api/telemetry`), removendo confiança em cabeçalhos forjáveis (`x-resonare-role`).
-- **Remoção de Credenciais e E-mails Pessoais:** removidas `PREDEFINED_ACCOUNTS`, senhas em código cliente, arquivo `Acesso Resonare.txt` e e-mail pessoal padrão de `VALIDACAO_EMAIL`/metadados; modo demonstração restrito a `import.meta.env.DEV` sem senhas.
+- **Autenticação JWT Real no Servidor:** `requireClinicalRole` (`src/server/auth.ts`) passou a validar o token JWT diretamente no Supabase (`supabase.auth.getUser`) e consultar o papel ativo em `public.usuarios`, operando em modo *fail-closed* (`401`/`403`) em todas as rotas clínicas (`/api/gemini/analisar-telemetria`, `/api/ai-assessment`, `POST /api/telemetry` e `GET /api/telemetry`), removendo confiança em cabeçalhos forjáveis (`x-sonikra-role`).
+- **Remoção de Credenciais e E-mails Pessoais:** removidas `PREDEFINED_ACCOUNTS`, senhas em código cliente, arquivo `Acesso Sonikra.txt` e e-mail pessoal padrão de `VALIDACAO_EMAIL`/metadados; modo demonstração restrito a `import.meta.env.DEV` sem senhas.
 - **Trilha de Auditoria Imutável:** criado `05_auditoria.sql` (`public.auditoria_clinica` *append-only* com RLS para `admin` e triggers de banco) integrado ao registro server-side (`recordClinicalAudit`).
 - **Endurecimento de RLS:** revisão dos scripts `01_schema.sql`, `03_functions_views.sql` (`security_invoker = true`) e `04_lgpd_instituicoes_e_novos_pacientes.sql` para impedir leitura de dados de pacientes sem vínculo autorizado e eliminar recursão em políticas de `usuarios`.
 
@@ -34,7 +34,7 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 ## [2.4.0] - 2026-10-08
 
 ### Adicionado
-- **S7VEN Release Packaging:** Empacotamento para entrega ao cliente via `RESONARE-RELEASE.zip` com hash SHA-256 verificado.
+- **S7VEN Release Packaging:** Empacotamento para entrega ao cliente via `SONIKRA-RELEASE.zip` com hash SHA-256 verificado.
 - **Auditoria de Produção & Smoke Test:** Execução de suíte de testes de ponta a ponta (navegação, telemetria, autenticação RBAC, salvaguardas e conformidade técnica).
 - **Documentação Operacional Integral:** README.md operacional com 20 seções, contemplando instalação, arquitetura, scripts, banco, APIs, testes, segurança, troubleshooting e manutenção.
 - **Camada de Isolamento LGPD e Multi-Institucional:** Script `04_lgpd_instituicoes_e_novos_pacientes.sql` contendo estruturas de termos de consentimento, segregação por organização/clínica e políticas de auditoria.
@@ -65,7 +65,7 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.
 ## [1.0.0] - 2026-09-15
 
 ### Adicionado
-- Versão inicial da plataforma Resonare.
+- Versão inicial da plataforma Sonikra.
 - Dashboard clínico básico com histórico de sessões e perfis de pacientes.
 - Console acústico com gerador de tons puros e estimulação rítmica auditiva (RAS).
 - Suporte a autenticação local e integração com Supabase PostgreSQL.

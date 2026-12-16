@@ -44,9 +44,9 @@ export function exportManagementData(
       { key: 'observacoesClinicas', header: 'Observações Clínicas' },
     ];
     if (format === 'csv') {
-      exportToCsv(data.pacientes, cols, `alunos_pacientes_resonare_${timestamp}.csv`);
+      exportToCsv(data.pacientes, cols, `alunos_pacientes_sonikra_${timestamp}.csv`);
     } else {
-      exportToXls(data.pacientes, cols, `alunos_pacientes_resonare_${timestamp}.xls`);
+      exportToXls(data.pacientes, cols, `alunos_pacientes_sonikra_${timestamp}.xls`);
     }
   } else if (activeTab === 'tutores') {
     const cols: { key: keyof TutorFamiliar; header: string }[] = [
@@ -63,9 +63,9 @@ export function exportManagementData(
       { key: 'status', header: 'Status' },
     ];
     if (format === 'csv') {
-      exportToCsv(data.tutores, cols, `tutores_familiares_resonare_${timestamp}.csv`);
+      exportToCsv(data.tutores, cols, `tutores_familiares_sonikra_${timestamp}.csv`);
     } else {
-      exportToXls(data.tutores, cols, `tutores_familiares_resonare_${timestamp}.xls`);
+      exportToXls(data.tutores, cols, `tutores_familiares_sonikra_${timestamp}.xls`);
     }
   } else {
     const cols: { key: keyof InstituicaoParceira; header: string }[] = [
@@ -84,9 +84,9 @@ export function exportManagementData(
       { key: 'status', header: 'Status' },
     ];
     if (format === 'csv') {
-      exportToCsv(data.instituicoes, cols, `instituicoes_parceiras_resonare_${timestamp}.csv`);
+      exportToCsv(data.instituicoes, cols, `instituicoes_parceiras_sonikra_${timestamp}.csv`);
     } else {
-      exportToXls(data.instituicoes, cols, `instituicoes_parceiras_resonare_${timestamp}.xls`);
+      exportToXls(data.instituicoes, cols, `instituicoes_parceiras_sonikra_${timestamp}.xls`);
     }
   }
 }

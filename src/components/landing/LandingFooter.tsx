@@ -1,5 +1,5 @@
 import React from 'react';
-import { Lock, ArrowRight, Radio, ExternalLink } from 'lucide-react';
+import { Lock, ArrowRight, ExternalLink } from 'lucide-react';
 
 interface LandingFooterProps {
   onOpenLogin: () => void;
@@ -11,10 +11,10 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
   onScrollToSection,
 }) => (
   <>
-    <section className="py-12 px-4 sm:px-8 bg-[#FAF3EB] border-t border-[#E8E1DA]">
+    <section className="py-12 px-4 sm:px-8 bg-sonikra-bg-section-alt border-t border-sonikra-border-subtle">
       <div className="max-w-4xl mx-auto text-center">
         <h3 className="font-lexend font-bold text-xl text-[#1E1B17] mb-2">
-          Já possui credenciais de acesso ao Resonare?
+          Já possui credenciais de acesso ao Sonikra?
         </h3>
         <p className="text-xs sm:text-sm text-[#635F59] mb-6">
           Acesse diretamente seu espaço clínico ou familiar utilizando e-mail e senha cadastrados.
@@ -33,14 +33,18 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
       </div>
     </section>
 
-    <footer className="bg-[#FAF5EE] border-t border-[#E8E1DA] py-12 px-4 sm:px-8 text-xs text-[#635F59] font-atkinson">
+    <footer className="bg-sonikra-bg-surface border-t border-sonikra-border-subtle py-12 px-4 sm:px-8 text-xs text-sonikra-text-secondary font-atkinson">
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-[#E8E1DA]">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#3E674B] text-white flex items-center justify-center">
-            <Radio className="w-5 h-5 text-[#A5D1AF]" />
+          <div className="w-10 h-10 rounded-2xl overflow-hidden bg-white border border-sonikra-border-subtle flex items-center justify-center shadow-xs shrink-0">
+            <img
+              src="/logo.jpeg"
+              alt="Logo Sonikra"
+              className="w-full h-full object-cover scale-125"
+            />
           </div>
           <div>
-            <span className="font-lexend font-bold text-lg text-[#1E1B17]">Resonare</span>
+            <span className="font-lexend font-bold text-lg text-[#1E1B17]">Sonikra</span>
             <p className="text-[11px] text-[#727971]">
               Conectando desenvolvimento neurofuncional e sensibilidade sonora.
             </p>
@@ -106,7 +110,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
 
       <div className="max-w-6xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#727971]">
         <p>
-          &copy; {new Date().getFullYear()} Resonare Tecnologia em Saúde Mental e Neuroreabilitação. Todos os direitos reservados.
+          &copy; {new Date().getFullYear()} Sonikra Tecnologia em Saúde Mental e Neuroreabilitação. Todos os direitos reservados.
         </p>
         <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <a

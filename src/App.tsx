@@ -35,7 +35,7 @@ const ClinicalModuleLoader: React.FC = () => (
     <div className="flex flex-col items-center gap-3">
       <div className="w-9 h-9 border-3 border-[#7CA787]/25 border-t-[#3E674B] rounded-full animate-spin" />
       <span className="text-xs font-lexend text-[#635F59] font-medium tracking-wide">
-        Carregando módulo clínico Resonare...
+        Carregando módulo clínico Sonikra...
       </span>
     </div>
   </div>

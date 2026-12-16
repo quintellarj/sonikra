@@ -128,7 +128,7 @@ export const ClinicalChartModal: React.FC<ClinicalChartModalProps> = ({
   });
 
   const handleCopySummary = () => {
-    let text = `[RESONARE • ANÁLISE CLÍNICA AVANÇADA]\n`;
+    let text = `[SONIKRA • ANÁLISE CLÍNICA AVANÇADA]\n`;
     text += `Paciente: ${activePatient.nome} (${activePatient.prontuario})\n`;
     text += `Protocolo NMT: ${prescription.bpm} BPM • ${prescription.escala} • ${prescription.timbre_global}\n\n`;
 
@@ -1021,7 +1021,7 @@ export const ClinicalChartModal: React.FC<ClinicalChartModalProps> = ({
         {/* Modal Footer */}
         <div className="pt-3 border-t border-[#E8E1DA] flex items-center justify-between text-xs text-[#727971]">
           <span>
-            Resonare Musicoterapia Neurológica &bull; Telemetria em Alta Resolução
+            Sonikra Musicoterapia Neurológica &bull; Telemetria em Alta Resolução
           </span>
           <button
             onClick={onClose}

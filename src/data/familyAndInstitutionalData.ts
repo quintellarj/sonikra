@@ -1,5 +1,5 @@
 // ==============================================================================
-// DADOS EXPANDIDOS DO ECOSSISTEMA FAMILIAR E INSTITUCIONAL (RESONARE v2.4)
+// DADOS EXPANDIDOS DO ECOSSISTEMA FAMILIAR E INSTITUCIONAL (SONIKRA v2.4)
 // Suporte a:
 // - Prado Sensorial Familiar (Home Edition com Modos por Hora do Dia)
 // - Biblioteca de Momentos Críticos (Protocolos de Desescalada, Sono e Meltdown)
@@ -654,7 +654,7 @@ export function generateFhirObservationBundle(records: ResearchCohortRecord[]): 
     timestamp: new Date().toISOString(),
     identifier: {
       system: 'urn:ietf:rfc:3986',
-      value: 'urn:uuid:resonare-research-nmt-cohort-v2.4',
+      value: 'urn:uuid:sonikra-research-nmt-cohort-v2.4',
     },
     meta: {
       profile: ['http://hl7.org/fhir/StructureDefinition/clinical-trial-dataset'],
@@ -695,7 +695,7 @@ export function generateFhirObservationBundle(records: ResearchCohortRecord[]): 
         },
         subject: {
           identifier: {
-            system: 'https://resonare.nmt/research/pseudonyms',
+            system: 'https://sonikra.nmt/research/pseudonyms',
             value: rec.patientPseudonymId,
           },
         },

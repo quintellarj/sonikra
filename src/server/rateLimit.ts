@@ -101,7 +101,7 @@ async function checkRedisRateLimit(
   maxRequests: number,
   windowMs: number
 ) {
-  const redisKey = `resonare:rl:${key}`;
+  const redisKey = `sonikra:rl:${key}`;
   const count = await client.incr(redisKey);
   if (count === 1) {
     await client.pexpire(redisKey, windowMs);

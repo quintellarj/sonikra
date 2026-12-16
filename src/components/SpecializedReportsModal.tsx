@@ -173,7 +173,7 @@ export const SpecializedReportsModal: React.FC<SpecializedReportsModalProps> = (
                 </span>
               </div>
               <div className="w-12 h-12 rounded-xl bg-[#E2F1E6] flex items-center justify-center text-[#21432D] font-lexend font-bold text-xs shrink-0">
-                RESONARE
+                SONIKRA
               </div>
             </div>
 

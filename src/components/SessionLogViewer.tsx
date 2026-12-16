@@ -70,7 +70,7 @@ export const SessionLogViewer: React.FC<SessionLogViewerProps> = ({
 
   // Copy structured log to clipboard for therapist's prontuário
   const handleCopyForProntuario = () => {
-    const header = `=== REGISTRO CRONOLÓGICO DE SESSÃO NMT • RESONARE ===\nPaciente: ${activePatient.nome} (${activePatient.prontuario})\nData: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}\nCadência Ativa: ${prescription.bpm} BPM | Escala: ${prescription.escala} | Timbre: ${prescription.timbre_global}\nLatência Média: ${sessionData.latencia_media_ms}ms (Redução: ${sessionData.reducao_latencia_percentual}%)\n\n--- EVENTOS REGISTRADOS EM TEMPO REAL ---`;
+    const header = `=== REGISTRO CRONOLÓGICO DE SESSÃO NMT • SONIKRA ===\nPaciente: ${activePatient.nome} (${activePatient.prontuario})\nData: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR')}\nCadência Ativa: ${prescription.bpm} BPM | Escala: ${prescription.escala} | Timbre: ${prescription.timbre_global}\nLatência Média: ${sessionData.latencia_media_ms}ms (Redução: ${sessionData.reducao_latencia_percentual}%)\n\n--- EVENTOS REGISTRADOS EM TEMPO REAL ---`;
 
     const body = sessionLogs
       .map(

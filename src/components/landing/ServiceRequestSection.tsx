@@ -66,7 +66,7 @@ export const ServiceRequestSection: React.FC<ServiceRequestSectionProps> = ({
           Credenciamento &amp; Parcerias Clínicas
         </span>
         <h2 className="font-lexend font-bold text-2xl sm:text-3xl text-[#1E1B17]">
-          Solicite o Resonare para sua Instituição ou Consultório
+          Solicite o Sonikra para sua Instituição ou Consultório
         </h2>
         <p className="text-xs sm:text-sm text-[#635F59] mt-2">
           Preencha o formulário abaixo para agendar uma demonstração técnica guiada, piloto institucional ou suporte para credenciamento.
@@ -115,7 +115,7 @@ export const ServiceRequestSection: React.FC<ServiceRequestSectionProps> = ({
 
           <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
             <a
-              href={`mailto:${formData.email || ''}?subject=${encodeURIComponent(`[Resonare] Confirmação do seu Pedido de Serviço ${protocolTicket}`)}&body=${encodeURIComponent(`CONFIRMAÇÃO DO PEDIDO DE SERVIÇO - RESONARE CLINICAL MUSIC CARE\n\nOlá ${formData.nome || ''},\n\nConfirmamos o recebimento da sua solicitação de serviço no Resonare sob o protocolo ${protocolTicket}.\n\nInstituição: ${formData.instituicao || 'Não informada'}\nServiço: ${formData.tipoServico}\nTelefone: ${formData.telefoneCelular || formData.telefoneFixo || 'Não informado'}\n\nA equipe da clínica já recebeu sua solicitação e responderá em até 24 horas úteis.\n\nAtenciosamente,\nEquipe Resonare`)}`}
+              href={`mailto:${formData.email || ''}?subject=${encodeURIComponent(`[Sonikra] Confirmação do seu Pedido de Serviço ${protocolTicket}`)}&body=${encodeURIComponent(`CONFIRMAÇÃO DO PEDIDO DE SERVIÇO - SONIKRA CLINICAL MUSIC CARE\n\nOlá ${formData.nome || ''},\n\nConfirmamos o recebimento da sua solicitação de serviço no Sonikra sob o protocolo ${protocolTicket}.\n\nInstituição: ${formData.instituicao || 'Não informada'}\nServiço: ${formData.tipoServico}\nTelefone: ${formData.telefoneCelular || formData.telefoneFixo || 'Não informado'}\n\nA equipe da clínica já recebeu sua solicitação e responderá em até 24 horas úteis.\n\nAtenciosamente,\nEquipe Sonikra`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="px-5 py-2.5 rounded-xl bg-white border border-[#7CA787] text-[#21432D] text-xs font-lexend font-bold hover:bg-[#FAF5EE] transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
@@ -125,7 +125,7 @@ export const ServiceRequestSection: React.FC<ServiceRequestSectionProps> = ({
             </a>
             {emailDispatchInfo?.emailClinica && (
               <a
-                href={`mailto:${encodeURIComponent(emailDispatchInfo.emailClinica)}?cc=${encodeURIComponent(formData.email || '')}&subject=${encodeURIComponent(`[Resonare Clínica] Novo Pedido de Solicitação ${protocolTicket} - ${formData.instituicao || formData.nome}`)}&body=${encodeURIComponent(`NOVO PEDIDO DE SOLICITAÇÃO DE SERVIÇO - RESONARE\n\nProtocolo: ${protocolTicket}\nStatus: Aguardando Validação\n\nDADOS DO SOLICITANTE:\n- Responsável: ${formData.nome || 'Não informado'}\n- Cargo: ${formData.cargo || 'Não informado'}\n- Instituição: ${formData.instituicao || 'Não informada'}\n- E-mail do Solicitante: ${formData.email || 'Não informado'}\n- Telefone / WhatsApp: ${formData.telefoneCelular || formData.telefoneFixo || 'Não informado'}\n\nCONFIGURAÇÃO DA DEMANDA:\n- Tipo de Serviço: ${formData.tipoServico}\n- Volume de Praticantes: ${formData.numPacientes}\n- Condições Atendidas: ${formData.condicoes.join(', ')}\n\nOBSERVAÇÕES / MENSAGEM:\n${formData.mensagem || 'Nenhuma observação informada.'}\n\nSolicitação encaminhada ao canal oficial da clínica.`)}`}
+                href={`mailto:${encodeURIComponent(emailDispatchInfo.emailClinica)}?cc=${encodeURIComponent(formData.email || '')}&subject=${encodeURIComponent(`[Sonikra Clínica] Novo Pedido de Solicitação ${protocolTicket} - ${formData.instituicao || formData.nome}`)}&body=${encodeURIComponent(`NOVO PEDIDO DE SOLICITAÇÃO DE SERVIÇO - SONIKRA\n\nProtocolo: ${protocolTicket}\nStatus: Aguardando Validação\n\nDADOS DO SOLICITANTE:\n- Responsável: ${formData.nome || 'Não informado'}\n- Cargo: ${formData.cargo || 'Não informado'}\n- Instituição: ${formData.instituicao || 'Não informada'}\n- E-mail do Solicitante: ${formData.email || 'Não informado'}\n- Telefone / WhatsApp: ${formData.telefoneCelular || formData.telefoneFixo || 'Não informado'}\n\nCONFIGURAÇÃO DA DEMANDA:\n- Tipo de Serviço: ${formData.tipoServico}\n- Volume de Praticantes: ${formData.numPacientes}\n- Condições Atendidas: ${formData.condicoes.join(', ')}\n\nOBSERVAÇÕES / MENSAGEM:\n${formData.mensagem || 'Nenhuma observação informada.'}\n\nSolicitação encaminhada ao canal oficial da clínica.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 rounded-xl bg-[#21432D] text-white text-xs font-lexend font-bold hover:bg-[#183322] transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"

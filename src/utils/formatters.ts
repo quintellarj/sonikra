@@ -1,6 +1,6 @@
 /**
  * Utilitários de formatação, validação e manipulação de arquivos (CSV / XLS)
- * para a plataforma Resonare Clinical Music Care
+ * para a plataforma Sonikra Clinical Music Care
  */
 
 // Formata telefone dinamicamente: Fixo (10 dígitos) ou Celular (11 dígitos)
@@ -117,7 +117,7 @@ function escapeHtmlEntities(value: any): string {
 export function exportToCsv<T extends Record<string, any>>(
   rows: T[],
   columns: { key: keyof T; header: string }[],
-  filename = 'cadastros_resonare.csv'
+  filename = 'cadastros_sonikra.csv'
 ) {
   if (!rows || rows.length === 0) return;
 
@@ -153,7 +153,7 @@ export function exportToCsv<T extends Record<string, any>>(
 export function exportToXls<T extends Record<string, any>>(
   rows: T[],
   columns: { key: keyof T; header: string }[],
-  filename = 'cadastros_resonare.xls'
+  filename = 'cadastros_sonikra.xls'
 ) {
   if (!rows || rows.length === 0) return;
 

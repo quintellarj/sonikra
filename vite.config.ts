@@ -10,7 +10,7 @@ const currentDir = import.meta.dirname || path.dirname(fileURLToPath(import.meta
 function seoAppUrlPlugin(appUrl: string): Plugin {
   const normalizedUrl = appUrl.trim().replace(/\/+$/, '') || 'http://localhost:3000';
   return {
-    name: 'resonare-seo-app-url',
+    name: 'sonikra-seo-app-url',
     transformIndexHtml(html) {
       return html.replace(/__APP_URL__/g, normalizedUrl);
     },

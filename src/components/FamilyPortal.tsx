@@ -739,7 +739,7 @@ export const FamilyPortal: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-[#E8E1DA]">
                 <div>
                   <span className="text-[10px] font-lexend font-bold uppercase tracking-wider text-[#3E674B] bg-[#E2F1E6] px-2.5 py-0.5 rounded-full">
-                    Resonare Família • {DEFAULT_MONTHLY_FAMILY_REPORT.mesReferencia}
+                    Sonikra Família • {DEFAULT_MONTHLY_FAMILY_REPORT.mesReferencia}
                   </span>
                   <h2 className="font-lexend font-bold text-xl text-[#1E1B17] mt-1.5">
                     Relatório Mensal do Lucas

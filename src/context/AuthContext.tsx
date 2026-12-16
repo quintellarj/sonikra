@@ -18,7 +18,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'resonare_current_user_v1';
+const STORAGE_KEY = 'sonikra_current_user_v1';
 
 /**
  * Cria um perfil efêmero de demonstração (somente em desenvolvimento local, sem senhas).
@@ -238,7 +238,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         especialidades: ['Musicoterapia Neurológica (NMT)', 'TEA Nível 2'],
         titulacao: 'Musicoterapeuta Neurológica',
         telefone: '(11) 3456-7890',
-        clinica: 'Centro Clínico Resonare',
+        clinica: 'Centro Clínico Sonikra',
         biografia: '',
         anosExperiencia: 10,
         certificacoes: ['NMT Fellow'],

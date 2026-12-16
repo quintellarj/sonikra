@@ -98,7 +98,7 @@ export const ResearchPortalView: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `resonare-fhir-r4-nmt-dataset-${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `sonikra-fhir-r4-nmt-dataset-${new Date().toISOString().split('T')[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
 
@@ -116,7 +116,7 @@ export const ResearchPortalView: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `resonare-redcap-nmt-export-${new Date().toISOString().split('T')[0]}.csv`;
+    a.download = `sonikra-redcap-nmt-export-${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -203,7 +203,7 @@ export const ResearchPortalView: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                 <div>
                   <h2 className="font-lexend font-bold text-base text-[#1E1B17]">
-                    Dataset Multicêntrico de Resposta Neuromotora (Resonare Coorte BR)
+                    Dataset Multicêntrico de Resposta Neuromotora (Sonikra Coorte BR)
                   </h2>
                   <p className="text-xs text-[#554E45]">
                     Padrões acústicos calibrados (BPM, timbres, harmônicos) correlacionados com latência motora e sincronização RAS.
@@ -390,7 +390,7 @@ export const ResearchPortalView: React.FC = () => {
                 </p>
                 <p>
                   <strong>Garantia de Anonimização (LGPD Art. 11 e Art. 13):</strong> Todos os dados
-                  coletados pelo ecossistema Resonare são convertidos em identificadores pseudonimizados
+                  coletados pelo ecossistema Sonikra são convertidos em identificadores pseudonimizados
                   por algoritmo irreversível (SHA-256). Nenhum nome completo, documento, endereço ou dado
                   diretamente identificável é compartilhado com a base científica pública ou parceiros acadêmicos.
                 </p>

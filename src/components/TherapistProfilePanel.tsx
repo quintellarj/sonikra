@@ -50,9 +50,9 @@ export const TherapistProfilePanel: React.FC = () => {
   const [titulacao, setTitulacao] = useState(
     initialProfile?.titulacao || currentUser?.cargo || 'Musicoterapeuta Neurológica Sênior · Fellow NMT'
   );
-  const [email, setEmail] = useState(currentUser?.email || 'beatriz.santos@resonare.med.br');
+  const [email, setEmail] = useState(currentUser?.email || 'beatriz.santos@sonikra.med.br');
   const [telefone, setTelefone] = useState(initialProfile?.telefone || '(11) 3456-7890 · Ramal 104');
-  const [clinica, setClinica] = useState(initialProfile?.clinica || 'Centro Clínico Resonare de Neuroreabilitação');
+  const [clinica, setClinica] = useState(initialProfile?.clinica || 'Centro Clínico Sonikra de Neuroreabilitação');
   const [anosExperiencia, setAnosExperiencia] = useState<number>(initialProfile?.anosExperiencia || 11);
   const [linhaAbordagem, setLinhaAbordagem] = useState(
     initialProfile?.linhaAbordagem || 'Neuroafirmação, regulação vagal e autonomia sensório-motora'

@@ -45,9 +45,9 @@ serviceRequestRouter.post(
         hasCep: Boolean(cep),
       });
 
-      const assuntoClinica = `[Resonare Clínica] Novo Pedido de Solicitação ${protocolTicket} - ${instituicao || nome || 'Instituição'}`;
+      const assuntoClinica = `[Sonikra Clínica] Novo Pedido de Solicitação ${protocolTicket} - ${instituicao || nome || 'Instituição'}`;
 
-      const corpoClinicaTexto = `NOVO PEDIDO DE SOLICITAÇÃO DE SERVIÇO - RESONARE
+      const corpoClinicaTexto = `NOVO PEDIDO DE SOLICITAÇÃO DE SERVIÇO - SONIKRA
 Protocolo: ${protocolTicket}
 Data/Hora: ${dataHoraFormatada}
 Status: Aguardando Validação
@@ -70,13 +70,13 @@ Ação requerida pela clínica: Validar as informações e dar andamento ao aten
       const corpoClinicaHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; background-color: #FFFFFF;">
         <div style="background-color: #21432D; padding: 24px; text-align: center; color: #FFFFFF;">
-          <h1 style="margin: 0; font-size: 22px; font-weight: bold; letter-spacing: -0.5px;">Resonare Clinical Music Care</h1>
+          <h1 style="margin: 0; font-size: 22px; font-weight: bold; letter-spacing: -0.5px;">Sonikra Clinical Music Care</h1>
           <p style="margin: 6px 0 0 0; font-size: 13px; opacity: 0.9;">Novo Pedido de Solicitação de Serviço para a Clínica</p>
         </div>
         <div style="padding: 24px; color: #1E293B; line-height: 1.6;">
           <div style="background-color: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; padding: 12px 16px; margin-bottom: 20px;">
             <p style="margin: 0; font-size: 13px; color: #166534;"><strong>Protocolo do Pedido:</strong> <span style="font-family: monospace; font-size: 14px;">${protocolTicket}</span></p>
-            <p style="margin: 4px 0 0 0; font-size: 12px; color: #15803D;"><strong>Destino na Clínica:</strong> ${escapeHtml(emailClinica || 'Equipe Clínica Resonare')}</p>
+            <p style="margin: 4px 0 0 0; font-size: 12px; color: #15803D;"><strong>Destino na Clínica:</strong> ${escapeHtml(emailClinica || 'Equipe Clínica Sonikra')}</p>
           </div>
           <h3 style="font-size: 15px; color: #21432D; border-bottom: 2px solid #E2E8F0; padding-bottom: 6px; margin-top: 0;">1. Informações do Solicitante</h3>
           <table style="width: 100%; font-size: 13px; margin-bottom: 16px; border-collapse: collapse;">
@@ -101,16 +101,16 @@ Ação requerida pela clínica: Validar as informações e dar andamento ao aten
           </p>
         </div>
         <div style="background-color: #F8FAFC; padding: 12px 24px; text-align: center; font-size: 11px; color: #94A3B8; border-top: 1px solid #E2E8F0;">
-          Resonare Clinical Music Care · Notificação oficial de pedido recebido pela clínica
+          Sonikra Clinical Music Care · Notificação oficial de pedido recebido pela clínica
         </div>
       </div>`;
 
-      const assuntoConfirmacao = `[Resonare] Confirmação do seu Pedido de Serviço - Protocolo ${protocolTicket}`;
-      const corpoConfirmacaoTexto = `CONFIRMAÇÃO DO PEDIDO DE SERVIÇO - RESONARE CLINICAL MUSIC CARE
+      const assuntoConfirmacao = `[Sonikra] Confirmação do seu Pedido de Serviço - Protocolo ${protocolTicket}`;
+      const corpoConfirmacaoTexto = `CONFIRMAÇÃO DO PEDIDO DE SERVIÇO - SONIKRA CLINICAL MUSIC CARE
 
 Olá, ${nome || 'Prezado(a)'}!
 
-Confirmamos que o seu pedido de solicitação de serviço foi recebido com sucesso pela equipe da clínica Resonare.
+Confirmamos que o seu pedido de solicitação de serviço foi recebido com sucesso pela equipe da clínica Sonikra.
 
 DADOS DO SEU PEDIDO:
 - Protocolo: ${protocolTicket}
@@ -123,12 +123,12 @@ DADOS DO SEU PEDIDO:
 Nossa equipe está avaliando as informações e entrará em contato em até 24 horas úteis através deste e-mail (${emailSolicitante}) ou via WhatsApp no telefone informado.
 
 ${emailClinica ? `Caso tenha dúvidas, entre em contato diretamente pelo e-mail: ${emailClinica}\n\n` : ''}Atenciosamente,
-Equipe Resonare Clinical Music Care`;
+Equipe Sonikra Clinical Music Care`;
 
       const corpoConfirmacaoHtml = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; background-color: #FFFFFF;">
         <div style="background-color: #21432D; padding: 24px; text-align: center; color: #FFFFFF;">
-          <h1 style="margin: 0; font-size: 22px; font-weight: bold; letter-spacing: -0.5px;">Resonare Clinical Music Care</h1>
+          <h1 style="margin: 0; font-size: 22px; font-weight: bold; letter-spacing: -0.5px;">Sonikra Clinical Music Care</h1>
           <p style="margin: 6px 0 0 0; font-size: 13px; opacity: 0.9;">Confirmação de Recebimento de Solicitação</p>
         </div>
         <div style="padding: 24px; color: #1E293B; line-height: 1.6;">
@@ -137,7 +137,7 @@ Equipe Resonare Clinical Music Care`;
             <p style="margin: 4px 0 0 0; font-size: 13px; color: #15803D;">Protocolo de Acompanhamento: <strong style="font-family: monospace; font-size: 15px;">${escapeHtml(protocolTicket)}</strong></p>
           </div>
           <p style="font-size: 14px; margin-top: 0;">Olá, <strong>${escapeHtml(nome || 'Prezado(a)')}</strong>,</p>
-          <p style="font-size: 13px; color: #475569;">Confirmamos que a solicitação de serviço para <strong>${escapeHtml(instituicao || 'sua instituição/consultório')}</strong> foi encaminhada para a clínica Resonare e está em fase de validação técnica.</p>
+          <p style="font-size: 13px; color: #475569;">Confirmamos que a solicitação de serviço para <strong>${escapeHtml(instituicao || 'sua instituição/consultório')}</strong> foi encaminhada para a clínica Sonikra e está em fase de validação técnica.</p>
           <table style="width: 100%; font-size: 13px; margin-bottom: 16px; border-collapse: collapse;">
             <tr><td style="padding: 6px 0; color: #64748B; width: 140px;"><strong>Serviço:</strong></td><td>${escapeHtml(tipoServico || 'Não informado')}</td></tr>
             <tr><td style="padding: 6px 0; color: #64748B;"><strong>Telefone de Contato:</strong></td><td>${escapeHtml(telefone || 'Não informado')}</td></tr>
@@ -145,7 +145,7 @@ Equipe Resonare Clinical Music Care`;
           </table>
         </div>
         <div style="background-color: #F8FAFC; padding: 12px 24px; text-align: center; font-size: 11px; color: #94A3B8; border-top: 1px solid #E2E8F0;">
-          ${emailClinica ? `Dúvidas? Entre em contato diretamente com a clínica: <a href="mailto:${encodeURIComponent(emailClinica)}" style="color: #21432D; font-weight: bold;">${escapeHtml(emailClinica)}</a>` : 'Resonare Clinical Music Care · Canal Oficial de Atendimento'}
+          ${emailClinica ? `Dúvidas? Entre em contato diretamente com a clínica: <a href="mailto:${encodeURIComponent(emailClinica)}" style="color: #21432D; font-weight: bold;">${escapeHtml(emailClinica)}</a>` : 'Sonikra Clinical Music Care · Canal Oficial de Atendimento'}
         </div>
       </div>`;
 

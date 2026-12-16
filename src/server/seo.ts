@@ -29,7 +29,7 @@ export function resolveAppUrl(req?: Request): string {
 export function buildRobotsTxt(appUrl: string): string {
   const baseUrl = normalizeAppUrl(appUrl);
   return [
-    '# Robots.txt oficial - Resonare Musicoterapia Clínica',
+    '# Robots.txt oficial - Sonikra Musicoterapia Clínica',
     '# Conformidade com padrões de rastreamento do Google Search Central',
     'User-agent: *',
     'Allow: /',

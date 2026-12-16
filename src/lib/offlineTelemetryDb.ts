@@ -24,7 +24,7 @@ export interface FlushTelemetryResult {
   failedBatches: number;
 }
 
-const DB_NAME = 'resonare_offline_telemetry_v1';
+const DB_NAME = 'sonikra_offline_telemetry_v1';
 const DB_VERSION = 1;
 const STORE_NAME = 'pending_telemetry_batches';
 const MAX_QUEUED_BATCHES = 500;

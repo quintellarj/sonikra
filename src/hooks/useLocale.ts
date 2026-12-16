@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { SupportedLocale, getTranslations, TranslationDictionary } from '../i18n/index.ts';
 import { applySystemTranslationToDom, translateString } from '../i18n/systemTranslator.ts';
 
-const LOCALE_STORAGE_KEY = 'resonare_locale_v1';
-const LOCALE_CHANGE_EVENT = 'resonare:locale-change';
+const LOCALE_STORAGE_KEY = 'sonikra_locale_v1';
+const LOCALE_CHANGE_EVENT = 'sonikra:locale-change';
 
 function getStoredLocale(fallback: SupportedLocale = 'pt'): SupportedLocale {
   if (typeof window !== 'undefined') {

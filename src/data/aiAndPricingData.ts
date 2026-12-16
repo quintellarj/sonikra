@@ -1,5 +1,5 @@
 // ==============================================================================
-// DADOS E MODELOS: IA AVANÇADA, RELATÓRIOS PERICIAIS E MODELO DE NEGÓCIO (RESONARE)
+// DADOS E MODELOS: IA AVANÇADA, RELATÓRIOS PERICIAIS E MODELO DE NEGÓCIO (SONIKRA)
 // Suporte a:
 // - Gemini Clinical NMT Preditivo (Projeção de Metas, Regressão Multivariada, Plateau)
 // - Whisper Voice Analysis (Sentimento, Extração de Entidades e Triagem Clínica)
@@ -288,7 +288,7 @@ export const SPECIALIZED_REPORTS: SpecializedReportTemplate[] = [
       {
         tituloSecao: '3. Evidência Instrumental Telemetrada',
         conteudo:
-          'O sistema Resonare documenta latência de reação inicial de 482ms (indicativa de lentificação do processamento sensório-motor central) e variância de fase que requer acompanhamento terapêutico prolongado.',
+          'O sistema Sonikra documenta latência de reação inicial de 482ms (indicativa de lentificação do processamento sensório-motor central) e variância de fase que requer acompanhamento terapêutico prolongado.',
       },
       {
         tituloSecao: '4. Conclusão Pericial',
@@ -336,7 +336,7 @@ export const SPECIALIZED_REPORTS: SpecializedReportTemplate[] = [
       {
         tituloSecao: '2. Indicadores de Vulnerabilidade e Sobrecarga Materna',
         conteudo:
-          'Identifica-se sobrecarga física e mental decorrente da demanda ininterrupta de atenção. As rotinas acústicas do Resonare (especialmente o protocolo noturno de sono) reduziram as noites insones da família.',
+          'Identifica-se sobrecarga física e mental decorrente da demanda ininterrupta de atenção. As rotinas acústicas do Sonikra (especialmente o protocolo noturno de sono) reduziram as noites insones da família.',
       },
       {
         tituloSecao: '3. Encaminhamentos e Recomendações da Rede',

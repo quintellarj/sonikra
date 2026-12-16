@@ -1,5 +1,5 @@
 /**
- * S7VEN TESTING SUITE - PLATAFORMA RESONARE (MUSICOTERAPIA NEUROLÓGICA NMT)
+ * S7VEN TESTING SUITE - PLATAFORMA SONIKRA (MUSICOTERAPIA NEUROLÓGICA NMT)
  * 
  * Verificação automatizada dos requisitos clínicos, integridade do catálogo,
  * lógica de telemetria, salvaguardas acústicas e regressão.

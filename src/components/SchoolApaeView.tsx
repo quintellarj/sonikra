@@ -452,7 +452,7 @@ export const SchoolApaeView: React.FC = () => {
                 <span>Impacto Social e Clínico para Prestação de Contas (Convênios / SUS / FNAS)</span>
               </h3>
               <p className="text-xs text-[#554E45] leading-relaxed mb-3">
-                O programa de Musicoterapia Neurológica (NMT) com o ecossistema Resonare comprovou
+                O programa de Musicoterapia Neurológica (NMT) com o ecossistema Sonikra comprovou
                 redução substancial de 42% nas crises de desregulação sensorial em sala de aula,
                 viabilizando a prontidão pedagógica de 31 alunos que avançaram na etapa de letramento e
                 habilidades de socialização com pares típicos.

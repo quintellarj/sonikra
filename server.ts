@@ -43,7 +43,7 @@ export function createApp() {
 
     return res.status(200).json({
       status: 'ok',
-      service: 'resonare-nmt',
+      service: 'sonikra-nmt',
       environment: process.env.NODE_ENV || 'development',
       uptimeSeconds: Math.floor((Date.now() - SERVER_START_TIME) / 1000),
       timestamp: new Date().toISOString(),
@@ -156,7 +156,7 @@ async function startServer() {
       sentryEnabled: isSentryEnabled(),
     });
     console.log(`\n  ➜  Local:   http://localhost:${PORT}/`);
-    console.log(`  ➜  Servidor Resonare NMT ativo na porta ${PORT}\n`);
+    console.log(`  ➜  Servidor Sonikra NMT ativo na porta ${PORT}\n`);
   });
 }
 

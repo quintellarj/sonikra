@@ -177,7 +177,7 @@ export const TenSessionsComparisonChart: React.FC = () => {
 
   // Copy clinical summary to clipboard
   const handleCopySummary = () => {
-    const summary = `[RESONARE • COMPARATIVO DAS ÚLTIMAS 10 SESSÕES]
+    const summary = `[SONIKRA • COMPARATIVO DAS ÚLTIMAS 10 SESSÕES]
 Paciente: ${activePatient.nome} (Prontuário: ${activePatient.prontuario})
 Diagnóstico: ${activePatient.diagnostico_base}
 Janela Analisada: Sessões #${firstOfTen?.sessao_numero} a #${lastOfTen?.sessao_numero} (${firstOfTen?.data} a ${lastOfTen?.data})

@@ -247,20 +247,20 @@ export const ClinicalDashboard: React.FC = () => {
         {/* ================= MAIN CLINICAL WORKSPACE ================= */}
         <main className="flex-1 min-w-0 flex flex-col gap-5">
           {/* Patient Header matching Screen 2 (empilhado verticalmente; overflow-visible para não cortar o popover de notificações) */}
-          <div className="relative z-20 bg-[#FAF5EE] rounded-3xl sm:rounded-[2.25rem] p-5 sm:p-6 border border-[#E8E1DA] tactile-card flex flex-col gap-4">
+          <div className="relative z-20 bg-sonikra-bg-surface rounded-3xl sm:rounded-[2.25rem] p-5 sm:p-6 border border-sonikra-border-subtle tactile-card flex flex-col gap-4">
             <div className="flex items-start gap-4 w-full min-w-0">
-              <div className="w-14 h-14 rounded-2xl bg-[#3E674B] text-white font-lexend font-bold text-xl flex items-center justify-center shadow-md shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-sonikra-accent-primary text-white font-lexend font-bold text-xl flex items-center justify-center shadow-sm shrink-0">
                 {activePatient.nome.slice(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-lexend font-bold text-xl sm:text-2xl text-[#1E1B17] wrap-break-word">
+                  <h1 className="font-lexend font-bold text-xl sm:text-2xl text-sonikra-text-primary wrap-break-word">
                     {activePatient.nome}
                   </h1>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#EAE6E0] text-[#414942] font-semibold">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-sonikra-bg-muted text-sonikra-text-secondary font-semibold">
                     {activePatient.idade} anos
                   </span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#E2F1E6] text-[#21432D] font-semibold border border-[#7CA787]/30">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-sonikra-accent-soft text-sonikra-accent-primary font-semibold border border-sonikra-accent-border">
                     {activePatient.nivel_suporte}
                   </span>
                   {activePatient.diagnostico_base && (
@@ -294,14 +294,14 @@ export const ClinicalDashboard: React.FC = () => {
                   <span className="font-mono text-[#414942] font-bold">{activePatient.prontuario}</span>
                 </p>
                 <p className="text-[11px] text-[#727971] mt-0.5">
-                  Instituição: <strong className="text-[#3E674B]">{activePatient.instituicao_nome || 'Centro Clínico Resonare'}</strong> • 
+                  Instituição: <strong className="text-[#3E674B]">{activePatient.instituicao_nome || 'Centro Clínico Sonikra'}</strong> • 
                   RT Institucional: <strong>{activePatient.responsavel_tecnico?.nome || activePatient.responsavel_tecnico_nome || 'Dra. Gabriela Vasconcelos'} ({activePatient.responsavel_tecnico?.conselho || 'CRMT-SP 0842'})</strong>
                 </p>
               </div>
             </div>
 
             {/* Quick Actions */}
-            <div className="flex flex-wrap items-center gap-2 w-full pt-3 border-t border-[#E8E1DA]">
+            <div className="flex flex-wrap items-center gap-2 w-full pt-3 border-t border-sonikra-border-subtle">
               <button
                 onClick={() => {
                   if (!lgpdAccess.allowed) {
@@ -311,14 +311,14 @@ export const ClinicalDashboard: React.FC = () => {
                   setIsSensoryProfileModalOpen(true);
                 }}
                 disabled={!lgpdAccess.allowed}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-lexend font-bold transition-all shadow-sm ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-lexend font-bold transition-all shadow-xs ${
                   lgpdAccess.allowed
-                    ? 'bg-[#EEE8F9] border border-[#B4A0E5] text-[#523E7E] hover:bg-[#E3D8F6]'
-                    : 'bg-[#F2EFEB] text-[#8A8276] border border-[#D8CEBF] cursor-not-allowed opacity-60'
+                    ? 'bg-sonikra-ai-soft border border-sonikra-ai-border text-sonikra-ai-primary hover:brightness-95'
+                    : 'bg-sonikra-bg-muted text-sonikra-text-muted border border-sonikra-border-subtle cursor-not-allowed opacity-60'
                 }`}
                 title="Avaliação Sensorial Estruturada integrada ao Prontuário (SSP e SPM - 7 Domínios Acústicos)"
               >
-                <Ear className="w-3.5 h-3.5 text-[#665493]" />
+                <Ear className="w-3.5 h-3.5 text-sonikra-ai-primary" />
                 <span>Perfil Sensorial (SSP/SPM)</span>
               </button>
 

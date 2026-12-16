@@ -57,7 +57,7 @@ export function captureServerException(err: unknown, context?: Record<string, un
   if (sentryInitialized && sentryModule) {
     sentryModule.withScope((scope) => {
       if (context) {
-        scope.setContext('resonare', context);
+        scope.setContext('sonikra', context);
       }
       sentryModule!.captureException(err);
     });

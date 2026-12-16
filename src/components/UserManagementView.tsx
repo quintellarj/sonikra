@@ -52,30 +52,30 @@ export const UserManagementView: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const [pacientes, setPacientes] = useState<AlunoPaciente[]>(() => {
-    const saved = localStorage.getItem('resonare_cadastros_pacientes');
+    const saved = localStorage.getItem('sonikra_cadastros_pacientes');
     return saved ? JSON.parse(saved) : INITIAL_PACIENTES;
   });
 
   const [tutores, setTutores] = useState<TutorFamiliar[]>(() => {
-    const saved = localStorage.getItem('resonare_cadastros_tutores');
+    const saved = localStorage.getItem('sonikra_cadastros_tutores');
     return saved ? JSON.parse(saved) : INITIAL_TUTORES;
   });
 
   const [instituicoes, setInstituicoes] = useState<InstituicaoParceira[]>(() => {
-    const saved = localStorage.getItem('resonare_cadastros_instituicoes');
+    const saved = localStorage.getItem('sonikra_cadastros_instituicoes');
     return saved ? JSON.parse(saved) : INITIAL_INSTITUICOES;
   });
 
   useEffect(() => {
-    localStorage.setItem('resonare_cadastros_pacientes', JSON.stringify(pacientes));
+    localStorage.setItem('sonikra_cadastros_pacientes', JSON.stringify(pacientes));
   }, [pacientes]);
 
   useEffect(() => {
-    localStorage.setItem('resonare_cadastros_tutores', JSON.stringify(tutores));
+    localStorage.setItem('sonikra_cadastros_tutores', JSON.stringify(tutores));
   }, [tutores]);
 
   useEffect(() => {
-    localStorage.setItem('resonare_cadastros_instituicoes', JSON.stringify(instituicoes));
+    localStorage.setItem('sonikra_cadastros_instituicoes', JSON.stringify(instituicoes));
   }, [instituicoes]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);

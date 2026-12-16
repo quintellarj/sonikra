@@ -19,7 +19,7 @@ export interface TranslationDictionary {
 
 export const translations: Record<SupportedLocale, TranslationDictionary> = {
   pt: {
-    appTitle: 'Resonare',
+    appTitle: 'Sonikra',
     appSubtitle: 'Plataforma de Musicoterapia Adaptativa',
     emergencyPause: 'Pausa Sensorial Suave',
     resumeAudio: 'Retomar Áudio Seguro',
@@ -35,7 +35,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     },
   },
   en: {
-    appTitle: 'Resonare',
+    appTitle: 'Sonikra',
     appSubtitle: 'Adaptive Music Therapy Platform',
     emergencyPause: 'Gentle Sensory Pause',
     resumeAudio: 'Resume Safe Audio',
@@ -51,7 +51,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     },
   },
   es: {
-    appTitle: 'Resonare',
+    appTitle: 'Sonikra',
     appSubtitle: 'Plataforma de Musicoterapia Adaptativa',
     emergencyPause: 'Pausa Sensorial Suave',
     resumeAudio: 'Reanudar Audio Seguro',
@@ -67,7 +67,7 @@ export const translations: Record<SupportedLocale, TranslationDictionary> = {
     },
   },
   fr: {
-    appTitle: 'Resonare',
+    appTitle: 'Sonikra',
     appSubtitle: 'Plateforme de Musicothérapie Adaptative',
     emergencyPause: 'Pause Sensorielle Douce',
     resumeAudio: 'Reprendre l’Audio Sécurisé',

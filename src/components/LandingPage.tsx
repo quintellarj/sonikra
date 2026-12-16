@@ -53,6 +53,7 @@ import {
 } from 'lucide-react';
 import { THERAPEUTIC_TONES_CATALOG, TherapeuticToneItem } from '../data/therapeuticTonesData.ts';
 import { LanguageSwitcher } from './navigation/LanguageSwitcher.tsx';
+import { ThemeToggle } from './navigation/ThemeToggle.tsx';
 import {
   ServiceRequestSection,
   ServiceRequestFormState,
@@ -239,25 +240,29 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#FFF8F1] text-[#1E1B17] font-atkinson flex flex-col selection:bg-[#7CA787]/30 selection:text-[#1E1B17]">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-sonikra-bg-base text-sonikra-text-primary font-atkinson flex flex-col selection:bg-sonikra-accent-border/40 selection:text-sonikra-text-primary">
       {/* ========================================================================= */}
       {/* 1. TOP INSTITUTIONAL NAVIGATION (RESPONSIVA SEM OVERFLOW HORIZONTAL)      */}
       {/* ========================================================================= */}
-      <nav className="sticky top-0 z-40 w-full bg-[#FAF5EE]/95 backdrop-blur-xl border-b border-[#E8E1DA] px-3 sm:px-6 lg:px-8 transition-all font-atkinson">
+      <nav className="sticky top-0 z-40 w-full bg-sonikra-bg-base/92 backdrop-blur-xl border-b border-sonikra-border-subtle px-3 sm:px-6 lg:px-8 transition-all font-atkinson">
         <div className="max-w-7xl mx-auto min-h-16 py-2 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
           {/* Logo & Identity */}
           <div
             onClick={() => scrollToSection('sobre')}
             className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group shrink-0 select-none min-w-0"
-            title="Resonare - Musicoterapia Adaptativa"
+            title="Sonikra - Musicoterapia Adaptativa"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-linear-to-br from-[#3E674B] to-[#21432D] text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
-              <Radio className="w-5 h-5 text-[#A5D1AF]" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl overflow-hidden bg-white border border-sonikra-border-subtle flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform shrink-0">
+              <img
+                src="/logo.jpeg"
+                alt="Logo Sonikra"
+                className="w-full h-full object-cover scale-125"
+              />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <span className="font-lexend font-bold text-lg sm:text-xl text-[#1E1B17] tracking-tight group-hover:text-[#3E674B] transition-colors leading-none">
-                  Resonare
+                  Sonikra
                 </span>
                 <span className="text-[10px] font-lexend font-semibold px-2 py-0.5 rounded-full bg-[#E2F1E6] text-[#21432D] border border-[#7CA787]/30">
                   NMT
@@ -310,6 +315,7 @@ export const LandingPage: React.FC = () => {
 
           {/* Right Action CTAs */}
           <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle compact />
             <LanguageSwitcher position="inline" />
             {currentUser ? (
               <button
@@ -346,25 +352,25 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================================= */}
       {/* 2. HERO SECTION                                                           */}
       {/* ========================================================================= */}
-      <header className="relative pt-10 sm:pt-12 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-8 border-b border-[#E8E1DA] overflow-hidden w-full">
-        {/* Subtle Ambient Radial Lighting */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-80 bg-linear-to-b from-[#7CA787]/15 to-transparent rounded-full blur-3xl pointer-events-none" />
+      <header className="relative pt-10 sm:pt-12 pb-14 sm:pb-16 px-4 sm:px-6 lg:px-8 border-b border-sonikra-border-subtle overflow-hidden w-full bg-sonikra-bg-base">
+        {/* Subtle Ambient Clinical Radial Lighting */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-80 bg-linear-to-b from-sonikra-accent-border/25 to-transparent rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-5xl mx-auto text-center relative z-10 min-w-0">
           {/* Institutional Badge */}
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E2F1E6] border border-[#7CA787]/40 text-xs font-lexend font-bold text-[#21432D] mb-5 shadow-xs max-w-full">
-            <Sparkles className="w-3.5 h-3.5 text-[#3E674B] shrink-0" />
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-sonikra-accent-soft border border-sonikra-accent-border text-xs font-lexend font-bold text-sonikra-accent-primary mb-5 shadow-xs max-w-full">
+            <Sparkles className="w-3.5 h-3.5 text-sonikra-accent-primary shrink-0" />
             <span>Ecossistema Digital de Musicoterapia Adaptativa &bull; WCAG AAA</span>
           </div>
 
           {/* Hero Tagline / Pitch */}
-          <h1 className="font-lexend font-bold text-3xl sm:text-5xl lg:text-5xl xl:text-6xl text-[#1E1B17] tracking-tight leading-[1.15] mb-6 wrap-break-word">
+          <h1 className="font-lexend font-bold text-3xl sm:text-5xl lg:text-5xl xl:text-6xl text-sonikra-text-primary tracking-tight leading-[1.15] mb-6 wrap-break-word">
             Conectando desenvolvimento neurofuncional e sensibilidade sonora.
           </h1>
 
           {/* Description Média (Para Sobre / Hero Section) */}
-          <p className="font-atkinson text-base sm:text-lg text-[#554E45] leading-relaxed max-w-3xl mx-auto mb-8">
-            O Resonare é um ecossistema digital desenvolvido para <strong>musicoterapeutas</strong>,{' '}
+          <p className="font-atkinson text-base sm:text-lg text-sonikra-text-secondary leading-relaxed max-w-3xl mx-auto mb-8">
+            O Sonikra é um ecossistema digital desenvolvido para <strong>musicoterapeutas</strong>,{' '}
             <strong>instituições de educação especial</strong> e <strong>cuidadores</strong>. A plataforma
             disponibiliza trilhas interativas de estímulo sonoro calibradas para evitar sobrecarga
             sensorial, adaptando frequências, andamento e escalas harmônicas em tempo real, com interfaces
@@ -401,19 +407,19 @@ export const LandingPage: React.FC = () => {
           </div>
 
           {/* Real-time Safeguard & Telemetry Proof Bar */}
-          <div className="inline-flex flex-wrap items-center justify-center gap-3 sm:gap-5 p-3 sm:px-6 bg-[#FAF5EE] rounded-2xl border border-[#E8E1DA] text-xs text-[#554E45] shadow-xs max-w-full">
-            <span className="flex items-center gap-1.5 font-semibold text-[#21432D]">
-              <ShieldCheck className="w-4 h-4 text-[#3E674B]" />
+          <div className="inline-flex flex-wrap items-center justify-center gap-3 sm:gap-5 p-3 sm:px-6 bg-sonikra-bg-surface rounded-2xl border border-sonikra-border-subtle text-xs text-sonikra-text-secondary shadow-xs max-w-full">
+            <span className="flex items-center gap-1.5 font-semibold text-sonikra-accent-primary">
+              <ShieldCheck className="w-4 h-4 text-sonikra-accent-primary" />
               Limiter Fixo a &le;65 dBA
             </span>
-            <span className="hidden sm:inline text-slate-300">&bull;</span>
-            <span className="flex items-center gap-1.5 font-semibold text-[#126397]">
-              <Activity className="w-4 h-4 text-[#126397]" />
+            <span className="hidden sm:inline text-sonikra-border-strong">&bull;</span>
+            <span className="flex items-center gap-1.5 font-semibold text-sonikra-ai-primary">
+              <Activity className="w-4 h-4 text-sonikra-ai-primary" />
               Telemetria de Latência em Tempo Real
             </span>
-            <span className="hidden sm:inline text-slate-300">&bull;</span>
-            <span className="flex items-center gap-1.5 font-semibold text-[#665493]">
-              <Award className="w-4 h-4 text-[#665493]" />
+            <span className="hidden sm:inline text-sonikra-border-strong">&bull;</span>
+            <span className="flex items-center gap-1.5 font-semibold text-sonikra-success">
+              <Award className="w-4 h-4 text-sonikra-success" />
               Conformidade NMT &bull; WFMT &bull; LGPD
             </span>
           </div>
@@ -577,14 +583,14 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================================= */}
       {/* 4. OS 4 PILARES DE DESTAQUE                                               */}
       {/* ========================================================================= */}
-      <section id="pilares" className="py-16 px-4 sm:px-8 border-t border-[#E8E1DA] bg-[#FAF5EE]">
+      <section id="pilares" className="py-16 px-4 sm:px-8 border-t border-sonikra-border-subtle bg-sonikra-bg-section-alt">
         <div className="max-w-6xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-lexend font-bold uppercase tracking-wider text-[#3E674B] block mb-2">
               Fundamentos Neurocientíficos
             </span>
             <h2 className="font-lexend font-bold text-3xl sm:text-4xl text-[#1E1B17]">
-              Os 4 Pilares da Plataforma Resonare
+              Os 4 Pilares da Plataforma Sonikra
             </h2>
             <p className="text-sm text-[#554E45] mt-2">
               Arquitetada a partir de evidências clínicas de Musicoterapia Neurológica (NMT) e análise comportamental aplicada.
@@ -685,13 +691,13 @@ export const LandingPage: React.FC = () => {
 
           <div className="space-y-4 text-sm sm:text-base text-[#414942] leading-relaxed font-atkinson wrap-break-word">
             <p>
-              O <strong>Resonare</strong> é uma plataforma clínica-pedagógica desenvolvida para transformar a interação sonora em um instrumento objetivo de desenvolvimento, inclusão e autorregulação para pessoas com deficiência intelectual e condições do neurodesenvolvimento.
+              O <strong>Sonikra</strong> é uma plataforma clínica-pedagógica desenvolvida para transformar a interação sonora em um instrumento objetivo de desenvolvimento, inclusão e autorregulação para pessoas com deficiência intelectual e condições do neurodesenvolvimento.
             </p>
             <p>
               Unindo princípios de <strong>neuroacústica</strong>, <strong>design universal acessível (WCAG AAA)</strong> e <strong>inteligência artificial</strong>, o sistema disponibiliza trilhas musicais interativas calibradas para respeitar a tolerância sensorial de cada indivíduo. Por meio de escalas harmônicas que eliminam a dissonância e a sensação de erro, o praticante desenvolve coordenação motora, foco e percepção temporal em um ambiente seguro e acolhedor.
             </p>
             <p>
-              Para musicoterapeutas e instituições especializadas, o Resonare atua como uma ponte de dados contínua entre a clínica e a rotina do lar. Sua engine de telemetria registra parâmetros precisos de resposta motora e sincronismo rítmico, enquanto modelos de inteligência artificial sintetizam essas interações em laudos analíticos objetivos — permitindo que o profissional acompanhe a evolução longitudinal do paciente, ajuste parâmetros sonoros em tempo real e integre cuidadores e familiares no processo terapêutico.
+              Para musicoterapeutas e instituições especializadas, o Sonikra atua como uma ponte de dados contínua entre a clínica e a rotina do lar. Sua engine de telemetria registra parâmetros precisos de resposta motora e sincronismo rítmico, enquanto modelos de inteligência artificial sintetizam essas interações em laudos analíticos objetivos — permitindo que o profissional acompanhe a evolução longitudinal do paciente, ajuste parâmetros sonoros em tempo real e integre cuidadores e familiares no processo terapêutico.
             </p>
           </div>
 
@@ -729,7 +735,7 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================================= */}
       {/* 6. ECOSSISTEMA MULTIDISCIPLINAR (PARA QUEM É)                            */}
       {/* ========================================================================= */}
-      <section id="ecossistema" className="py-16 px-4 sm:px-8 border-t border-[#E8E1DA] bg-[#FAF5EE]">
+      <section id="ecossistema" className="py-16 px-4 sm:px-8 border-t border-sonikra-border-subtle bg-sonikra-bg-section-alt">
         <div className="max-w-6xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-lexend font-bold uppercase tracking-wider text-[#3E674B] block mb-2">
@@ -838,7 +844,7 @@ export const LandingPage: React.FC = () => {
       {/* ========================================================================= */}
       {/* 6.1 CATÁLOGO DE SERVIÇOS & PÁGINAS DEDICADAS (COM OBJETIVOS & NMT)        */}
       {/* ========================================================================= */}
-      <section id="servicos-especializados" className="py-16 px-4 sm:px-8 border-t border-[#E8E1DA] bg-white">
+      <section id="servicos-especializados" className="py-16 px-4 sm:px-8 border-t border-sonikra-border-subtle bg-sonikra-bg-base">
         <div className="max-w-6xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-lexend font-bold uppercase tracking-wider text-[#3E674B] block mb-2">

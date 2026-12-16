@@ -1,8 +1,12 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 export type FontSizeScale = 'normal' | 'large' | 'extra-large';
+export type ThemeMode = 'light' | 'dark';
 
 interface AccessibilityContextType {
+  theme: ThemeMode;
+  toggleTheme: () => void;
+  setTheme: (theme: ThemeMode) => void;
   highContrast: boolean;
   toggleHighContrast: () => void;
   setHighContrast: (value: boolean) => void;
@@ -18,9 +22,28 @@ interface AccessibilityContextType {
 
 const AccessibilityContext = createContext<AccessibilityContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'resonare_visual_accessibility_v1';
+const STORAGE_KEY = 'sonikra_visual_accessibility_v1';
+const THEME_SCHEMA_VERSION = 2;
 
 export const AccessibilityProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [theme, setThemeState] = useState<ThemeMode>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (
+          parsed.themeSchemaVersion === THEME_SCHEMA_VERSION &&
+          (parsed.theme === 'light' || parsed.theme === 'dark')
+        ) {
+          return parsed.theme;
+        }
+      }
+    } catch {
+      // Fallback
+    }
+    return 'light';
+  });
+
   const [highContrast, setHighContrastState] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -68,6 +91,17 @@ export const AccessibilityProvider: React.FC<{ children: ReactNode }> = ({ child
   useEffect(() => {
     const root = document.documentElement;
 
+    // Theme class (Modo Claro Clínico Acolhedor é o padrão global)
+    root.classList.remove('theme-dark', 'theme-light');
+    root.classList.add(theme === 'dark' ? 'theme-dark' : 'theme-light');
+    root.setAttribute('data-theme', theme);
+
+    // Sync browser theme-color meta tag
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#0B0D12' : '#F7F9FA');
+    }
+
     // High Contrast class
     if (highContrast) {
       root.classList.add('accessibility-high-contrast');
@@ -95,6 +129,8 @@ export const AccessibilityProvider: React.FC<{ children: ReactNode }> = ({ child
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
+          themeSchemaVersion: THEME_SCHEMA_VERSION,
+          theme,
           highContrast,
           relaxedSpacing,
           fontSizeScale,
@@ -103,7 +139,10 @@ export const AccessibilityProvider: React.FC<{ children: ReactNode }> = ({ child
     } catch {
       // Ignore storage errors
     }
-  }, [highContrast, relaxedSpacing, fontSizeScale]);
+  }, [theme, highContrast, relaxedSpacing, fontSizeScale]);
+
+  const toggleTheme = () => setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
+  const setTheme = (val: ThemeMode) => setThemeState(val);
 
   const toggleHighContrast = () => setHighContrastState((prev) => !prev);
   const setHighContrast = (val: boolean) => setHighContrastState(val);
@@ -114,6 +153,7 @@ export const AccessibilityProvider: React.FC<{ children: ReactNode }> = ({ child
   const setFontSizeScale = (scale: FontSizeScale) => setFontSizeScaleState(scale);
 
   const resetToDefaults = () => {
+    setThemeState('light');
     setHighContrastState(false);
     setRelaxedSpacingState(false);
     setFontSizeScaleState('normal');
@@ -122,6 +162,9 @@ export const AccessibilityProvider: React.FC<{ children: ReactNode }> = ({ child
   return (
     <AccessibilityContext.Provider
       value={{
+        theme,
+        toggleTheme,
+        setTheme,
         highContrast,
         toggleHighContrast,
         setHighContrast,

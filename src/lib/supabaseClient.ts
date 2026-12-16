@@ -1,5 +1,5 @@
 /**
- * Supabase Client Integration for Resonare Musicoterapia Neurológica
+ * Supabase Client Integration for Sonikra Musicoterapia Neurológica
  * Provides full isomorphic access to Supabase Auth and PostgREST APIs.
  * Supports environment variables (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY)
  * and interactive runtime configuration with local persistence.
@@ -31,9 +31,9 @@ export interface SupabaseResponse<T = any> {
   error: { message: string; code?: string; status?: number } | null;
 }
 
-const STORAGE_KEY_URL = 'resonare_supabase_url';
-const STORAGE_KEY_KEY = 'resonare_supabase_anon_key';
-const STORAGE_KEY_SESSION = 'resonare_supabase_session';
+const STORAGE_KEY_URL = 'sonikra_supabase_url';
+const STORAGE_KEY_KEY = 'sonikra_supabase_anon_key';
+const STORAGE_KEY_SESSION = 'sonikra_supabase_session';
 
 /**
  * Sanitiza a URL do Supabase para corrigir erros comuns de digitação
@@ -362,7 +362,7 @@ class SupabaseQueryBuilder<T = any> {
 }
 
 /**
- * Resonare Supabase Client Object
+ * Sonikra Supabase Client Object
  */
 export const supabase = {
   isConfigured: () => getSupabaseConfig().isConfigured,

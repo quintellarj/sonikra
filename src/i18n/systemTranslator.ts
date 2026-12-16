@@ -10,7 +10,7 @@ type TranslationTuple = [en: string, es: string, fr: string];
 
 /**
  * Dicionário abrangente de frases, títulos, rótulos, botões, placeholders e termos clínicos
- * de todo o ecossistema Resonare (Português -> [Inglês, Espanhol, Francês]).
+ * de todo o ecossistema Sonikra (Português -> [Inglês, Espanhol, Francês]).
  */
 const PHRASE_DICTIONARY: Record<string, TranslationTuple> = {
   // ================= NAVEGAÇÃO GLOBAL & CABEÇALHO =================
@@ -19,10 +19,10 @@ const PHRASE_DICTIONARY: Record<string, TranslationTuple> = {
     'Saltar al contenido principal',
     'Aller au contenu principal',
   ],
-  'Carregando módulo clínico Resonare...': [
-    'Loading Resonare clinical module...',
-    'Cargando módulo clínico Resonare...',
-    'Chargement du module clinique Resonare...',
+  'Carregando módulo clínico Sonikra...': [
+    'Loading Sonikra clinical module...',
+    'Cargando módulo clínico Sonikra...',
+    'Chargement du module clinique Sonikra...',
   ],
   'Sobre a Plataforma': ['About the Platform', 'Sobre la Plataforma', 'À propos de la Plateforme'],
   'Pilares Clínicos': ['Clinical Pillars', 'Pilares Clínicos', 'Piliers Cliniques'],
@@ -119,10 +119,10 @@ const PHRASE_DICTIONARY: Record<string, TranslationTuple> = {
     'Conectando el desarrollo neurofuncional y la sensibilidad sonora.',
     'Connecter le développement neurofonctionnel et la sensibilité sonore.',
   ],
-  'O Resonare é um ecossistema digital desenvolvido para': [
-    'Resonare is a digital ecosystem designed for',
-    'Resonare es un ecosistema digital desarrollado para',
-    'Resonare est un écosystème numérique conçu pour les',
+  'O Sonikra é um ecossistema digital desenvolvido para': [
+    'Sonikra is a digital ecosystem designed for',
+    'Sonikra es un ecosistema digital desarrollado para',
+    'Sonikra est un écosystème numérique conçu pour les',
   ],
   'musicoterapeutas': ['music therapists', 'musicoterapeutas', 'musicothérapeutes'],
   'instituições de educação especial': [
@@ -218,10 +218,10 @@ const PHRASE_DICTIONARY: Record<string, TranslationTuple> = {
     'Fundamentos Neurocientíficos',
     'Fondements Neuroscientifiques',
   ],
-  'Os 4 Pilares da Plataforma Resonare': [
-    'The 4 Pillars of the Resonare Platform',
-    'Los 4 Pilares de la Plataforma Resonare',
-    'Les 4 Piliers de la Plateforme Resonare',
+  'Os 4 Pilares da Plataforma Sonikra': [
+    'The 4 Pillars of the Sonikra Platform',
+    'Los 4 Pilares de la Plataforma Sonikra',
+    'Les 4 Piliers de la Plateforme Sonikra',
   ],
   'Arquitetada a partir de evidências clínicas de Musicoterapia Neurológica (NMT) e análise comportamental aplicada.': [
     'Built upon clinical evidence from Neurologic Music Therapy (NMT) and applied behavior analysis.',
@@ -354,10 +354,10 @@ const PHRASE_DICTIONARY: Record<string, TranslationTuple> = {
     'Acreditación y Alianzas Clínicas',
     'Accréditation & Partenariats Cliniques',
   ],
-  'Solicite o Resonare para sua Instituição ou Consultório': [
-    'Request Resonare for Your Institution or Practice',
-    'Solicite Resonare para su Institución o Consultorio',
-    'Demandez Resonare pour votre Institution ou Cabinet',
+  'Solicite o Sonikra para sua Instituição ou Consultório': [
+    'Request Sonikra for Your Institution or Practice',
+    'Solicite Sonikra para su Institución o Consultorio',
+    'Demandez Sonikra pour votre Institution ou Cabinet',
   ],
   'Canal Oficial de Atendimento da Clínica': [
     'Official Clinic Service Channel',
@@ -389,7 +389,7 @@ const PHRASE_DICTIONARY: Record<string, TranslationTuple> = {
     'Ingrese su contraseña...',
     'Saisissez votre mot de passe...',
   ],
-  'Entrar no Resonare': ['Sign In to Resonare', 'Ingresar a Resonare', 'Se connecter à Resonare'],
+  'Entrar no Sonikra': ['Sign In to Sonikra', 'Ingresar a Sonikra', 'Se connecter à Sonikra'],
   'Autenticando com segurança...': [
     'Authenticating securely...',
     'Autenticando con seguridad...',
@@ -705,6 +705,48 @@ const SEGMENT_REPLACEMENTS: Array<{ pt: string; en: string; es: string; fr: stri
     fr: 'Contraste Élevé',
   },
   {
+    pt: 'Tema Visual da Plataforma',
+    en: 'Platform Visual Theme',
+    es: 'Tema Visual de la Plataforma',
+    fr: 'Thème Visuel de la Plateforme',
+  },
+  {
+    pt: 'Escuro (Neuro-Friendly)',
+    en: 'Dark (Neuro-Friendly)',
+    es: 'Oscuro (Neuro-Friendly)',
+    fr: 'Sombre (Neuro-Friendly)',
+  },
+  {
+    pt: 'Claro Clínico (Padrão)',
+    en: 'Clinical Light (Default)',
+    es: 'Claro Clínico (Predeterminado)',
+    fr: 'Clair Clinique (Par défaut)',
+  },
+  {
+    pt: 'Soft Light Mode (Padrão)',
+    en: 'Soft Light Mode (Default)',
+    es: 'Modo Claro Suave (Predeterminado)',
+    fr: 'Mode Clair Doux (Par défaut)',
+  },
+  {
+    pt: 'Dark Mode',
+    en: 'Dark Mode',
+    es: 'Modo Oscuro',
+    fr: 'Mode Sombre',
+  },
+  {
+    pt: 'Alternar para Modo Claro',
+    en: 'Switch to Light Mode',
+    es: 'Cambiar a Modo Claro',
+    fr: 'Passer en Mode Clair',
+  },
+  {
+    pt: 'Alternar para Modo Escuro',
+    en: 'Switch to Dark Mode',
+    es: 'Cambiar a Modo Oscuro',
+    fr: 'Passer en Mode Sombre',
+  },
+  {
     pt: 'Espaçamento Relaxado',
     en: 'Relaxed Spacing',
     es: 'Espaciado Relajado',
@@ -738,10 +780,10 @@ const ALL_SEGMENT_REPLACEMENTS = [...PANEL_SEGMENT_REPLACEMENTS, ...SEGMENT_REPL
 );
 
 const DOCUMENT_TITLES: Record<SupportedLocale, string> = {
-  pt: 'Resonare — Musicoterapia Neurológica Adaptativa e NMT',
-  en: 'Resonare — Adaptive Neurologic Music Therapy (NMT)',
-  es: 'Resonare — Musicoterapia Neurológica Adaptativa y NMT',
-  fr: 'Resonare — Musicothérapie Neurologique Adaptative (NMT)',
+  pt: 'Sonikra — Musicoterapia Neurológica Adaptativa e NMT',
+  en: 'Sonikra — Adaptive Neurologic Music Therapy (NMT)',
+  es: 'Sonikra — Musicoterapia Neurológica Adaptativa y NMT',
+  fr: 'Sonikra — Musicothérapie Neurologique Adaptative (NMT)',
 };
 
 /**

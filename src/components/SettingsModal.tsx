@@ -21,6 +21,8 @@ import {
   RefreshCw,
   AlertCircle,
   ExternalLink,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import {
   getSupabaseConfig,
@@ -36,6 +38,8 @@ interface SettingsModalProps {
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose }) => {
   const {
+    theme,
+    setTheme,
     highContrast,
     toggleHighContrast,
     relaxedSpacing,
@@ -153,6 +157,56 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
             </div>
 
             <div className="space-y-3">
+              {/* Item 0: Tema Visual (Modo Claro Clínico Acolhedor / Dark Mode) */}
+              <div className="p-4 rounded-2xl bg-[#F2EFEB] border border-[#E0D9D1]">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="flex items-center gap-2">
+                    {theme === 'light' ? (
+                      <Sun className="w-4 h-4 text-[#3E674B]" aria-hidden="true" />
+                    ) : (
+                      <Moon className="w-4 h-4 text-[#3E674B]" aria-hidden="true" />
+                    )}
+                    <strong className="font-lexend text-sm text-[#1E1B17]">
+                      Tema Visual da Plataforma
+                    </strong>
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E2F1E6] text-[#21432D]">
+                    {theme === 'light' ? 'Soft Light Mode (Padrão)' : 'Dark Mode'}
+                  </span>
+                </div>
+                <p className="text-xs text-[#554E45] leading-relaxed mb-3">
+                  O Modo Claro Clínico Acolhedor (fundo névoa #F7F9FA + Teal Clínico) prioriza conforto sensorial e leitura prolongada sem branco ofuscante. Alterne para o Modo Escuro quando preferir.
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTheme('light')}
+                    aria-pressed={theme === 'light'}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-lexend font-semibold border transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                      theme === 'light'
+                        ? 'bg-[#3E674B] text-white border-[#2F523B] shadow-xs'
+                        : 'bg-white text-[#414942] border-[#D8CEBF] hover:bg-[#FAF5EE]'
+                    }`}
+                  >
+                    <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Claro Clínico (Padrão)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTheme('dark')}
+                    aria-pressed={theme === 'dark'}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-lexend font-semibold border transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                      theme === 'dark'
+                        ? 'bg-[#3E674B] text-white border-[#2F523B] shadow-xs'
+                        : 'bg-white text-[#414942] border-[#D8CEBF] hover:bg-[#FAF5EE]'
+                    }`}
+                  >
+                    <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Escuro (Neuro-Friendly)</span>
+                  </button>
+                </div>
+              </div>
+
               {/* Item 1: Alto Contraste */}
               <div
                 onClick={toggleHighContrast}
@@ -174,7 +228,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                     )}
                   </div>
                   <p className="text-xs text-[#554E45] leading-relaxed">
-                    Aumenta o contraste das bordas em verde floresta escuro, intensifica a legibilidade de textos para evitar fadiga ocular e reforça os contornos de botões, preservando a identidade estética do Resonare.
+                    Reforça o contraste de bordas, botões e tipografia para máxima legibilidade e menor fadiga ocular, preservando a identidade visual do Sonikra em qualquer tema.
                   </p>
                 </div>
 

@@ -28,7 +28,7 @@ export const CLINICAL_SERVICES: ServiceItem[] = [
     shortDescription:
       'Solução integrada para clínicas de neurodesenvolvimento, integrando telemetria de latência motora, console acústico adaptativo em tempo real e laudos clínicos automatizados com IA.',
     fullDescription:
-      'A Implantação Clínica Completa do Resonare transforma consultórios e centros de reabilitação neuropediátrica e adulta. Nossa metodologia capacita musicoterapeutas, terapeutas ocupacionais e fonoaudiólogos com ferramentas de biofísica sonora quantitativa, garantindo aferição precisa de sincronia rítmica, modulação espectral anti-sobrecarga sensorial e documentação clínica rastreável em conformidade com a LGPD.',
+      'A Implantação Clínica Completa do Sonikra transforma consultórios e centros de reabilitação neuropediátrica e adulta. Nossa metodologia capacita musicoterapeutas, terapeutas ocupacionais e fonoaudiólogos com ferramentas de biofísica sonora quantitativa, garantindo aferição precisa de sincronia rítmica, modulação espectral anti-sobrecarga sensorial e documentação clínica rastreável em conformidade com a LGPD.',
     targetAudience: [
       'Clínicas de Reabilitação Neurológica e Motora',
       'Centros de Atendimento Multidisciplinar (TEA, TDAH, Paralisia Cerebral)',
@@ -56,7 +56,7 @@ export const CLINICAL_SERVICES: ServiceItem[] = [
       },
     ],
     deliverables: [
-      'Acesso integral ao Painel Clínico Resonare com telemetria milissegundo a milissegundo.',
+      'Acesso integral ao Painel Clínico Sonikra com telemetria milissegundo a milissegundo.',
       'Console de Modulação Acústica com filtros de corte anti-fadiga e limiter estrito.',
       'Gerador de Laudos Clínicos com Inteligência Artificial estruturado em Schema JSON-LD.',
       'Treinamento imersivo da equipe técnica com certificação de protocolo NMT.',
@@ -172,7 +172,7 @@ export const CLINICAL_SERVICES: ServiceItem[] = [
     shortDescription:
       'Protocolos acústicos para leitos hospitalares, UTIs e cuidados paliativos para modulação de dor, regulação autonômica de batimentos cardíacos e respiração.',
     fullDescription:
-      'Em ambientes hospitalares e de cuidados continuados, o ruído constante de monitores e alarmes gera intoxicação acústica. O programa de Musicoterapia Hospitalar do Resonare introduz envelopes sonoros ultra-amortecidos (ataque > 80ms) e cadências harmônicas que atuam no sistema nervoso parassimpático, aliviando a percepção dolorosa e proporcionando conforto biofísico ao paciente e seus entes queridos.',
+      'Em ambientes hospitalares e de cuidados continuados, o ruído constante de monitores e alarmes gera intoxicação acústica. O programa de Musicoterapia Hospitalar do Sonikra introduz envelopes sonoros ultra-amortecidos (ataque > 80ms) e cadências harmônicas que atuam no sistema nervoso parassimpático, aliviando a percepção dolorosa e proporcionando conforto biofísico ao paciente e seus entes queridos.',
     targetAudience: [
       'Unidades de Terapia Intensiva (UTI Pediátrica e Adulto)',
       'Enfermarias de Oncologia e Cuidados Paliativos',
@@ -220,7 +220,7 @@ export const CLINICAL_SERVICES: ServiceItem[] = [
     shortDescription:
       'Ambiente completo de pesquisa científica para pesquisadores, núcleos acadêmicos e laboratórios de neurociência com exportação de datasets em conformidade ética e LGPD.',
     fullDescription:
-      'Para universidades, programas de pós-graduação e startups de saúde digital, o Resonare oferece sua infraestrutura completa de telemetria. Colete dados milimétricos de offsets rítmicos, latências motoras pré e pós-intervenção, parâmetros espectrais de áudio e gere conjuntos de dados padronizados prontos para análise estatística em Python, R ou SPSS.',
+      'Para universidades, programas de pós-graduação e startups de saúde digital, o Sonikra oferece sua infraestrutura completa de telemetria. Colete dados milimétricos de offsets rítmicos, latências motoras pré e pós-intervenção, parâmetros espectrais de áudio e gere conjuntos de dados padronizados prontos para análise estatística em Python, R ou SPSS.',
     targetAudience: [
       'Grupos de Pesquisa em Neurociência, Música e Reabilitação',
       'Programas de Mestrado e Doutorado em Saúde, Engenharia Biomédica e Artes',

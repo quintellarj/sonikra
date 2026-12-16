@@ -1,4 +1,4 @@
-name: Resonare CI
+name: Sonikra CI
 
 on:
   push:

@@ -1,5 +1,39 @@
 @import "tailwindcss";
 
+/*
+ * Tailwind CSS v4 Theme Tokens — Sonikra Soft Light Mode (Modo Claro Clínico Acolhedor)
+ * Exposição semântica dos tokens CSS para utilitários Tailwind (bg-sonikra-*, text-sonikra-*, border-sonikra-*)
+ */
+@theme {
+  --color-sonikra-bg-base: var(--sonikra-bg-base);
+  --color-sonikra-bg-section-alt: var(--sonikra-bg-section-alt);
+  --color-sonikra-bg-surface: var(--sonikra-bg-surface);
+  --color-sonikra-bg-muted: var(--sonikra-bg-muted);
+  --color-sonikra-bg-elevated: var(--sonikra-bg-elevated);
+
+  --color-sonikra-border-subtle: var(--sonikra-border-subtle);
+  --color-sonikra-border-strong: var(--sonikra-border-strong);
+  --color-sonikra-border: var(--sonikra-border);
+
+  --color-sonikra-text-primary: var(--sonikra-text-primary);
+  --color-sonikra-text-secondary: var(--sonikra-text-secondary);
+  --color-sonikra-text-muted: var(--sonikra-text-muted);
+
+  --color-sonikra-accent-primary: var(--sonikra-accent-primary);
+  --color-sonikra-accent-hover: var(--sonikra-accent-hover);
+  --color-sonikra-accent-soft: var(--sonikra-accent-soft);
+  --color-sonikra-accent-border: var(--sonikra-accent-border);
+  --color-sonikra-accent-secondary: var(--sonikra-accent-secondary);
+
+  --color-sonikra-ai-primary: var(--sonikra-ai-primary);
+  --color-sonikra-ai-soft: var(--sonikra-ai-soft);
+  --color-sonikra-ai-border: var(--sonikra-ai-border);
+
+  --color-sonikra-success: var(--sonikra-success);
+  --color-sonikra-warning: var(--sonikra-warning);
+  --color-sonikra-error: var(--sonikra-error);
+}
+
 /* 
  * Otimização de Métricas de Fonte (Zero CLS / FOIT Mitigation)
  * Garante que fontes locais do sistema tenham exatamente o mesmo tamanho 
@@ -24,9 +58,88 @@
 }
 
 @layer base {
-  :root {
+  /* =========================================================================
+     SONIKRA SOFT LIGHT MODE (MODO CLARO CLÍNICO ACOLHEDOR) — PADRÃO GLOBAL
+     Foco em HealthTech, musicoterapia e conforto sensorial (WCAG AA/AAA)
+     ========================================================================= */
+  :root,
+  html.theme-light {
+    color-scheme: light;
+
+    /* Tipografia */
     --font-atkinson: 'Atkinson Hyperlegible', 'Atkinson-Fallback', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     --font-lexend: 'Lexend', 'Lexend-Fallback', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+
+    /* Fundos e Superfícies (sem branco ofuscante no fundo global) */
+    --sonikra-bg-base: #F7F9FA;
+    --sonikra-bg-section-alt: #EFF4F4;
+    --sonikra-bg-surface: #FFFFFF;
+    --sonikra-bg-muted: #F1F5F9;
+
+    /* Bordas */
+    --sonikra-border-subtle: #E2E8F0;
+    --sonikra-border-strong: #CBD5E1;
+
+    /* Tipografia e Leitura */
+    --sonikra-text-primary: #0F172A;
+    --sonikra-text-secondary: #475569;
+    --sonikra-text-muted: #64748B;
+
+    /* Ação Clínica e Acústica (Teal Clínico) */
+    --sonikra-accent-primary: #0F766E;
+    --sonikra-accent-hover: #115E59;
+    --sonikra-accent-soft: #F0FDFA;
+    --sonikra-accent-border: #99F6E4;
+
+    /* Inteligência Artificial e Sincronia Neural */
+    --sonikra-ai-primary: #4F46E5;
+    --sonikra-ai-soft: #EEF2FF;
+    --sonikra-ai-border: #C7D2FE;
+
+    /* Estados e Feedback Clínico */
+    --sonikra-success: #059669;
+    --sonikra-warning: #D97706;
+    --sonikra-error: #DC2626;
+
+    /* Aliases semânticos de compatibilidade */
+    --sonikra-bg-elevated: var(--sonikra-bg-muted);
+    --sonikra-border: var(--sonikra-border-subtle);
+    --sonikra-accent-secondary: var(--sonikra-ai-primary);
+  }
+
+  /* =========================================================================
+     SONIKRA DARK MODE (NEO-MINIMALISTA / NEURO-FRIENDLY) — OPCIONAL
+     ========================================================================= */
+  html.theme-dark {
+    color-scheme: dark;
+
+    --sonikra-bg-base: #0B0D12;
+    --sonikra-bg-section-alt: #0F131C;
+    --sonikra-bg-surface: #12161F;
+    --sonikra-bg-muted: #1A202E;
+    --sonikra-bg-elevated: #1A202E;
+
+    --sonikra-border-subtle: #252D3D;
+    --sonikra-border-strong: #334155;
+    --sonikra-border: #252D3D;
+
+    --sonikra-text-primary: #F1F5F9;
+    --sonikra-text-secondary: #94A3B8;
+    --sonikra-text-muted: #64748B;
+
+    --sonikra-accent-primary: #2DD4BF;
+    --sonikra-accent-hover: #5EEAD4;
+    --sonikra-accent-soft: rgba(45, 212, 191, 0.13);
+    --sonikra-accent-border: rgba(45, 212, 191, 0.4);
+    --sonikra-accent-secondary: #818CF8;
+
+    --sonikra-ai-primary: #818CF8;
+    --sonikra-ai-soft: rgba(129, 140, 248, 0.14);
+    --sonikra-ai-border: rgba(129, 140, 248, 0.42);
+
+    --sonikra-success: #34D399;
+    --sonikra-warning: #FBBF24;
+    --sonikra-error: #F87171;
   }
 
   html,
@@ -37,8 +150,8 @@
 
   body {
     font-family: var(--font-atkinson);
-    background-color: #FFF8F1;
-    color: #1E1B17;
+    background-color: var(--sonikra-bg-base);
+    color: var(--sonikra-text-primary);
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
@@ -47,17 +160,22 @@
     overflow-x: clip;
   }
 
-  /* Foco acessível WCAG 2.1/2.2 AA para todos os controles interativos */
+  /* Foco acessível WCAG 2.1/2.2 AA/AAA para todos os controles interativos */
   :focus-visible {
-    outline: 2px solid #3E674B;
+    outline: 2px solid var(--sonikra-accent-primary);
     outline-offset: 2px;
   }
 
-  /* Contraste aprimorado de placeholder para leitura nítida (WCAG AA/AAA) */
+  /* Contraste aprimorado de placeholder para leitura nítida */
   input::placeholder,
   textarea::placeholder {
-    color: #554E45;
-    opacity: 0.85;
+    color: var(--sonikra-text-muted);
+    opacity: 0.9;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--sonikra-accent-primary) 18%, transparent);
+    color: var(--sonikra-text-primary);
   }
 }
 
@@ -69,115 +187,678 @@
   font-family: var(--font-atkinson);
 }
 
-/* Harmonic Sanctuary Soft Neu-morphic and Tactile Depth utilities */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Superfícies Clínicas Suaves (Soft Light Mode padrão) */
 .tactile-card {
-  background-color: #FAF5EE;
-  box-shadow: 
-    -4px -4px 12px rgba(255, 255, 255, 0.95),
-    6px 8px 18px rgba(186, 178, 168, 0.22);
+  background-color: var(--sonikra-bg-surface);
+  border-color: var(--sonikra-border-subtle);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -12px rgba(15, 23, 42, 0.08);
 }
 
 .tactile-pad {
-  box-shadow: 
-    -5px -5px 14px rgba(255, 255, 255, 0.95),
-    6px 9px 18px rgba(186, 178, 168, 0.28);
-  transition: all 0.12s cubic-bezier(0.2, 0, 0, 1);
+  background-color: var(--sonikra-bg-surface);
+  border-color: var(--sonikra-border-subtle);
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    0 8px 18px -10px rgba(15, 118, 110, 0.14);
+  transition: all 0.14s cubic-bezier(0.2, 0, 0, 1);
 }
 
-.tactile-pad:active, .tactile-pad-active {
-  box-shadow: 
-    inset 4px 4px 10px rgba(170, 162, 150, 0.32),
-    inset -3px -3px 8px rgba(255, 255, 255, 0.9);
-  transform: scale(0.975);
+.tactile-pad:active,
+.tactile-pad-active {
+  box-shadow:
+    inset 0 2px 6px rgba(15, 23, 42, 0.12),
+    0 0 0 2px var(--sonikra-accent-border);
+  transform: scale(0.98);
 }
 
 .tactile-pressed {
-  box-shadow: 
-    inset 3px 3px 8px rgba(170, 162, 150, 0.3),
-    inset -2px -2px 6px rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.1);
 }
 
 .tactile-inset {
-  background-color: #F1ECE4;
-  box-shadow: 
-    inset 2px 2px 6px rgba(180, 170, 160, 0.22),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.8);
+  background-color: var(--sonikra-bg-muted);
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+/* =========================================================================
+   TEMA GLOBAL SOFT LIGHT MODE (MODO CLARO CLÍNICO ACOLHEDOR) — PADRÃO
+   Harmoniza toda a aplicação (Landing, /clinical, modais e portais) aos
+   tokens --sonikra-* sem branco ofuscante no fundo global e sem blocos neon
+   ========================================================================= */
+
+html.theme-light body {
+  background-color: var(--sonikra-bg-base) !important;
+  color: var(--sonikra-text-primary) !important;
+}
+
+/* 1. Fundos Base (Cinza-névoa clínico #F7F9FA) */
+html.theme-light [class*="bg-[#FFF8F1]"],
+html.theme-light [class*="bg-[#FAF8F5]"] {
+  background-color: var(--sonikra-bg-base) !important;
+}
+
+/* 2. Seções Alternadas & Navegação Translúcida (#EFF4F4 / frosted #F7F9FA) */
+html.theme-light [class*="bg-[#FAF7F2]/"],
+html.theme-light [class*="bg-[#FAF5EE]/"] {
+  background-color: rgba(247, 249, 250, 0.92) !important;
+}
+
+html.theme-light [class*="bg-[#F4EDE5]"] {
+  background-color: var(--sonikra-bg-section-alt) !important;
+}
+
+/* 3. Superfícies Elevadas e Cards (#FFFFFF limpo sobre #F7F9FA) */
+html.theme-light .tactile-card,
+html.theme-light [class*="bg-[#FAF5EE]"],
+html.theme-light [class*="bg-[#FAF3EB]"] {
+  background-color: var(--sonikra-bg-surface) !important;
+}
+
+/* 4. Superfícies Muted / Controles Secundários (#F1F5F9) */
+html.theme-light [class*="bg-[#F2EFEB]"],
+html.theme-light [class*="bg-[#F3EFE9]"],
+html.theme-light [class*="bg-[#F1ECE4]"],
+html.theme-light [class*="bg-[#F0ECE4]"],
+html.theme-light [class*="bg-[#EAE6E0]"],
+html.theme-light [class*="bg-[#EAE4DC]"],
+html.theme-light [class*="bg-[#E8E1DA]"] {
+  background-color: var(--sonikra-bg-muted) !important;
+}
+
+html.theme-light [class*="bg-[#DDD6CD]"],
+html.theme-light [class*="bg-[#D1C9BE]"] {
+  background-color: var(--sonikra-border-strong) !important;
+}
+
+/* Gradientes quentes legados -> gradientes clínicos suaves */
+html.theme-light [class*="from-[#FFF8F1]"],
+html.theme-light [class*="from-[#FAF5EE]"],
+html.theme-light [class*="from-[#F4EDE5]"] {
+  --tw-gradient-from: var(--sonikra-bg-base) !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+
+html.theme-light [class*="to-[#FFF8F1]"],
+html.theme-light [class*="to-[#FAF5EE]"],
+html.theme-light [class*="to-[#F2EFEB]"],
+html.theme-light [class*="to-[#F4EDE5]"] {
+  --tw-gradient-to: var(--sonikra-bg-section-alt) !important;
+}
+
+html.theme-light [class*="from-[#3E674B]"][class*="to-[#21432D]"],
+html.theme-light [class*="from-[#21432D]"] {
+  background-image: linear-gradient(135deg, var(--sonikra-accent-primary), var(--sonikra-accent-hover)) !important;
+}
+
+/* 5. Bordas Sutis e Fortes */
+html.theme-light [class*="border-[#E8E1DA]"],
+html.theme-light [class*="border-[#E0D9D1]"],
+html.theme-light [class*="border-[#E8DFD5]"],
+html.theme-light [class*="border-[#EAE4DC]"],
+html.theme-light [class*="border-[#E5DFD6]"],
+html.theme-light [class*="border-[#F0EAE1]"],
+html.theme-light [class*="border-[#E4DFD7]"] {
+  border-color: var(--sonikra-border-subtle) !important;
+}
+
+html.theme-light [class*="border-[#D8CEBF]"],
+html.theme-light [class*="border-[#DDD6CC]"],
+html.theme-light [class*="border-[#D1C9BE]"] {
+  border-color: var(--sonikra-border-strong) !important;
+}
+
+html.theme-light [class*="border-[#7CA787]"] {
+  border-color: var(--sonikra-accent-border) !important;
+}
+
+html.theme-light [class*="border-[#3E674B]"],
+html.theme-light [class*="border-[#2F523B]"],
+html.theme-light [class*="border-[#2E583A]"] {
+  border-color: var(--sonikra-accent-primary) !important;
+}
+
+html.theme-light [class*="border-[#B4A0E5]"] {
+  border-color: var(--sonikra-ai-border) !important;
+}
+
+/* 6. Tipografia Slate de Alta Legibilidade */
+html.theme-light [class*="text-[#1E1B17]"],
+html.theme-light [class*="text-[#2E2820]"] {
+  color: var(--sonikra-text-primary) !important;
+}
+
+html.theme-light [class*="text-[#414942]"],
+html.theme-light [class*="text-[#4E554D]"],
+html.theme-light [class*="text-[#554E45]"],
+html.theme-light [class*="text-[#635F59]"] {
+  color: var(--sonikra-text-secondary) !important;
+}
+
+html.theme-light [class*="text-[#727971]"],
+html.theme-light [class*="text-[#857E74]"],
+html.theme-light [class*="text-[#8A8276]"],
+html.theme-light [class*="text-[#8C827A]"] {
+  color: var(--sonikra-text-muted) !important;
+}
+
+/* 7. Acento Clínico (Teal #0F766E / #115E59 / #F0FDFA / #99F6E4) */
+html.theme-light [class*="text-[#3E674B]"],
+html.theme-light [class*="text-[#21432D]"] {
+  color: var(--sonikra-accent-primary) !important;
+}
+
+html.theme-light [class*="text-[#A5D1AF]"] {
+  color: #CCFBF1 !important;
+}
+
+html.theme-light [class*="bg-[#E2F1E6]"],
+html.theme-light [class*="bg-[#EAF3EC]"],
+html.theme-light [class*="bg-[#E8F3EA]"],
+html.theme-light [class*="bg-[#D5EAD9]"] {
+  background-color: var(--sonikra-accent-soft) !important;
+}
+
+html.theme-light [class*="bg-[#3E674B]"],
+html.theme-light [class*="bg-[#21432D]"],
+html.theme-light [class*="bg-[#2D5A38]"] {
+  background-color: var(--sonikra-accent-primary) !important;
+}
+
+html.theme-light [class*="bg-[#34573F]"],
+html.theme-light [class*="bg-[#183322]"],
+html.theme-light button[class*="bg-[#3E674B]"]:hover,
+html.theme-light button[class*="bg-[#21432D]"]:hover,
+html.theme-light a[class*="bg-[#3E674B]"]:hover,
+html.theme-light a[class*="bg-[#21432D]"]:hover {
+  background-color: var(--sonikra-accent-hover) !important;
+}
+
+html.theme-light [class*="bg-[#7CA787]"] {
+  background-color: #14B8A6 !important;
+}
+
+/* 8. Acento de IA & Neurofuncional (Índigo #4F46E5 / #EEF2FF / #C7D2FE) */
+html.theme-light [class*="text-[#665493]"],
+html.theme-light [class*="text-[#523E7E]"],
+html.theme-light [class*="text-[#483570]"] {
+  color: var(--sonikra-ai-primary) !important;
+}
+
+html.theme-light [class*="bg-[#EEE8F9]"],
+html.theme-light [class*="bg-[#E3D8F6]"] {
+  background-color: var(--sonikra-ai-soft) !important;
+}
+
+html.theme-light [class*="bg-[#665493]"] {
+  background-color: var(--sonikra-ai-primary) !important;
+}
+
+/* 9. Estados Clínicos Semânticos */
+html.theme-light [class*="text-[#6C4B18]"] {
+  color: var(--sonikra-warning) !important;
+}
+
+html.theme-light [class*="text-[#C93B2B]"],
+html.theme-light [class*="text-[#93000A]"] {
+  color: var(--sonikra-error) !important;
+}
+
+/* 10. Inputs & Scrollbar no Modo Claro Clínico */
+html.theme-light input:focus,
+html.theme-light select:focus,
+html.theme-light textarea:focus {
+  border-color: var(--sonikra-accent-primary) !important;
+}
+
+html.theme-light input[type="range"] {
+  accent-color: var(--sonikra-accent-primary);
+}
+
+html.theme-light {
+  scrollbar-color: #CBD5E1 #F7F9FA;
+}
+
+/* =========================================================================
+   TEMA OPCIONAL DARK-MODE NEO-MINIMALISTA (OBSIDIANA + TEAL + ÍNDIGO)
+   Ativado pelo usuário via alternador no Header ou Configurações
+   ========================================================================= */
+
+html.theme-dark body {
+  background-color: var(--sonikra-bg-base) !important;
+  color: var(--sonikra-text-primary) !important;
+}
+
+html.theme-dark [class*="bg-[#FFF8F1]"],
+html.theme-dark [class*="bg-[#FAF8F5]"] {
+  background-color: var(--sonikra-bg-base) !important;
+}
+
+html.theme-dark .tactile-card,
+html.theme-dark [class*="bg-[#FAF5EE]"],
+html.theme-dark [class*="bg-[#FAF3EB]"],
+html.theme-dark .bg-white {
+  background-color: var(--sonikra-bg-surface) !important;
+}
+
+html.theme-dark [class*="bg-[#FAF7F2]/"],
+html.theme-dark [class*="bg-[#FAF5EE]/"],
+html.theme-dark [class*="bg-white/"] {
+  background-color: rgba(18, 22, 31, 0.92) !important;
+}
+
+html.theme-dark .tactile-inset,
+html.theme-dark [class*="bg-[#F2EFEB]"],
+html.theme-dark [class*="bg-[#F4EDE5]"],
+html.theme-dark [class*="bg-[#F3EFE9]"],
+html.theme-dark [class*="bg-[#F1ECE4]"],
+html.theme-dark [class*="bg-[#F0ECE4]"],
+html.theme-dark [class*="bg-[#EAE6E0]"],
+html.theme-dark [class*="bg-[#EAE4DC]"],
+html.theme-dark [class*="bg-[#DDD6CD]"],
+html.theme-dark [class*="bg-[#E8E1DA]"],
+html.theme-dark [class*="bg-slate-50"],
+html.theme-dark [class*="bg-slate-100"],
+html.theme-dark [class*="bg-gray-50"],
+html.theme-dark [class*="bg-gray-100"] {
+  background-color: var(--sonikra-bg-muted) !important;
+}
+
+html.theme-dark .tactile-card {
+  border-color: var(--sonikra-border-subtle) !important;
+  box-shadow:
+    0 1px 0 0 rgba(241, 245, 249, 0.04) inset,
+    0 10px 28px -8px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.theme-dark .tactile-pad {
+  background-color: var(--sonikra-bg-muted) !important;
+  border-color: var(--sonikra-border-subtle) !important;
+  box-shadow:
+    0 1px 0 0 rgba(241, 245, 249, 0.06) inset,
+    0 8px 20px -6px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.theme-dark .tactile-pad:active,
+html.theme-dark .tactile-pad-active,
+html.theme-dark .tactile-pressed {
+  box-shadow:
+    inset 0 2px 10px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(45, 212, 191, 0.45) !important;
+}
+
+html.theme-dark .tactile-inset {
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(241, 245, 249, 0.03) !important;
+}
+
+html.theme-dark [class*="from-[#FFF8F1]"],
+html.theme-dark [class*="from-[#FAF5EE]"],
+html.theme-dark [class*="from-[#F4EDE5]"],
+html.theme-dark [class*="from-[#E2F1E6]"],
+html.theme-dark [class*="from-[#EAF3EC]"],
+html.theme-dark [class*="from-white"] {
+  --tw-gradient-from: var(--sonikra-bg-surface) !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+
+html.theme-dark [class*="to-[#FFF8F1]"],
+html.theme-dark [class*="to-[#FAF5EE]"],
+html.theme-dark [class*="to-[#F2EFEB]"],
+html.theme-dark [class*="to-[#F4EDE5]"],
+html.theme-dark [class*="to-white"] {
+  --tw-gradient-to: var(--sonikra-bg-muted) !important;
+}
+
+html.theme-dark [class*="border-[#E8E1DA]"],
+html.theme-dark [class*="border-[#D8CEBF]"],
+html.theme-dark [class*="border-[#E0D9D1]"],
+html.theme-dark [class*="border-[#E8DFD5]"],
+html.theme-dark [class*="border-[#EAE4DC]"],
+html.theme-dark [class*="border-[#E5DFD6]"],
+html.theme-dark [class*="border-[#DDD6CC]"],
+html.theme-dark [class*="border-[#F0EAE1]"],
+html.theme-dark [class*="border-[#E4DFD7]"],
+html.theme-dark [class*="border-[#D1C9BE]"],
+html.theme-dark [class*="border-slate-200"],
+html.theme-dark [class*="border-slate-300"],
+html.theme-dark [class*="border-gray-200"],
+html.theme-dark [class*="border-gray-300"] {
+  border-color: var(--sonikra-border-subtle) !important;
+}
+
+html.theme-dark [class*="border-[#3E674B]"],
+html.theme-dark [class*="border-[#2F523B]"],
+html.theme-dark [class*="border-[#2E583A]"],
+html.theme-dark [class*="border-[#7CA787]"],
+html.theme-dark [class*="border-emerald-"],
+html.theme-dark [class*="border-teal-"] {
+  border-color: rgba(45, 212, 191, 0.42) !important;
+}
+
+html.theme-dark [class*="border-[#B4A0E5]"],
+html.theme-dark [class*="border-[#6CACE4]"],
+html.theme-dark [class*="border-[#126397]"],
+html.theme-dark [class*="border-indigo-"] {
+  border-color: rgba(129, 140, 248, 0.42) !important;
+}
+
+html.theme-dark [class*="border-amber-"] {
+  border-color: rgba(251, 191, 36, 0.4) !important;
+}
+
+html.theme-dark [class*="border-rose-"],
+html.theme-dark [class*="border-[#FFB4AB]"] {
+  border-color: rgba(248, 113, 113, 0.45) !important;
+}
+
+html.theme-dark [class*="text-[#1E1B17]"],
+html.theme-dark [class*="text-[#2E2820]"],
+html.theme-dark [class*="text-slate-900"],
+html.theme-dark [class*="text-slate-800"],
+html.theme-dark [class*="text-gray-900"],
+html.theme-dark [class*="text-gray-800"] {
+  color: var(--sonikra-text-primary) !important;
+}
+
+html.theme-dark [class*="text-[#414942]"],
+html.theme-dark [class*="text-[#4E554D]"],
+html.theme-dark [class*="text-[#554E45]"],
+html.theme-dark [class*="text-[#635F59]"],
+html.theme-dark [class*="text-slate-700"],
+html.theme-dark [class*="text-slate-600"],
+html.theme-dark [class*="text-gray-700"],
+html.theme-dark [class*="text-gray-600"] {
+  color: var(--sonikra-text-secondary) !important;
+}
+
+html.theme-dark [class*="text-[#727971]"],
+html.theme-dark [class*="text-[#857E74]"],
+html.theme-dark [class*="text-[#8A8276]"],
+html.theme-dark [class*="text-[#8C827A]"],
+html.theme-dark [class*="text-slate-500"],
+html.theme-dark [class*="text-slate-400"] {
+  color: var(--sonikra-text-secondary) !important;
+  opacity: 0.82;
+}
+
+html.theme-dark [class*="text-[#3E674B]"],
+html.theme-dark [class*="text-[#21432D]"],
+html.theme-dark [class*="text-[#A5D1AF]"] {
+  color: var(--sonikra-accent-primary) !important;
+}
+
+html.theme-dark [class*="text-emerald-600"],
+html.theme-dark [class*="text-emerald-700"],
+html.theme-dark [class*="text-emerald-800"],
+html.theme-dark [class*="text-emerald-900"],
+html.theme-dark [class*="text-emerald-950"] {
+  color: var(--sonikra-success) !important;
+}
+
+html.theme-dark [class*="text-[#665493]"],
+html.theme-dark [class*="text-[#523E7E]"],
+html.theme-dark [class*="text-[#483570]"],
+html.theme-dark [class*="text-[#126397]"],
+html.theme-dark [class*="text-indigo-900"],
+html.theme-dark [class*="text-indigo-950"] {
+  color: var(--sonikra-ai-primary) !important;
+}
+
+html.theme-dark [class*="text-[#6C4B18]"],
+html.theme-dark [class*="text-amber-700"],
+html.theme-dark [class*="text-amber-800"],
+html.theme-dark [class*="text-amber-900"],
+html.theme-dark [class*="text-amber-950"] {
+  color: var(--sonikra-warning) !important;
+}
+
+html.theme-dark [class*="text-[#C93B2B]"],
+html.theme-dark [class*="text-[#93000A]"],
+html.theme-dark [class*="text-rose-600"],
+html.theme-dark [class*="text-rose-700"],
+html.theme-dark [class*="text-rose-800"],
+html.theme-dark [class*="text-rose-900"] {
+  color: var(--sonikra-error) !important;
+}
+
+html.theme-dark [class*="bg-[#E2F1E6]"],
+html.theme-dark [class*="bg-[#EAF3EC]"],
+html.theme-dark [class*="bg-[#E8F3EA]"],
+html.theme-dark [class*="bg-[#D5EAD9]"],
+html.theme-dark [class*="bg-teal-50"] {
+  background-color: var(--sonikra-accent-soft) !important;
+}
+
+html.theme-dark [class*="bg-emerald-50"],
+html.theme-dark [class*="bg-emerald-100"] {
+  background-color: rgba(52, 211, 153, 0.13) !important;
+}
+
+html.theme-dark [class*="bg-[#E4F1FA]"],
+html.theme-dark [class*="bg-[#E8F1FA]"],
+html.theme-dark [class*="bg-[#EEE8F9]"],
+html.theme-dark [class*="bg-[#E3D8F6]"],
+html.theme-dark [class*="bg-indigo-50"],
+html.theme-dark [class*="bg-sky-50"] {
+  background-color: var(--sonikra-ai-soft) !important;
+}
+
+html.theme-dark [class*="bg-amber-50"],
+html.theme-dark [class*="bg-amber-100"],
+html.theme-dark [class*="bg-amber-200"] {
+  background-color: rgba(251, 191, 36, 0.14) !important;
+}
+
+html.theme-dark [class*="bg-[#FFE4DF]"],
+html.theme-dark [class*="bg-[#FFDAD6]"],
+html.theme-dark [class*="bg-rose-50"],
+html.theme-dark [class*="bg-rose-100"] {
+  background-color: rgba(248, 113, 113, 0.15) !important;
+}
+
+html.theme-dark [class*="bg-[#D1C9BE]"] {
+  background-color: #2D3648 !important;
+}
+
+html.theme-dark button[class*="bg-[#3E674B]"],
+html.theme-dark button[class*="bg-[#21432D]"],
+html.theme-dark button[class*="bg-[#34573F]"],
+html.theme-dark button[class*="bg-[#183322]"],
+html.theme-dark button[class*="bg-sonikra-accent-primary"],
+html.theme-dark a[class*="bg-[#3E674B]"],
+html.theme-dark a[class*="bg-[#21432D]"],
+html.theme-dark span[class*="bg-[#3E674B]"],
+html.theme-dark span[class*="bg-[#21432D]"],
+html.theme-dark div[class*="bg-[#3E674B]"][class*="rounded-full"],
+html.theme-dark div[class*="bg-[#3E674B]"][class*="w-6"],
+html.theme-dark div[class*="bg-[#3E674B]"][class*="w-7"],
+html.theme-dark div[class*="bg-[#3E674B]"][class*="w-12"],
+html.theme-dark div[class*="bg-[#3E674B]"][class*="w-14"] {
+  background-color: var(--sonikra-accent-primary) !important;
+  color: var(--sonikra-bg-base) !important;
+}
+
+html.theme-dark button[class*="bg-[#3E674B]"] *,
+html.theme-dark button[class*="bg-[#21432D]"] *,
+html.theme-dark button[class*="bg-sonikra-accent-primary"] *,
+html.theme-dark a[class*="bg-[#3E674B]"] *,
+html.theme-dark a[class*="bg-[#21432D]"] * {
+  color: var(--sonikra-bg-base) !important;
+}
+
+html.theme-dark button[class*="bg-[#3E674B]"]:hover,
+html.theme-dark button[class*="bg-[#21432D]"]:hover,
+html.theme-dark button[class*="bg-sonikra-accent-primary"]:hover,
+html.theme-dark a[class*="bg-[#3E674B]"]:hover,
+html.theme-dark a[class*="bg-[#21432D]"]:hover {
+  background-color: var(--sonikra-accent-hover) !important;
+  color: var(--sonikra-bg-base) !important;
+}
+
+html.theme-dark button[class*="bg-[#126397]"],
+html.theme-dark button[class*="bg-[#665493]"],
+html.theme-dark span[class*="bg-[#126397]"],
+html.theme-dark span[class*="bg-[#665493]"] {
+  background-color: var(--sonikra-ai-primary) !important;
+  color: var(--sonikra-bg-base) !important;
+}
+
+html.theme-dark button[class*="bg-[#126397]"] *,
+html.theme-dark button[class*="bg-[#665493]"] * {
+  color: var(--sonikra-bg-base) !important;
+}
+
+html.theme-dark div[class*="bg-[#21432D]"]:not([class*="rounded-full"]):not([class*="w-6"]):not([class*="w-7"]),
+html.theme-dark section[class*="bg-[#21432D]"],
+html.theme-dark div[class*="bg-[#183322]"],
+html.theme-dark section[class*="bg-[#183322]"] {
+  background-color: var(--sonikra-bg-muted) !important;
+  border: 1px solid rgba(45, 212, 191, 0.28) !important;
+  color: var(--sonikra-text-primary) !important;
+}
+
+html.theme-dark [class*="from-[#3E674B]"][class*="to-[#21432D]"],
+html.theme-dark [class*="from-[#21432D]"] {
+  background-image: linear-gradient(135deg, rgba(45, 212, 191, 0.22), rgba(129, 140, 248, 0.24)) !important;
+  border: 1px solid rgba(45, 212, 191, 0.42) !important;
+  color: var(--sonikra-accent-primary) !important;
+}
+
+html.theme-dark .bg-emerald-500,
+html.theme-dark [class*="bg-[#7CA787]"] {
+  background-color: var(--sonikra-success) !important;
+}
+
+html.theme-dark .bg-rose-600 {
+  background-color: var(--sonikra-error) !important;
+  color: var(--sonikra-bg-base) !important;
+}
+
+html.theme-dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.theme-dark select,
+html.theme-dark textarea {
+  background-color: var(--sonikra-bg-muted) !important;
+  color: var(--sonikra-text-primary) !important;
+  border-color: var(--sonikra-border-subtle) !important;
+}
+
+html.theme-dark input:focus,
+html.theme-dark select:focus,
+html.theme-dark textarea:focus {
+  border-color: var(--sonikra-accent-primary) !important;
+}
+
+html.theme-dark input[type="range"] {
+  accent-color: var(--sonikra-accent-primary);
+}
+
+html.theme-dark .recharts-cartesian-grid line,
+html.theme-dark .recharts-polar-grid line,
+html.theme-dark .recharts-polar-grid circle {
+  stroke: var(--sonikra-border-subtle) !important;
+}
+
+html.theme-dark .recharts-text,
+html.theme-dark .recharts-cartesian-axis-tick-value,
+html.theme-dark .recharts-legend-item-text {
+  fill: var(--sonikra-text-secondary) !important;
+  color: var(--sonikra-text-secondary) !important;
+}
+
+html.theme-dark .recharts-default-tooltip {
+  background-color: var(--sonikra-bg-muted) !important;
+  border: 1px solid var(--sonikra-border-subtle) !important;
+  border-radius: 12px !important;
+  color: var(--sonikra-text-primary) !important;
+}
+
+html.theme-dark {
+  scrollbar-color: #252D3D #0B0D12;
 }
 
 /* =========================================================================
    MODO DE ACESSIBILIDADE VISUAL (ALTO CONTRASTE & ESPAÇAMENTO RELAXADO)
-   Mantém a identidade orgânica e serena do Resonare com conformidade WCAG AAA
+   Conformidade WCAG AAA no Modo Claro Clínico e no Modo Escuro
    ========================================================================= */
 
-/* 1. MODO DE ALTO CONTRASTE */
-html.accessibility-high-contrast {
-  /* Textos mais escuros e nítidos */
-  color: #050505 !important;
+/* 1A. ALTO CONTRASTE EM SOFT LIGHT MODE */
+html.theme-light.accessibility-high-contrast {
+  --sonikra-bg-base: #F1F5F9;
+  --sonikra-bg-section-alt: #E2E8F0;
+  --sonikra-bg-surface: #FFFFFF;
+  --sonikra-border-subtle: #64748B;
+  --sonikra-border-strong: #334155;
+  --sonikra-text-primary: #020617;
+  --sonikra-text-secondary: #1E293B;
+  --sonikra-text-muted: #334155;
+  --sonikra-accent-primary: #115E59;
+  --sonikra-accent-hover: #134E4A;
+  color: #020617 !important;
 }
 
-html.accessibility-high-contrast body {
-  background-color: #F5EFE6 !important;
-  color: #050505 !important;
-}
-
-/* Cartões de alto contraste com bordas reforçadas em verde floresta escuro */
-html.accessibility-high-contrast .tactile-card,
-html.accessibility-high-contrast [class*="bg-[#FAF5EE]"],
-html.accessibility-high-contrast [class*="bg-[#FAF3EB]"] {
+html.theme-light.accessibility-high-contrast .tactile-card,
+html.theme-light.accessibility-high-contrast [class*="bg-[#FAF5EE]"],
+html.theme-light.accessibility-high-contrast [class*="bg-[#FAF3EB]"] {
   background-color: #FFFFFF !important;
-  border-color: #1A3824 !important;
+  border-color: #115E59 !important;
   border-width: 1.5px !important;
-  box-shadow: 0 4px 14px rgba(20, 45, 27, 0.12) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1) !important;
 }
 
-/* Cartões secundários e insets */
-html.accessibility-high-contrast [class*="bg-[#F2EFEB]"],
-html.accessibility-high-contrast [class*="bg-[#F4EDE5]"] {
-  background-color: #F4EFE6 !important;
-  border-color: #2D4C36 !important;
-  border-width: 1px !important;
+html.theme-light.accessibility-high-contrast h1,
+html.theme-light.accessibility-high-contrast h2,
+html.theme-light.accessibility-high-contrast h3,
+html.theme-light.accessibility-high-contrast h4,
+html.theme-light.accessibility-high-contrast strong {
+  color: #020617 !important;
 }
 
-/* Textos de suporte e metadados com contraste elevado */
-html.accessibility-high-contrast [class*="text-[#635F59]"],
-html.accessibility-high-contrast [class*="text-[#727971]"],
-html.accessibility-high-contrast [class*="text-[#554E45]"] {
-  color: #282521 !important;
-  font-weight: 500;
+html.theme-light.accessibility-high-contrast button:focus-visible,
+html.theme-light.accessibility-high-contrast input:focus-visible,
+html.theme-light.accessibility-high-contrast select:focus-visible {
+  outline: 3px solid #115E59 !important;
+  outline-offset: 2px !important;
 }
 
-/* Títulos com contraste máximo */
-html.accessibility-high-contrast h1,
-html.accessibility-high-contrast h2,
-html.accessibility-high-contrast h3,
-html.accessibility-high-contrast h4,
-html.accessibility-high-contrast strong {
-  color: #000000 !important;
+/* 1B. ALTO CONTRASTE EM DARK MODE */
+html.theme-dark.accessibility-high-contrast {
+  --sonikra-bg-base: #05070B;
+  --sonikra-bg-surface: #0D1119;
+  --sonikra-bg-muted: #141B29;
+  --sonikra-bg-elevated: #141B29;
+  --sonikra-border-subtle: #3E4D69;
+  --sonikra-border-strong: #64748B;
+  --sonikra-border: #3E4D69;
+  --sonikra-text-primary: #FFFFFF;
+  --sonikra-text-secondary: #CBD5E1;
+  --sonikra-text-muted: #94A3B8;
+  --sonikra-accent-primary: #5EEAD4;
+  --sonikra-ai-primary: #A5B4FC;
 }
 
-/* Botões primários com contraste intenso */
-html.accessibility-high-contrast button[class*="bg-[#3E674B]"],
-html.accessibility-high-contrast button[class*="bg-[#21432D]"] {
-  background-color: #112B1B !important;
-  color: #FFFFFF !important;
-  border: 1.5px solid #08170E !important;
-}
-
-/* Botões claros com bordas visíveis */
-html.accessibility-high-contrast button[class*="bg-[#FAF5EE]"],
-html.accessibility-high-contrast button[class*="bg-[#FAF3EB]"],
-html.accessibility-high-contrast button[class*="bg-white"] {
-  border-color: #183D24 !important;
+html.theme-dark.accessibility-high-contrast .tactile-card,
+html.theme-dark.accessibility-high-contrast [class*="bg-[#FAF5EE]"],
+html.theme-dark.accessibility-high-contrast [class*="bg-[#FAF3EB]"] {
+  border-color: #4B5E80 !important;
   border-width: 1.5px !important;
-  color: #050505 !important;
-  font-weight: 600;
 }
 
-/* Foco acessível WCAG AAA */
-html.accessibility-high-contrast button:focus-visible,
-html.accessibility-high-contrast input:focus-visible,
-html.accessibility-high-contrast select:focus-visible {
-  outline: 3px solid #102B19 !important;
+html.theme-dark.accessibility-high-contrast button:focus-visible,
+html.theme-dark.accessibility-high-contrast input:focus-visible,
+html.theme-dark.accessibility-high-contrast select:focus-visible {
+  outline: 3px solid #5EEAD4 !important;
   outline-offset: 2px !important;
 }
 

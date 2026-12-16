@@ -1,4 +1,4 @@
-# Resonare — Sistema de Telemetria e Modulação Acústica em Musicoterapia Neurológica (NMT)
+# Sonikra — Sistema de Telemetria e Modulação Acústica em Musicoterapia Neurológica (NMT)
 
 Plataforma integrada de tecnologia em saúde (*HealthTech / Neuroreabilitação*) desenvolvida para acompanhamento clínico, modulação acústica em tempo real, rascunhos de laudos assistidos por IA com revisão profissional obrigatória e salvaguardas sensoriais para pacientes neurodivergentes (TEA, TDAH, Síndrome de Down, Paralisia Cerebral e Transtornos do Processamento Auditivo).
 
@@ -6,7 +6,7 @@ Plataforma integrada de tecnologia em saúde (*HealthTech / Neuroreabilitação*
 
 ## 1. Visão Geral
 
-**Resonare — Telemetria e Modulação Acústica NMT** (*v2.5.0*)
+**Sonikra — Telemetria e Modulação Acústica NMT** (*v2.5.0*)
 
 - **Telemetria neuromotora e resiliência offline:** captura de latência motora (ms), desvio rítmico e precisão de sincronia, com fila local em **IndexedDB** e sincronização automática via `POST /api/telemetry` quando a conexão retorna.
 - **Salvaguardas acústicas transparentes:** limitador digital de referência configurado para teto de 65 dBA (com aviso explícito de que o volume real depende do dispositivo, volume do sistema operacional e fone de ouvido), envelope de ataque suave e botão de **Pausa Suave** imediata.
@@ -47,7 +47,7 @@ Plataforma integrada de tecnologia em saúde (*HealthTech / Neuroreabilitação*
 ## 3. Estrutura do Projeto
 
 ```text
-Resonare Release/
+Sonikra/
 ├── 01_schema.sql                               # Tabelas principais, enums, índices e RLS
 ├── 02_seed.sql                                 # Carga inicial de referência
 ├── 03_functions_views.sql                      # Views (security_invoker) e funções analíticas

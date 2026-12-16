@@ -29,6 +29,7 @@ import {
 import { useAccessibility } from '../context/AccessibilityContext.tsx';
 import { TherapistNotificationCenter } from './TherapistNotificationCenter.tsx';
 import { LanguageSwitcher } from './navigation/LanguageSwitcher.tsx';
+import { ThemeToggle } from './navigation/ThemeToggle.tsx';
 
 export const HeaderNav: React.FC = () => {
   const {
@@ -92,7 +93,7 @@ export const HeaderNav: React.FC = () => {
       label: 'Início',
       icon: Radio,
       visible: true,
-      title: 'Página Inicial do Resonare',
+      title: 'Página Inicial do Sonikra',
     },
     {
       id: 'clinical' as const,
@@ -178,31 +179,33 @@ export const HeaderNav: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 w-full max-w-full bg-[#FAF7F2]/90 backdrop-blur-xl border-b border-[#EAE4DC]/80 shadow-[0_1px_10px_rgba(33,67,45,0.04)] font-atkinson transition-all">
-      <div className="max-w-[1600px] mx-auto min-h-15 py-1.5 px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
+      <div className="max-w-[1600px] mx-auto min-h-15 py-1.5 px-3 sm:px-4 flex items-center justify-between gap-2 min-w-0">
         
-        {/* ================= 1. ESQUERDA: MARCA RESONARE ================= */}
+        {/* ================= 1. ESQUERDA: MARCA SONIKRA ================= */}
         <div
           onClick={() => setActiveView('landing')}
-          className="flex items-center gap-2.5 cursor-pointer group shrink-0 select-none"
-          title="Ir para a Página Inicial do Resonare"
+          className="flex items-center gap-2 cursor-pointer group shrink-0 select-none"
+          title="Ir para a Página Inicial do Sonikra"
         >
-          <div className="w-8.5 h-8.5 rounded-xl bg-linear-to-br from-[#3E674B] to-[#21432D] text-white flex items-center justify-center shadow-[0_2px_6px_rgba(33,67,45,0.2)] group-hover:scale-105 transition-all">
-            <Radio
-              className={`w-4 h-4 transition-transform duration-300 ${
-                isMetronomePulsing ? 'scale-125 text-[#A5D1AF]' : 'scale-100 text-white'
+          <div className="w-9 h-9 rounded-xl overflow-hidden bg-white border border-sonikra-border-subtle flex items-center justify-center shadow-xs group-hover:scale-105 transition-all shrink-0">
+            <img
+              src="/logo.jpeg"
+              alt="Logo Sonikra"
+              className={`w-full h-full object-cover transition-transform duration-300 ${
+                isMetronomePulsing ? 'scale-140' : 'scale-125'
               }`}
             />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
               <span className="font-lexend font-bold text-[15px] text-[#1E1B17] tracking-tight group-hover:text-[#3E674B] transition-colors leading-none">
-                Resonare
+                Sonikra
               </span>
-              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-[#EAE6E0] text-[#414942] border border-[#DDD6CC]">
+              <span className="hidden 2xl:inline text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-[#EAE6E0] text-[#414942] border border-[#DDD6CC]">
                 v2.5
               </span>
             </div>
-            <p className="text-[10px] text-[#727971] hidden xl:block leading-none mt-1">
+            <p className="text-[10px] text-[#727971] hidden 2xl:block leading-none mt-1">
               Musicoterapia Neurológica
             </p>
           </div>
@@ -211,46 +214,48 @@ export const HeaderNav: React.FC = () => {
         {/* ================= 2. CENTRO: LINKS PRIMÁRIOS + DROPDOWN DE MÓDULOS ================= */}
         <nav
           aria-label="Navegação Principal"
-          className="flex items-center flex-wrap sm:flex-nowrap bg-[#F3EFE9]/80 backdrop-blur-xs p-1 rounded-2xl border border-[#E5DFD6] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] gap-1 min-w-0"
+          className="flex items-center bg-[#F3EFE9]/80 backdrop-blur-xs p-1 rounded-2xl border border-[#E5DFD6] shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] gap-1 min-w-0 max-w-full shrink"
         >
-          {primaryLinks
-            .filter((item) => item.visible)
-            .map((item) => {
-              const Icon = item.icon;
-              const isActive = activeView === item.id;
+          <div className="flex items-center gap-0.5 sm:gap-1 min-w-0 overflow-x-auto no-scrollbar">
+            {primaryLinks
+              .filter((item) => item.visible)
+              .map((item) => {
+                const Icon = item.icon;
+                const isActive = activeView === item.id;
 
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setActiveView(item.id)}
-                  aria-label={`${item.label} — ${item.title}`}
-                  className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-lexend font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                    isActive
-                      ? 'bg-[#3E674B] text-white shadow-xs'
-                      : 'text-[#414942] hover:text-[#1E1B17] hover:bg-white/70'
-                  }`}
-                  title={item.title}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span className="hidden md:inline">{item.label}</span>
-                  {item.pulseDot && (
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full ${item.pulseDot} animate-pulse shrink-0`}
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-              );
-            })}
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveView(item.id)}
+                    aria-label={`${item.label} — ${item.title}`}
+                    className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-xl text-xs font-lexend font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'bg-[#3E674B] text-white shadow-xs'
+                        : 'text-[#414942] hover:text-[#1E1B17] hover:bg-white/70'
+                    }`}
+                    title={item.title}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="hidden xl:inline">{item.label}</span>
+                    {item.pulseDot && (
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${item.pulseDot} animate-pulse shrink-0`}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+          </div>
 
-          {/* Botão de Menu Suspenso "Módulos" para manter tudo em uma linha única */}
-          <div className="relative" ref={moreMenuRef}>
+          {/* Botão de Menu Suspenso "Módulos" fora do overflow para não cortar o popover */}
+          <div className="relative shrink-0" ref={moreMenuRef}>
             <button
               onClick={() => setIsMoreMenuOpen(!isMoreMenuOpen)}
               aria-haspopup="true"
               aria-expanded={isMoreMenuOpen}
               aria-label="Acessar módulos complementares e institucionais"
-              className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-lexend font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1 px-2 xl:px-2.5 py-1.5 rounded-xl text-xs font-lexend font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 isSecondaryActive || isMoreMenuOpen
                   ? 'bg-white text-[#21432D] shadow-xs border border-[#D8CEBF]'
                   : 'text-[#554E45] hover:text-[#1E1B17] hover:bg-white/70'
@@ -320,7 +325,7 @@ export const HeaderNav: React.FC = () => {
         </nav>
 
         {/* ================= 3. DIREITA: UTILITÁRIOS, SEGURANÇA E PERFIL (1 LINHA) ================= */}
-        <div className="flex items-center gap-2 shrink-0 flex-nowrap">
+        <div className="flex items-center gap-1.5 shrink-0 flex-nowrap">
           {/* Indicador de Telemetria Offline / Sincronização Pendente (IndexedDB) */}
           {(!isOnline || pendingOfflineTelemetryCount > 0) && (
             <button
@@ -392,6 +397,9 @@ export const HeaderNav: React.FC = () => {
             </span>
           </button>
 
+          {/* Alternador de Tema (Dark Mode Neuro-Friendly / Light Mode) */}
+          <ThemeToggle compact />
+
           {/* Seletor de Idioma Embutido no Header */}
           <LanguageSwitcher position="inline" />
 
@@ -421,7 +429,7 @@ export const HeaderNav: React.FC = () => {
                 <div className="w-6 h-6 rounded-lg bg-[#3E674B] text-white flex items-center justify-center font-lexend font-bold text-[11px] shrink-0">
                   {currentUser.avatar}
                 </div>
-                <div className="hidden sm:block">
+                <div className="hidden 2xl:block">
                   <span className="font-lexend font-bold text-xs text-[#1E1B17] block leading-none group-hover:text-[#3E674B] transition-colors">
                     {currentUser.nome.split(' ')[0]}
                   </span>

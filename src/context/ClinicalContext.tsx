@@ -975,7 +975,7 @@ export const ClinicalProvider: React.FC<{ children: ReactNode }> = ({ children }
           notas_cuidador: caregiverLogs[0]?.anotacao || 'Sessão tranquila com engajamento motor',
           observacoes_terapeuta: therapistNotes.parecer,
           parametros_atuais: prescription,
-          idioma: localStorage.getItem('resonare_locale_v1') || 'pt',
+          idioma: localStorage.getItem('sonikra_locale_v1') || 'pt',
         }),
       });
 

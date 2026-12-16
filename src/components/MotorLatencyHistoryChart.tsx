@@ -178,7 +178,7 @@ export const MotorLatencyHistoryChart: React.FC = () => {
 
   // Copy clinical summary to clipboard
   const handleCopySummary = () => {
-    const text = `[RESONARE • RELATÓRIO LONGITUDINAL DE LATÊNCIA MOTORA]
+    const text = `[SONIKRA • RELATÓRIO LONGITUDINAL DE LATÊNCIA MOTORA]
 Paciente: ${activePatient.nome} (${activePatient.prontuario})
 Diagnóstico: ${activePatient.diagnostico_base}
 Sessões Analisadas: ${rawHistory.length} sessões

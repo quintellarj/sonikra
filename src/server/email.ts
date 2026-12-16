@@ -149,7 +149,7 @@ export async function dispatchServiceRequestEmails(input: ServiceRequestEmailDis
           port: smtpPort,
           user: gmailUser,
           pass: gmailPass,
-          from: `Resonare Clinical Music Care <${gmailUser}>`,
+          from: `Sonikra Clinical Music Care <${gmailUser}>`,
           to: input.emailClinica,
           subject: input.assuntoClinica,
           html: input.corpoClinicaHtml,
@@ -171,7 +171,7 @@ export async function dispatchServiceRequestEmails(input: ServiceRequestEmailDis
           port: smtpPort,
           user: gmailUser,
           pass: gmailPass,
-          from: `Resonare Clinical Music Care <${gmailUser}>`,
+          from: `Sonikra Clinical Music Care <${gmailUser}>`,
           to: input.emailSolicitante,
           subject: input.assuntoConfirmacao,
           html: input.corpoConfirmacaoHtml,
@@ -200,7 +200,7 @@ export async function dispatchServiceRequestEmails(input: ServiceRequestEmailDis
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            from: process.env.EMAIL_FROM || 'Resonare <onboarding@resend.dev>',
+            from: process.env.EMAIL_FROM || 'Sonikra <onboarding@resend.dev>',
             to: [input.emailClinica],
             reply_to: input.emailSolicitante,
             subject: input.assuntoClinica,
@@ -217,7 +217,7 @@ export async function dispatchServiceRequestEmails(input: ServiceRequestEmailDis
 
       if (!emailConfirmacaoDisparado && input.emailSolicitante && input.emailSolicitante.includes('@')) {
         const resendPayload: Record<string, unknown> = {
-          from: process.env.EMAIL_FROM || 'Resonare <onboarding@resend.dev>',
+          from: process.env.EMAIL_FROM || 'Sonikra <onboarding@resend.dev>',
           to: [input.emailSolicitante],
           subject: input.assuntoConfirmacao,
           html: input.corpoConfirmacaoHtml,
@@ -255,8 +255,8 @@ export async function dispatchServiceRequestEmails(input: ServiceRequestEmailDis
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            sender: { name: 'Resonare', email: brevoSenderEmail },
-            to: [{ email: input.emailClinica, name: 'Clínica Resonare' }],
+            sender: { name: 'Sonikra', email: brevoSenderEmail },
+            to: [{ email: input.emailClinica, name: 'Clínica Sonikra' }],
             replyTo: { email: input.emailSolicitante, name: input.nome || 'Solicitante' },
             subject: input.assuntoClinica,
             htmlContent: input.corpoClinicaHtml,
@@ -272,14 +272,14 @@ export async function dispatchServiceRequestEmails(input: ServiceRequestEmailDis
 
       if (!emailConfirmacaoDisparado && input.emailSolicitante && input.emailSolicitante.includes('@')) {
         const brevoPayload: Record<string, unknown> = {
-          sender: { name: 'Resonare Clínica', email: brevoSenderEmail },
+          sender: { name: 'Sonikra Clínica', email: brevoSenderEmail },
           to: [{ email: input.emailSolicitante, name: input.nome || 'Solicitante' }],
           subject: input.assuntoConfirmacao,
           htmlContent: input.corpoConfirmacaoHtml,
           textContent: input.corpoConfirmacaoTexto,
         };
         if (input.emailClinica) {
-          brevoPayload.replyTo = { email: input.emailClinica, name: 'Clínica Resonare' };
+          brevoPayload.replyTo = { email: input.emailClinica, name: 'Clínica Sonikra' };
         }
         const brevoRes2 = await fetch('https://api.brevo.com/v3/smtp/email', {
           method: 'POST',

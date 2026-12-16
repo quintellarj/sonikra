@@ -209,7 +209,7 @@ export async function exportClinicalReportToPdf(
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(13.5);
       doc.setTextColor(...cForest);
-      doc.text(sanitizePdfText('RESONARE · MUSICOTERAPIA NEUROLÓGICA (NMT)'), margin, curY);
+      doc.text(sanitizePdfText('SONIKRA · MUSICOTERAPIA NEUROLÓGICA (NMT)'), margin, curY);
 
       curY += 4.8;
       const subLines = wrapLines(
@@ -300,8 +300,8 @@ export async function exportClinicalReportToPdf(
     // Cabeçalho das páginas seguintes (colunas separadas)
     const leftHeadLines = wrapLines(
       isDraft
-        ? 'RESONARE · RASCUNHO DE LAUDO NMT (CONTINUAÇÃO)'
-        : 'RESONARE · PRONTUÁRIO CLÍNICO NMT (CONTINUAÇÃO)',
+        ? 'SONIKRA · RASCUNHO DE LAUDO NMT (CONTINUAÇÃO)'
+        : 'SONIKRA · PRONTUÁRIO CLÍNICO NMT (CONTINUAÇÃO)',
       contentWidth - 65,
       'bold',
       9.5
@@ -893,7 +893,7 @@ export async function exportClinicalReportToPdf(
     ? 'Nome / CRMT / Carimbo do Profissional'
     : clinicalReport.revisao_profissional?.revisado_em_iso
       ? `Confirmado em ${new Date(clinicalReport.revisao_profissional.revisado_em_iso).toLocaleString('pt-BR')}`
-      : 'Resonare Centro de Neuroreabilitação';
+      : 'Sonikra Centro de Neuroreabilitação';
 
   const sigTitleLines = wrapLines(sigTitleText, sigWidth - 4, 'bold', isDraft ? 7.6 : 8.2);
   const sigSub1Lines = wrapLines(sigSub1Text, sigWidth - 4, 'normal', 6.9);
@@ -963,7 +963,7 @@ export async function exportClinicalReportToPdf(
 
     const footerLeftText = isDraft
       ? 'RASCUNHO (Apoio de IA - requer revisão e assinatura profissional) · LGPD Art. 11 · Confidencial'
-      : 'Resonare Clínica · Gerado com apoio de IA e revisado pelo profissional · LGPD Art. 11 · Confidencial';
+      : 'Sonikra Clínica · Gerado com apoio de IA e revisado pelo profissional · LGPD Art. 11 · Confidencial';
     const footerLeftLines = wrapLines(footerLeftText, contentWidth - 28, 'normal', 7.0);
     drawLines(footerLeftLines.slice(0, 1), margin, pageHeight - 8.5, 3.2, {
       style: 'normal',
