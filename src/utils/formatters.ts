@@ -92,11 +92,11 @@ export async function fetchAddressByCep(cep: string): Promise<ViaCepResponse | n
   }
 }
 
-// Utilitário de sanitização contra CSV Formula Injection (CWE-1236)
-function sanitizeCsvCell(value: any): string {
+// Utilitário de sanitização contra CSV/XLS Formula Injection (CWE-1236 — M-01)
+export function sanitizeCsvCell(value: any): string {
   const str = value === null || value === undefined ? '' : String(value);
-  // Se começar com caracteres de fórmula (=, +, -, @, tab, retorno), prefixa com apóstrofo
-  if (/^[=+\-@\t\r]/.test(str)) {
+  // Se começar (mesmo após espaços) com caracteres de fórmula (=, +, -, @, tab, CR, LF), prefixa com apóstrofo
+  if (/^[\s]*[=+\-@\t\r\n]/.test(str)) {
     return `'${str}`;
   }
   return str;
@@ -160,8 +160,8 @@ export function exportToXls<T extends Record<string, any>>(
   const headerHtml = columns
     .map(
       (c) =>
-        `<th style="background-color:#3E674B;color:#FFFFFF;padding:8px;font-family:Arial;">${escapeHtmlEntities(
-          c.header
+        `<th style="background-color:#0F766E;color:#FFFFFF;padding:8px;font-family:Arial;">${escapeHtmlEntities(
+          sanitizeCsvCell(c.header)
         )}</th>`
     )
     .join('');
@@ -169,12 +169,12 @@ export function exportToXls<T extends Record<string, any>>(
   const rowsHtml = rows
     .map(
       (row, idx) =>
-        `<tr style="background-color:${idx % 2 === 0 ? '#FFFFFF' : '#F9F7F4'};">` +
+        `<tr style="background-color:${idx % 2 === 0 ? '#FFFFFF' : '#F7F9FA'};">` +
         columns
           .map((col) => {
             const val = row[col.key];
-            const safeStrVal = escapeHtmlEntities(val);
-            return `<td style="padding:6px;border:1px solid #E0D9D1;font-family:Arial;">${safeStrVal}</td>`;
+            const safeStrVal = escapeHtmlEntities(sanitizeCsvCell(val));
+            return `<td style="padding:6px;border:1px solid #E2E8F0;font-family:Arial;">${safeStrVal}</td>`;
           })
           .join('') +
         '</tr>'

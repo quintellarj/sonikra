@@ -233,6 +233,39 @@ CREATE POLICY "LGPD_Prontuario_Delete_Admin" ON public.pacientes_alunos
   FOR DELETE TO authenticated
   USING (public.fn_is_admin());
 
+-- M-06: Proteção em nível de coluna em pacientes_alunos (apenas admin ou RT da instituição pode alterar vínculos/instituição)
+CREATE OR REPLACE FUNCTION public.fn_proteger_vinculos_pacientes_alunos()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF auth.uid() IS NULL OR public.fn_is_admin() THEN
+    RETURN NEW;
+  END IF;
+
+  IF (
+    NEW.instituicao_id IS DISTINCT FROM OLD.instituicao_id
+    OR NEW.terapeuta_responsavel_id IS DISTINCT FROM OLD.terapeuta_responsavel_id
+    OR NEW.responsavel_tecnico_nome IS DISTINCT FROM OLD.responsavel_tecnico_nome
+    OR NEW.profissionais_autorizados_ids IS DISTINCT FROM OLD.profissionais_autorizados_ids
+  ) THEN
+    IF OLD.instituicao_id IS NULL OR NOT public.fn_usuario_rt_instituicao(OLD.instituicao_id) THEN
+      RAISE EXCEPTION 'Alteração de instituição ou profissionais autorizados do prontuário é restrita ao Administrador ou Responsável Técnico (LGPD Art. 11).';
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_proteger_vinculos_pacientes_alunos ON public.pacientes_alunos;
+CREATE TRIGGER trg_proteger_vinculos_pacientes_alunos
+  BEFORE UPDATE ON public.pacientes_alunos
+  FOR EACH ROW
+  EXECUTE FUNCTION public.fn_proteger_vinculos_pacientes_alunos();
+
 -- =============================================================================
 -- 5. POVOAMENTO DAS INSTITUIÇÕES (IDEMPOTENTE POR ID OU CNPJ)
 -- =============================================================================

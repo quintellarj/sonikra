@@ -8,6 +8,7 @@ import {
   requireClinicalRole,
   verifyClinicalPatientAccess,
 } from '../auth.ts';
+import { logger } from '../logger.ts';
 
 export const telemetryRouter = Router();
 
@@ -256,8 +257,8 @@ telemetryRouter.post(
         persistedToDatabase,
         timestamp: new Date().toISOString(),
       });
-    } catch (err) {
-      console.error('Erro em POST /api/telemetry:', err);
+    } catch (err: any) {
+      logger.error('telemetry_post_error', { reason: err?.message || 'unknown' });
       await recordClinicalAudit({
         req,
         acao: 'CREATE',
@@ -363,8 +364,8 @@ telemetryRouter.get(
       });
 
       return res.status(200).json(payload);
-    } catch (err) {
-      console.error('Erro em GET /api/telemetry:', err);
+    } catch (err: any) {
+      logger.error('telemetry_get_error', { reason: err?.message || 'unknown' });
       await recordClinicalAudit({
         req,
         acao: 'READ',

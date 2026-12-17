@@ -12,6 +12,7 @@ import {
   verifyClinicalPatientAccess,
 } from '../auth.ts';
 import { computeTelemetryMetrics } from './telemetry.ts';
+import { logger } from '../logger.ts';
 
 export const clinicalAiRouter = Router();
 
@@ -419,7 +420,7 @@ async function handleStructuredClinicalAnalysis(
       aviso_ia: AI_REPORT_DISCLAIMER,
     });
   } catch (error: any) {
-    console.error('Erro na análise clínica com Gemini:', error?.message || 'unknown');
+    logger.error('gemini_clinical_analysis_failed', { reason: error?.message || 'unknown' });
     await recordClinicalAudit({
       req,
       acao: 'AI_ANALYSIS',

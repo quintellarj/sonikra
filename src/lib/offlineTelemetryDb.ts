@@ -186,6 +186,15 @@ export async function getPendingTelemetryEventCount(
   return batches.reduce((acc, item) => acc + item.events.length, 0);
 }
 
+/**
+ * Limpa a fila local de telemetria em IndexedDB (usado no logout para dispositivos compartilhados — L-04).
+ */
+export async function clearOfflineTelemetryQueue(
+  store: OfflineTelemetryStore = defaultStore
+): Promise<void> {
+  await store.clear();
+}
+
 export async function flushPendingTelemetry(options?: {
   store?: OfflineTelemetryStore;
   getHeaders?: () => Record<string, string>;

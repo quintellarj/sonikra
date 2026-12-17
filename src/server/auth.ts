@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { getClientIp } from './security.ts';
+import { logger } from './logger.ts';
 
 export interface ClinicalUserContext {
   authUserId: string;
@@ -186,10 +187,10 @@ export async function recordClinicalAudit(event: ClinicalAuditEvent): Promise<vo
     });
 
     if (error) {
-      console.warn('[AUDITORIA] Falha ao gravar registro em auditoria_clinica:', error.message);
+      logger.warn('clinical_audit_insert_failed', { reason: error.message });
     }
   } catch (err: any) {
-    console.warn('[AUDITORIA] Exceção ao gravar registro em auditoria_clinica:', err?.message || err);
+    logger.warn('clinical_audit_insert_exception', { reason: err?.message || 'unknown' });
   }
 }
 
@@ -230,6 +231,16 @@ export async function requireClinicalRole(
     }
 
     const authUser = authData.user;
+
+    // M-05: exige e-mail confirmado no Supabase Auth (bloqueia pre-takeover por contas não verificadas)
+    if (!authUser.email_confirmed_at) {
+      return res.status(403).json({
+        success: false,
+        error: 'Conta com e-mail não confirmado. Confirme seu cadastro antes de acessar rotas clínicas.',
+        code: 'EMAIL_NOT_CONFIRMED',
+      });
+    }
+
     const lookupClient = getSupabaseAdminClient() || supabaseClient;
 
     let { data: usuario, error: userError } = await lookupClient
@@ -290,7 +301,7 @@ export async function requireClinicalRole(
 
     return next();
   } catch (err: any) {
-    console.error('[AUTH] Falha inesperada na validação de JWT Supabase:', err?.message || err);
+    logger.error('auth_jwt_validation_error', { reason: err?.message || 'unknown' });
     return res.status(401).json({
       success: false,
       error: 'Não foi possível validar a sessão clínica.',

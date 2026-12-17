@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { UserAccount, UserRole, TherapistProfileData } from '../types/auth.ts';
 import { supabase } from '../lib/supabaseClient.ts';
+import { clearOfflineTelemetryQueue } from '../lib/offlineTelemetryDb.ts';
 
 interface AuthContextType {
   currentUser: UserAccount | null;
@@ -269,6 +270,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const logout = () => {
     supabase.auth.signOut().catch(() => {});
+    clearOfflineTelemetryQueue().catch(() => {});
     if (typeof window !== 'undefined') {
       localStorage.removeItem('sonikra_cadastros_pacientes');
       localStorage.removeItem('sonikra_cadastros_tutores');

@@ -33,13 +33,25 @@ export function createApp() {
   app.use(corsMiddleware);
   app.use(csrfProtection);
   app.use(requestLoggerMiddleware);
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '256kb' }));
 
-  // Healthcheck operacional (sem dados pessoais ou segredos)
+  // Healthcheck operacional (mínimo em produção para evitar reconhecimento — L-01)
   app.get('/health', (_req: Request, res: Response) => {
     const supabaseCfg = getServerSupabaseConfig();
     const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
     const geminiConfigured = Boolean(geminiKey) && geminiKey !== 'MY_GEMINI_API_KEY';
+
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(200).json({
+        status: 'ok',
+        service: 'sonikra-nmt',
+        timestamp: new Date().toISOString(),
+        dependencies: {
+          supabaseConfigured: supabaseCfg.isConfigured,
+          geminiConfigured,
+        },
+      });
+    }
 
     return res.status(200).json({
       status: 'ok',

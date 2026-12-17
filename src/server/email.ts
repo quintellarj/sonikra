@@ -1,5 +1,6 @@
 import tls from 'tls';
 import { maskEmail } from './security.ts';
+import { logger } from './logger.ts';
 
 const CONTROL_OR_HEADER_INJECTION_REGEX = /[\x00-\x1F\x7F\r\n]/;
 const STRICT_EMAIL_REGEX =
@@ -61,11 +62,11 @@ export function sendSmtpEmail({
 
       // Bloqueia imediatamente qualquer tentativa de injeção de comandos SMTP / cabeçalhos MIME
       if (!isValidStrictEmail(cleanUser) || !isValidStrictEmail(cleanTo)) {
-        console.warn('[SMTP SECURITY] Endereço de remetente ou destinatário inválido rejeitado.');
+        logger.warn('smtp_rejected_invalid_address');
         return resolve(false);
       }
       if (!cleanFrom || CONTROL_OR_HEADER_INJECTION_REGEX.test(from)) {
-        console.warn('[SMTP SECURITY] Cabeçalho From inválido rejeitado.');
+        logger.warn('smtp_rejected_invalid_from_header');
         return resolve(false);
       }
 
@@ -135,24 +136,24 @@ export function sendSmtpEmail({
           socket.write(`QUIT\r\n`);
           resolve(true);
         } else if (code >= 400) {
-          console.error(`[SMTP ERROR] Resposta do servidor (${code}): ${data.trim()}`);
+          logger.error('smtp_server_rejected', { smtpCode: code });
           socket.end();
           resolve(false);
         }
       });
 
       socket.on('error', (err) => {
-        console.error('[SMTP ERROR] Falha no socket TLS:', err.message);
+        logger.error('smtp_tls_socket_error', { reason: err.message });
         resolve(false);
       });
 
       socket.setTimeout(12000, () => {
-        console.warn('[SMTP TIMEOUT] Tempo limite de conexão com o servidor SMTP expirou.');
+        logger.warn('smtp_timeout');
         socket.destroy();
         resolve(false);
       });
     } catch (e: any) {
-      console.error('[SMTP ERROR] Exceção ao preparar envio:', e.message);
+      logger.error('smtp_prepare_exception', { reason: e?.message || 'unknown' });
       resolve(false);
     }
   });

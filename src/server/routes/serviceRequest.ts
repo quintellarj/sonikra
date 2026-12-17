@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { Request, Response, Router } from 'express';
 import { createRateLimiter, escapeHtml } from '../security.ts';
 import { dispatchServiceRequestEmails, isValidStrictEmail, sanitizeHeaderValue } from '../email.ts';
@@ -46,7 +47,8 @@ serviceRequestRouter.post(
       const safeTipoServico = sanitizeHeaderValue(tipoServico || '', 150);
       const safeMensagem = typeof mensagem === 'string' ? mensagem.slice(0, 3000) : '';
 
-      const protocolTicket = `REQ-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const entropyHex = crypto.randomBytes(4).toString('hex').toUpperCase();
+      const protocolTicket = `REQ-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${entropyHex}`;
       const emailSolicitante = rawEmail || 'Não informado';
       const emailClinica = (process.env.VALIDACAO_EMAIL || '').trim();
       const dataHoraFormatada = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -211,16 +213,20 @@ Equipe Sonikra Clinical Music Care`;
               status: 'Aguardando Validação',
             }),
           });
-          console.log(`[SUPABASE] Registro ${protocolTicket} gravado com status 'Aguardando Validação'.`);
-        } catch (dbErr) {
-          console.warn('[SUPABASE] Falha ao gravar no Supabase:', dbErr);
+          logger.info('service_request_persisted', { protocolTicket });
+        } catch (dbErr: any) {
+          logger.warn('service_request_persist_failed', {
+            protocolTicket,
+            reason: dbErr?.message || 'unknown',
+          });
         }
       }
 
+      // M-04: não expõe o e-mail interno VALIDACAO_EMAIL na resposta pública
       return res.status(200).json({
         success: true,
         protocolTicket,
-        emailClinica: emailClinica || null,
+        emailClinica: null,
         emailSolicitante,
         emailClinicaDisparado,
         emailConfirmacaoDisparado,
@@ -229,7 +235,7 @@ Equipe Sonikra Clinical Music Care`;
         timestamp: new Date().toISOString(),
       });
     } catch (err: any) {
-      console.error('Erro ao processar solicitação de serviço:', err);
+      logger.error('service_request_error', { reason: err?.message || 'unknown' });
       return res.status(500).json({
         success: false,
         error: 'Erro interno ao processar solicitação.',

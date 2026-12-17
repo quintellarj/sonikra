@@ -52,18 +52,30 @@ export const UserManagementView: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const [pacientes, setPacientes] = useState<AlunoPaciente[]>(() => {
-    const saved = localStorage.getItem('sonikra_cadastros_pacientes');
-    return saved ? JSON.parse(saved) : INITIAL_PACIENTES;
+    try {
+      const saved = localStorage.getItem('sonikra_cadastros_pacientes');
+      return saved ? JSON.parse(saved) : INITIAL_PACIENTES;
+    } catch {
+      return INITIAL_PACIENTES;
+    }
   });
 
   const [tutores, setTutores] = useState<TutorFamiliar[]>(() => {
-    const saved = localStorage.getItem('sonikra_cadastros_tutores');
-    return saved ? JSON.parse(saved) : INITIAL_TUTORES;
+    try {
+      const saved = localStorage.getItem('sonikra_cadastros_tutores');
+      return saved ? JSON.parse(saved) : INITIAL_TUTORES;
+    } catch {
+      return INITIAL_TUTORES;
+    }
   });
 
   const [instituicoes, setInstituicoes] = useState<InstituicaoParceira[]>(() => {
-    const saved = localStorage.getItem('sonikra_cadastros_instituicoes');
-    return saved ? JSON.parse(saved) : INITIAL_INSTITUICOES;
+    try {
+      const saved = localStorage.getItem('sonikra_cadastros_instituicoes');
+      return saved ? JSON.parse(saved) : INITIAL_INSTITUICOES;
+    } catch {
+      return INITIAL_INSTITUICOES;
+    }
   });
 
   useEffect(() => {
@@ -202,12 +214,28 @@ export const UserManagementView: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const MAX_CSV_FILE_BYTES = 2 * 1024 * 1024; // 2 MB
+    const MAX_IMPORT_ROWS = 500;
+    const isAllowedExt = /\.(csv|txt)$/i.test(file.name);
+
+    if (!isAllowedExt) {
+      showNotification('Formato inválido. Envie apenas arquivos .CSV ou .TXT.', 'error');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    if (file.size > MAX_CSV_FILE_BYTES) {
+      showNotification('Arquivo excede o limite de segurança de 2 MB.', 'error');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (evt) => {
       try {
         const text = (evt.target?.result as string) || '';
         if (activeTab === 'pacientes') {
-          const novos = parseImportedPacientes(text);
+          const novos = parseImportedPacientes(text).slice(0, MAX_IMPORT_ROWS);
           if (!novos.length) {
             showNotification('O arquivo está vazio ou o formato não foi reconhecido.', 'error');
             return;
@@ -215,7 +243,7 @@ export const UserManagementView: React.FC = () => {
           setPacientes((prev) => [...novos, ...prev]);
           showNotification(`${novos.length} alunos/pacientes importados com sucesso!`);
         } else if (activeTab === 'tutores') {
-          const novos = parseImportedTutores(text);
+          const novos = parseImportedTutores(text).slice(0, MAX_IMPORT_ROWS);
           if (!novos.length) {
             showNotification('O arquivo está vazio ou o formato não foi reconhecido.', 'error');
             return;
@@ -223,7 +251,7 @@ export const UserManagementView: React.FC = () => {
           setTutores((prev) => [...novos, ...prev]);
           showNotification(`${novos.length} tutores importados com sucesso!`);
         } else {
-          const novas = parseImportedInstituicoes(text);
+          const novas = parseImportedInstituicoes(text).slice(0, MAX_IMPORT_ROWS);
           if (!novas.length) {
             showNotification('O arquivo está vazio ou o formato não foi reconhecido.', 'error');
             return;
