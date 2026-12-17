@@ -7,6 +7,8 @@ import {
   OverallProgressStatus,
 } from '../types/clinical.ts';
 import { AI_REPORT_DISCLAIMER } from '../lib/gemini/config.ts';
+import { SupportedLocale } from '../i18n/index.ts';
+import { translateString } from '../i18n/systemTranslator.ts';
 
 /**
  * Sanitiza caracteres Unicode fora da tabela WinAnsi do jsPDF (Helvetica)
@@ -104,8 +106,24 @@ export async function exportClinicalReportToPdf(
   clinicalReport: ClinicalReportSchema,
   patient: PatientProfile,
   sessionData: ClinicalSessionData,
-  prescription: AcousticParameters
+  prescription: AcousticParameters,
+  locale?: SupportedLocale
 ): Promise<{ success: boolean; filename: string; reportPayload: TherapeuticTelemetryReport }> {
+  const docLang =
+    typeof document !== 'undefined' ? (document.documentElement.lang || '').toLowerCase() : 'pt';
+  const activeLocale: SupportedLocale =
+    locale ||
+    (docLang === 'en' || docLang === 'es' || docLang === 'fr' ? (docLang as SupportedLocale) : 'pt');
+  const dateLocaleMap: Record<SupportedLocale, string> = {
+    pt: 'pt-BR',
+    en: 'en-US',
+    es: 'es-ES',
+    fr: 'fr-FR',
+  };
+  const dateLocale = dateLocaleMap[activeLocale];
+  const tPdf = (text: string): string =>
+    activeLocale === 'pt' ? text : translateString(text, activeLocale);
+
   const telemetryReport = buildTherapeuticTelemetryReport(
     clinicalReport,
     patient,
@@ -153,7 +171,7 @@ export async function exportClinicalReportToPdf(
   ): string[] => {
     doc.setFont(family, style);
     doc.setFontSize(fontSize);
-    const cleaned = sanitizePdfText(text);
+    const cleaned = sanitizePdfText(tPdf(text));
     if (!cleaned) return [''];
     return doc.splitTextToSize(cleaned, Math.max(10, maxWidth));
   };
@@ -209,7 +227,7 @@ export async function exportClinicalReportToPdf(
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(13.5);
       doc.setTextColor(...cForest);
-      doc.text(sanitizePdfText('SONIKRA · MUSICOTERAPIA NEUROLÓGICA (NMT)'), margin, curY);
+      doc.text(sanitizePdfText(tPdf('SONIKRA · MUSICOTERAPIA NEUROLÓGICA (NMT)')), margin, curY);
 
       curY += 4.8;
       const subLines = wrapLines(
@@ -231,8 +249,8 @@ export async function exportClinicalReportToPdf(
 
       // Bloco de título à esquerda e metadados à direita em colunas isoladas (zero sobreposição)
       curY += 6;
-      const dataFormatada = new Date().toLocaleDateString('pt-BR');
-      const horaFormatada = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const dataFormatada = new Date().toLocaleDateString(dateLocale);
+      const horaFormatada = new Date().toLocaleTimeString(dateLocale, { hour: '2-digit', minute: '2-digit' });
       const laudoId = `LAU-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${patient.prontuario.replace(/[^A-Za-z0-9]/g, '')}`;
 
       const titleColW = contentWidth - 58;
@@ -249,7 +267,7 @@ export async function exportClinicalReportToPdf(
       // Metadados na coluna direita
       const metaLines = [
         sanitizePdfText(`ID: ${laudoId}`),
-        sanitizePdfText(`Emissão: ${dataFormatada} às ${horaFormatada}`),
+        sanitizePdfText(tPdf(`Emissão: ${dataFormatada} às ${horaFormatada}`)),
       ];
       const metaEndY = drawLines(metaLines, pageWidth - margin, curY - 0.5, 4.2, {
         style: 'normal',
@@ -971,7 +989,7 @@ export async function exportClinicalReportToPdf(
       color: cMuted,
     });
 
-    drawLines([`Página ${i} de ${totalPages}`], pageWidth - margin, pageHeight - 8.5, 3.2, {
+    drawLines([sanitizePdfText(tPdf(`Página ${i} de ${totalPages}`))], pageWidth - margin, pageHeight - 8.5, 3.2, {
       style: 'normal',
       fontSize: 7.0,
       color: cMuted,

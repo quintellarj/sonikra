@@ -5,6 +5,11 @@ import {
   applyPatternReplacements,
   applyInlinePatternReplacements,
 } from './panelTranslations.ts';
+import {
+  EXTENDED_PHRASE_DICTIONARY,
+  EXTENDED_SEGMENT_REPLACEMENTS,
+  applyExtendedPatternReplacements,
+} from './extendedTranslations.ts';
 
 type TranslationTuple = [en: string, es: string, fr: string];
 
@@ -769,15 +774,24 @@ const LOCALE_INDEX: Record<'en' | 'es' | 'fr', 0 | 1 | 2> = {
 const COMBINED_PHRASE_DICTIONARY: Record<string, TranslationTuple> = {
   ...PHRASE_DICTIONARY,
   ...PANEL_PHRASE_DICTIONARY,
+  ...EXTENDED_PHRASE_DICTIONARY,
 };
 
-const LOWERCASE_PHRASE_MAP = new Map<string, TranslationTuple>(
-  Object.entries(COMBINED_PHRASE_DICTIONARY).map(([k, v]) => [k.toLowerCase(), v])
+const normalizeWhitespace = (value: string): string => value.replace(/\s+/g, ' ').trim();
+
+const NORMALIZED_PHRASE_MAP = new Map<string, TranslationTuple>(
+  Object.entries(COMBINED_PHRASE_DICTIONARY).map(([k, v]) => [normalizeWhitespace(k), v])
 );
 
-const ALL_SEGMENT_REPLACEMENTS = [...PANEL_SEGMENT_REPLACEMENTS, ...SEGMENT_REPLACEMENTS].sort(
-  (a, b) => b.pt.length - a.pt.length
+const LOWERCASE_PHRASE_MAP = new Map<string, TranslationTuple>(
+  Object.entries(COMBINED_PHRASE_DICTIONARY).map(([k, v]) => [normalizeWhitespace(k).toLowerCase(), v])
 );
+
+const ALL_SEGMENT_REPLACEMENTS = [
+  ...EXTENDED_SEGMENT_REPLACEMENTS,
+  ...PANEL_SEGMENT_REPLACEMENTS,
+  ...SEGMENT_REPLACEMENTS,
+].sort((a, b) => b.pt.length - a.pt.length);
 
 const DOCUMENT_TITLES: Record<SupportedLocale, string> = {
   pt: 'Sonikra — Musicoterapia Neurológica Adaptativa e NMT',
@@ -788,7 +802,7 @@ const DOCUMENT_TITLES: Record<SupportedLocale, string> = {
 
 /**
  * Traduz uma string em Português para o idioma selecionado (pt, en, es, fr)
- * preservando espaços periféricos.
+ * preservando espaços periféricos e normalizando quebras de linha de JSX.
  */
 export function translateString(rawText: string, locale: SupportedLocale): string {
   if (!rawText || locale === 'pt') return rawText;
@@ -799,23 +813,26 @@ export function translateString(rawText: string, locale: SupportedLocale): strin
 
   if (!trimmed) return rawText;
 
+  const normalized = normalizeWhitespace(trimmed);
   const tupleIdx = LOCALE_INDEX[locale];
 
-  // 1. Correspondência exata (ou case-insensitive) no dicionário unificado (landing + painéis)
+  // 1. Correspondência exata (ou case-insensitive) no dicionário unificado (landing + painéis + laudos)
   const exact =
-    COMBINED_PHRASE_DICTIONARY[trimmed] || LOWERCASE_PHRASE_MAP.get(trimmed.toLowerCase());
+    NORMALIZED_PHRASE_MAP.get(normalized) || LOWERCASE_PHRASE_MAP.get(normalized.toLowerCase());
   if (exact) {
     return `${leadingSpace}${exact[tupleIdx]}${trailingSpace}`;
   }
 
-  // 2. Padrões dinâmicos com números, contadores e datas
-  const patternMatch = applyPatternReplacements(trimmed, locale);
+  // 2. Padrões dinâmicos com números, contadores, nomes e datas
+  const patternMatch =
+    applyPatternReplacements(normalized, locale) ??
+    applyExtendedPatternReplacements(normalized, locale);
   if (patternMatch !== null) {
     return `${leadingSpace}${patternMatch}${trailingSpace}`;
   }
 
   // 3. Substituição inteligente de frases/termos compostos + padrões inline (para fragmentos JSX)
-  let result = applyInlinePatternReplacements(trimmed, locale);
+  let result = applyInlinePatternReplacements(normalized, locale);
   for (const seg of ALL_SEGMENT_REPLACEMENTS) {
     if (result.includes(seg.pt)) {
       result = result.split(seg.pt).join(seg[locale]);
