@@ -7,6 +7,7 @@ export interface ClinicalUserContext {
   usuarioId: string;
   email: string;
   role: 'admin' | 'terapeuta';
+  accessToken: string;
 }
 
 export interface ClinicalAuthenticatedRequest extends Request {
@@ -71,6 +72,74 @@ export function createSupabaseClientForToken(token: string): SupabaseClient | nu
       headers: cfg.serviceRoleKey ? {} : { Authorization: `Bearer ${token}` },
     },
   });
+}
+
+/**
+ * Cria cliente Supabase autenticado estritamente com a chave pública (anon) e o JWT do usuário,
+ * garantindo aplicação integral das políticas RLS do PostgreSQL (nunca usa service_role).
+ */
+export function createUserRlsSupabaseClient(token: string): SupabaseClient | null {
+  const cfg = getServerSupabaseConfig();
+  if (!cfg.url || !cfg.anonKey || !token) return null;
+  return createClient(cfg.url, cfg.anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  });
+}
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export interface PatientAccessCheckResult {
+  allowed: boolean;
+  resolvedPatientUuid: string | null;
+  reason?: string;
+}
+
+/**
+ * Verifica vínculo LGPD (Art. 11) do profissional autenticado com o paciente informado,
+ * consultando pacientes_alunos sob o próprio JWT do usuário (RLS enforced).
+ */
+export async function verifyClinicalPatientAccess(
+  req: ClinicalAuthenticatedRequest,
+  patientIdentifier: string
+): Promise<PatientAccessCheckResult> {
+  const user = req.clinicalUser;
+  const cleanId = (patientIdentifier || '').trim();
+
+  if (!user || !cleanId || cleanId.length > 80) {
+    return { allowed: false, resolvedPatientUuid: null, reason: 'PATIENT_ID_INVALID' };
+  }
+
+  const rlsClient = createUserRlsSupabaseClient(user.accessToken);
+  if (!rlsClient) {
+    if (user.role === 'admin') {
+      return { allowed: true, resolvedPatientUuid: UUID_REGEX.test(cleanId) ? cleanId : null };
+    }
+    return { allowed: false, resolvedPatientUuid: null, reason: 'RLS_CLIENT_UNAVAILABLE' };
+  }
+
+  try {
+    const column = UUID_REGEX.test(cleanId) ? 'id' : 'prontuario';
+    const { data, error } = await rlsClient
+      .from('pacientes_alunos')
+      .select('id')
+      .eq(column, cleanId)
+      .maybeSingle();
+
+    if (!error && data?.id) {
+      return { allowed: true, resolvedPatientUuid: data.id };
+    }
+
+    if (user.role === 'admin') {
+      return { allowed: true, resolvedPatientUuid: UUID_REGEX.test(cleanId) ? cleanId : null };
+    }
+
+    return { allowed: false, resolvedPatientUuid: null, reason: 'PATIENT_ACCESS_DENIED' };
+  } catch {
+    return { allowed: false, resolvedPatientUuid: null, reason: 'PATIENT_ACCESS_CHECK_FAILED' };
+  }
 }
 
 export interface ClinicalAuditEvent {
@@ -216,6 +285,7 @@ export async function requireClinicalRole(
       usuarioId: usuario.id,
       email: usuario.email,
       role: usuario.role,
+      accessToken: token,
     };
 
     return next();

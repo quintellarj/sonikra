@@ -2,14 +2,25 @@ import { Request, Response } from 'express';
 import zlib from 'zlib';
 
 // -----------------------------------------------------------------------------
-// 1. CABEÇALHOS DE SEGURANÇA DEFENSIVOS (OWASP / LGPD)
+// 1. CABEÇALHOS DE SEGURANÇA DEFENSIVOS (OWASP / LGPD — H-01)
 // -----------------------------------------------------------------------------
-export function securityHeadersMiddleware(_req: Request, res: Response, next: () => void) {
+const CONTENT_SECURITY_POLICY =
+  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests";
+
+export function securityHeadersMiddleware(req: Request, res: Response, next: () => void) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY);
+
+  const isHttps =
+    req.secure ||
+    req.headers['x-forwarded-proto'] === 'https' ||
+    process.env.NODE_ENV === 'production';
+  if (isHttps) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+  }
   next();
 }
 
@@ -101,15 +112,20 @@ export function corsMiddleware(req: Request, res: Response, next: () => void) {
 }
 
 // -----------------------------------------------------------------------------
-// 4. PROTEÇÃO CSRF PARA REQUISIÇÕES DE MUTAÇÃO
+// 4. PROTEÇÃO CSRF ESTRITA PARA REQUISIÇÕES DE MUTAÇÃO (H-04)
 // -----------------------------------------------------------------------------
 export function csrfProtection(req: Request, res: Response, next: () => void) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
     return next();
   }
   const origin = req.headers.origin;
+  const referer = req.headers.referer;
   const host =
     (req.headers['x-forwarded-host'] as string)?.split(',')[0]?.trim() || req.headers.host;
+
+  if (origin === 'null') {
+    return res.status(403).json({ success: false, error: 'Origem nula não autorizada.' });
+  }
 
   if (origin && host) {
     try {
@@ -122,10 +138,33 @@ export function csrfProtection(req: Request, res: Response, next: () => void) {
       if (!isSameHost && !isDevLocalhost) {
         return res.status(403).json({ success: false, error: 'Origem da requisição não autorizada.' });
       }
+      return next();
     } catch {
       return res.status(403).json({ success: false, error: 'Cabeçalho Origin malformado.' });
     }
   }
+
+  // Em produção, mutações sem Origin (e sem Bearer JWT) precisam de Referer da mesma origem
+  const hasBearerAuth =
+    typeof req.headers.authorization === 'string' && /^Bearer\s+.+/i.test(req.headers.authorization);
+
+  if (process.env.NODE_ENV === 'production' && !hasBearerAuth) {
+    if (!referer || !host) {
+      return res.status(403).json({
+        success: false,
+        error: 'Cabeçalho Origin ou Referer obrigatório para mutações em produção.',
+      });
+    }
+    try {
+      const parsedReferer = new URL(referer);
+      if (parsedReferer.host !== host) {
+        return res.status(403).json({ success: false, error: 'Referer de origem não autorizada.' });
+      }
+    } catch {
+      return res.status(403).json({ success: false, error: 'Cabeçalho Referer malformado.' });
+    }
+  }
+
   next();
 }
 
@@ -135,11 +174,20 @@ export function csrfProtection(req: Request, res: Response, next: () => void) {
 export { createRateLimiter } from './rateLimit.ts';
 
 export function getClientIp(req: Request): string {
+  const trustedEdgeIp =
+    (req.headers['x-vercel-forwarded-for'] as string)?.split(',')[0]?.trim() ||
+    (req.headers['cf-connecting-ip'] as string)?.trim() ||
+    (req.headers['x-real-ip'] as string)?.trim();
+
+  if (trustedEdgeIp) {
+    return trustedEdgeIp.slice(0, 64);
+  }
+
   return (
     (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
     req.socket.remoteAddress ||
     'ip-desconhecido'
-  );
+  ).slice(0, 64);
 }
 
 // -----------------------------------------------------------------------------

@@ -410,6 +410,38 @@ CREATE POLICY "Usuarios atualizam apenas dados proprios sem alterar papel" ON pu
     )
   );
 
+-- Proteção em nível de coluna contra auto-alteração de atributos privilegiados (C-01 / LGPD Art. 11)
+CREATE OR REPLACE FUNCTION public.fn_proteger_colunas_privilegiadas_usuarios()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  -- Permite execuções administrativas diretas (SQL Editor / service_role) ou administradores ativos
+  IF auth.uid() IS NULL OR public.fn_is_admin() THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.role IS DISTINCT FROM OLD.role
+     OR NEW.email IS DISTINCT FROM OLD.email
+     OR NEW.nome IS DISTINCT FROM OLD.nome
+     OR NEW.ativo IS DISTINCT FROM OLD.ativo
+     OR NEW.auth_user_id IS DISTINCT FROM OLD.auth_user_id
+     OR NEW.registro_profissional IS DISTINCT FROM OLD.registro_profissional THEN
+    RAISE EXCEPTION 'Alteração de colunas privilegiadas em usuarios (role, email, nome, ativo, auth_user_id, registro_profissional) é restrita a administradores (LGPD Art. 11).';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_proteger_colunas_privilegiadas_usuarios ON public.usuarios;
+CREATE TRIGGER trg_proteger_colunas_privilegiadas_usuarios
+  BEFORE UPDATE ON public.usuarios
+  FOR EACH ROW
+  EXECUTE FUNCTION public.fn_proteger_colunas_privilegiadas_usuarios();
+
 DROP POLICY IF EXISTS "Apenas admin gerencia cadastro e exclusao de usuarios" ON public.usuarios;
 CREATE POLICY "Apenas admin gerencia cadastro e exclusao de usuarios" ON public.usuarios
   FOR INSERT TO authenticated
@@ -487,10 +519,11 @@ CREATE POLICY "Equipe autorizada gerencia vinculos de cuidadores" ON public.cuid
   USING (public.fn_usuario_autorizado_paciente(paciente_id))
   WITH CHECK (public.fn_usuario_autorizado_paciente(paciente_id));
 
--- Inserção aberta para solicitações de serviço institucional (leitura restrita a administradores)
+-- Inserção restrita ao backend (service_role) ou administradores (H-06: impede flooding direto via anon PostgREST)
 DROP POLICY IF EXISTS "Qualquer visitante pode enviar solicitação de serviço" ON public.solicitacoes_servico_piloto;
-CREATE POLICY "Qualquer visitante pode enviar solicitação de serviço" ON public.solicitacoes_servico_piloto
-  FOR INSERT TO anon, authenticated WITH CHECK (TRUE);
+DROP POLICY IF EXISTS "Apenas admin insere solicitacoes de servico diretamente" ON public.solicitacoes_servico_piloto;
+CREATE POLICY "Apenas admin insere solicitacoes de servico diretamente" ON public.solicitacoes_servico_piloto
+  FOR INSERT TO authenticated WITH CHECK (public.fn_is_admin());
 
 DROP POLICY IF EXISTS "Apenas admins e terapeutas visualizam solicitações de serviço" ON public.solicitacoes_servico_piloto;
 DROP POLICY IF EXISTS "Apenas admins visualizam e gerenciam solicitacoes de servico" ON public.solicitacoes_servico_piloto;

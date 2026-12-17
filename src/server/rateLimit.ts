@@ -1,6 +1,9 @@
+import crypto from 'crypto';
 import { Request, Response } from 'express';
 import Redis from 'ioredis';
 import { logger } from './logger.ts';
+
+const MAX_MEMORY_ENTRIES = 2000;
 
 interface MemoryRateLimitEntry {
   count: number;
@@ -67,16 +70,45 @@ export function resetMemoryRateLimitStore(): void {
   memoryStore.clear();
 }
 
-function extractClientIp(req: Request): string {
+export function extractClientIp(req: Request): string {
+  const trustedEdgeIp =
+    (req.headers['x-vercel-forwarded-for'] as string)?.split(',')[0]?.trim() ||
+    (req.headers['cf-connecting-ip'] as string)?.trim() ||
+    (req.headers['x-real-ip'] as string)?.trim();
+
+  if (trustedEdgeIp) {
+    return trustedEdgeIp.slice(0, 64);
+  }
+
   return (
     (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
     req.socket?.remoteAddress ||
     'ip-desconhecido'
-  );
+  ).slice(0, 64);
+}
+
+function pruneExpiredMemoryEntries(now: number): void {
+  if (memoryStore.size <= MAX_MEMORY_ENTRIES) return;
+  for (const [k, v] of memoryStore.entries()) {
+    if (now > v.resetTime) {
+      memoryStore.delete(k);
+    }
+  }
+  // Evita crescimento ilimitado mesmo sob rajadas simultâneas
+  if (memoryStore.size > MAX_MEMORY_ENTRIES) {
+    const excess = memoryStore.size - MAX_MEMORY_ENTRIES;
+    let removed = 0;
+    for (const k of memoryStore.keys()) {
+      memoryStore.delete(k);
+      removed += 1;
+      if (removed >= excess) break;
+    }
+  }
 }
 
 function checkMemoryRateLimit(key: string, maxRequests: number, windowMs: number) {
   const now = Date.now();
+  pruneExpiredMemoryEntries(now);
   const entry = memoryStore.get(key);
 
   if (!entry || now > entry.resetTime) {
@@ -117,7 +149,11 @@ async function checkRedisRateLimit(
 export function createRateLimiter(maxRequests: number, windowMs: number) {
   return async (req: Request, res: Response, next: () => void) => {
     const clientIp = extractClientIp(req);
-    const key = `${req.path}:${clientIp}`;
+    const authHeader = typeof req.headers.authorization === 'string' ? req.headers.authorization : '';
+    const actorHash = authHeader
+      ? crypto.createHash('sha256').update(authHeader).digest('hex').slice(0, 12)
+      : '';
+    const key = actorHash ? `${req.path}:${clientIp}:${actorHash}` : `${req.path}:${clientIp}`;
 
     let result: { allowed: boolean; retryAfterSeconds: number };
     const client = getOrInitRedisClient();

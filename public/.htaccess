@@ -1,3 +1,19 @@
+# Bloqueio de arquivos sensíveis e de infraestrutura (OWASP / LGPD)
+<FilesMatch "(\.(env.*|sql|zip|bak|log|git.*|tar|gz|lock)|server\.(ts|js)|package(-lock)?\.json|tsconfig\.json)$">
+  Order allow,deny
+  Deny from all
+</FilesMatch>
+
+# Cabeçalhos de Segurança HTTP (H-01: HSTS, CSP, Clickjacking e MIME Sniffing)
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://viacep.com.br; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -5,6 +21,9 @@
   # Forçar HTTPS seguro
   RewriteCond %{HTTPS} off
   RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Impedir acesso direto a arquivos sensíveis
+  RewriteRule ^(\.env|.*\.sql|.*\.zip|.*\.bak|server\.(ts|js)) - [F,L]
 
   # Se o arquivo ou diretório existir, entrega diretamente
   RewriteCond %{REQUEST_FILENAME} -f [OR]

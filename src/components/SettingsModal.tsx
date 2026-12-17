@@ -417,9 +417,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                   <input
                     type="url"
                     value={supabaseUrl}
-                    onChange={(e) => setSupabaseUrl(e.target.value)}
+                    readOnly={!import.meta.env.DEV}
+                    onChange={(e) => {
+                      if (import.meta.env.DEV) setSupabaseUrl(e.target.value);
+                    }}
                     placeholder="https://seu-projeto.supabase.co"
-                    className="w-full bg-white border border-[#D8CEBF] rounded-xl py-2 pl-9 pr-3 text-xs text-[#1E1B17] font-mono focus:outline-none focus:border-[#3E674B]"
+                    className={`w-full bg-white border border-[#D8CEBF] rounded-xl py-2 pl-9 pr-3 text-xs text-[#1E1B17] font-mono focus:outline-none focus:border-[#3E674B] ${
+                      !import.meta.env.DEV ? 'opacity-75 cursor-not-allowed' : ''
+                    }`}
                   />
                 </div>
               </div>
@@ -434,9 +439,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                   <input
                     type="password"
                     value={supabaseAnonKey}
-                    onChange={(e) => setSupabaseAnonKey(e.target.value)}
+                    readOnly={!import.meta.env.DEV}
+                    onChange={(e) => {
+                      if (import.meta.env.DEV) setSupabaseAnonKey(e.target.value);
+                    }}
                     placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                    className="w-full bg-white border border-[#D8CEBF] rounded-xl py-2 pl-9 pr-3 text-xs text-[#1E1B17] font-mono focus:outline-none focus:border-[#3E674B]"
+                    className={`w-full bg-white border border-[#D8CEBF] rounded-xl py-2 pl-9 pr-3 text-xs text-[#1E1B17] font-mono focus:outline-none focus:border-[#3E674B] ${
+                      !import.meta.env.DEV ? 'opacity-75 cursor-not-allowed' : ''
+                    }`}
                   />
                 </div>
               </div>

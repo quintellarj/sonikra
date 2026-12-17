@@ -51,19 +51,62 @@ export function sanitizeSupabaseUrl(rawUrl: string): string {
   return cleaned;
 }
 
+export function isAllowedSupabaseUrl(rawUrl: string): boolean {
+  if (!rawUrl) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol === 'https:' && /^[a-z0-9-]+\.supabase\.co$/i.test(parsed.hostname)) {
+      return true;
+    }
+    if (
+      import.meta.env.DEV &&
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+    ) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function isJwtExpired(token: string, clockSkewSeconds = 15): boolean {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const decoded =
+      typeof atob === 'function'
+        ? atob(padded)
+        : Buffer.from(padded, 'base64').toString('utf-8');
+    const payload = JSON.parse(decoded) as { exp?: number };
+    if (typeof payload.exp !== 'number') return false;
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    return nowSeconds >= payload.exp - clockSkewSeconds;
+  } catch {
+    return true;
+  }
+}
+
 /**
  * Retrieve active Supabase connection parameters
+ * Em produção, ignora overrides em localStorage para evitar redirecionamento de credenciais (H-02).
  */
 export function getSupabaseConfig(): SupabaseConfig {
   let url = '';
   let anonKey = '';
 
-  if (typeof window !== 'undefined') {
-    url = localStorage.getItem(STORAGE_KEY_URL) || '';
-    anonKey = localStorage.getItem(STORAGE_KEY_KEY) || '';
+  if (typeof window !== 'undefined' && import.meta.env.DEV) {
+    const storedUrl = sanitizeSupabaseUrl(localStorage.getItem(STORAGE_KEY_URL) || '');
+    if (storedUrl && isAllowedSupabaseUrl(storedUrl)) {
+      url = storedUrl;
+      anonKey = localStorage.getItem(STORAGE_KEY_KEY) || '';
+    }
   }
 
-  // Fallback to Vite env variables if not overridden in localStorage
+  // Fallback to Vite env variables if not overridden in DEV localStorage
   if (!url) {
     url = import.meta.env.VITE_SUPABASE_URL || '';
   }
@@ -85,14 +128,14 @@ export function getSupabaseConfig(): SupabaseConfig {
 }
 
 /**
- * Save new Supabase connection parameters
+ * Save new Supabase connection parameters (somente em desenvolvimento local e para hosts Supabase válidos)
  */
 export function setSupabaseConfig(url: string, anonKey: string): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !import.meta.env.DEV) return;
   const cleanUrl = sanitizeSupabaseUrl(url);
   const cleanKey = anonKey.trim();
 
-  if (cleanUrl) {
+  if (cleanUrl && isAllowedSupabaseUrl(cleanUrl)) {
     localStorage.setItem(STORAGE_KEY_URL, cleanUrl);
   } else {
     localStorage.removeItem(STORAGE_KEY_URL);
@@ -520,7 +563,41 @@ export const supabase = {
 
     getAccessToken(): string | null {
       const session = this.getSession();
-      return session?.access_token || null;
+      const token = session?.access_token || null;
+      if (!token) return null;
+      if (isJwtExpired(token)) {
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem(STORAGE_KEY_SESSION);
+        }
+        return null;
+      }
+      return token;
+    },
+
+    async verifyCurrentUser(): Promise<{ id: string; email?: string } | null> {
+      const config = getSupabaseConfig();
+      const token = this.getAccessToken();
+      if (!config.isConfigured || !token) return null;
+
+      try {
+        const res = await fetch(`${config.url}/auth/v1/user`, {
+          method: 'GET',
+          headers: {
+            apikey: config.anonKey,
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (!res.ok) {
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem(STORAGE_KEY_SESSION);
+          }
+          return null;
+        }
+        const user = await res.json();
+        return user?.id ? { id: user.id, email: user.email } : null;
+      } catch {
+        return null;
+      }
     },
   },
 };

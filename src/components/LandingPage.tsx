@@ -4,7 +4,6 @@ import { useClinical } from '../context/ClinicalContext.tsx';
 import { getDefaultViewForRole } from '../routes.ts';
 import { useAccessibility } from '../context/AccessibilityContext.tsx';
 import { soundEngine } from '../audio/soundEngine.ts';
-import { supabase } from '../lib/supabaseClient.ts';
 import { CLINICAL_SERVICES } from '../data/servicesData.ts';
 import {
   formatPhone,
@@ -204,21 +203,6 @@ export const LandingPage: React.FC = () => {
           canal: data.canalDisparo || '',
           emailClinica: data.emailClinica || null,
         });
-        if (supabase.isConfigured()) {
-          supabase.from('solicitacoes_servico_piloto').insert({
-            protocolo: ticket,
-            nome_responsavel: formData.nome || 'Não informado',
-            cargo: formData.cargo,
-            instituicao: formData.instituicao || 'Não informada',
-            email: formData.email,
-            telefone: telefonePrincipal,
-            tipo_servico: formData.tipoServico,
-            num_pacientes: formData.numPacientes,
-            condicoes_atendidas: formData.condicoes,
-            mensagem: formData.mensagem,
-            status: 'Aguardando Validação',
-          }).then(() => {}).catch(() => {});
-        }
       } else {
         const ticket = `REQ-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
         setProtocolTicket(ticket);

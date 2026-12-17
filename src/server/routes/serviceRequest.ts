@@ -1,6 +1,7 @@
 import { Request, Response, Router } from 'express';
 import { createRateLimiter, escapeHtml } from '../security.ts';
-import { dispatchServiceRequestEmails } from '../email.ts';
+import { dispatchServiceRequestEmails, isValidStrictEmail, sanitizeHeaderValue } from '../email.ts';
+import { getServerSupabaseConfig } from '../auth.ts';
 import { logger } from '../logger.ts';
 
 export const serviceRequestRouter = Router();
@@ -27,25 +28,44 @@ serviceRequestRouter.post(
         numPacientes,
         condicoes,
         mensagem,
-      } = req.body;
+      } = req.body || {};
+
+      // Validação estrita do e-mail do solicitante contra injeção SMTP/MIME (C-02)
+      const rawEmail = typeof email === 'string' ? email.trim() : '';
+      if (rawEmail && !isValidStrictEmail(rawEmail)) {
+        return res.status(400).json({
+          success: false,
+          error: 'Endereço de e-mail inválido.',
+          code: 'INVALID_EMAIL',
+        });
+      }
+
+      const safeNome = sanitizeHeaderValue(nome || '', 150);
+      const safeCargo = sanitizeHeaderValue(cargo || '', 120);
+      const safeInstituicao = sanitizeHeaderValue(instituicao || '', 180);
+      const safeTipoServico = sanitizeHeaderValue(tipoServico || '', 150);
+      const safeMensagem = typeof mensagem === 'string' ? mensagem.slice(0, 3000) : '';
 
       const protocolTicket = `REQ-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
-      const emailSolicitante = email || 'Não informado';
+      const emailSolicitante = rawEmail || 'Não informado';
       const emailClinica = (process.env.VALIDACAO_EMAIL || '').trim();
       const dataHoraFormatada = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-      const telPrincipal = telefoneCelular || telefone || 'Não informado';
+      const telPrincipal = sanitizeHeaderValue(telefoneCelular || telefone || 'Não informado', 40);
 
       // LGPD: Log estruturado sem dados pessoais (sem nome, e-mail, telefone ou endereço)
       logger.info('service_request_received', {
         protocolTicket,
         validationEmailConfigured: Boolean(emailClinica),
-        tipoServico: tipoServico || 'nao_informado',
+        tipoServico: safeTipoServico || 'nao_informado',
         uf: uf ? String(uf).slice(0, 2).toUpperCase() : null,
         hasPhone: Boolean(telefoneCelular || telefone),
         hasCep: Boolean(cep),
       });
 
-      const assuntoClinica = `[Sonikra Clínica] Novo Pedido de Solicitação ${protocolTicket} - ${instituicao || nome || 'Instituição'}`;
+      const assuntoClinica = sanitizeHeaderValue(
+        `[Sonikra Clínica] Novo Pedido de Solicitação ${protocolTicket} - ${safeInstituicao || safeNome || 'Instituição'}`,
+        220
+      );
 
       const corpoClinicaTexto = `NOVO PEDIDO DE SOLICITAÇÃO DE SERVIÇO - SONIKRA
 Protocolo: ${protocolTicket}
@@ -152,9 +172,9 @@ Equipe Sonikra Clinical Music Care`;
       const { emailClinicaDisparado, emailConfirmacaoDisparado, canalDisparo } =
         await dispatchServiceRequestEmails({
           protocolTicket,
-          nome,
+          nome: safeNome,
           emailClinica,
-          emailSolicitante,
+          emailSolicitante: rawEmail,
           assuntoClinica,
           corpoClinicaHtml,
           corpoClinicaTexto,
@@ -163,13 +183,11 @@ Equipe Sonikra Clinical Music Care`;
           corpoConfirmacaoTexto,
         });
 
-      const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-      const supabaseKey =
-        process.env.SUPABASE_SERVICE_ROLE_KEY ||
-        process.env.SUPABASE_ANON_KEY ||
-        process.env.VITE_SUPABASE_ANON_KEY;
+      const supabaseCfg = getServerSupabaseConfig();
+      const supabaseUrl = supabaseCfg.url;
+      const supabaseKey = supabaseCfg.serviceRoleKey || supabaseCfg.anonKey;
 
-      if (supabaseUrl && supabaseKey && !supabaseUrl.includes('seu-projeto')) {
+      if (supabaseUrl && supabaseKey) {
         try {
           await fetch(`${supabaseUrl.replace(/\/+$/, '')}/rest/v1/solicitacoes_servico_piloto`, {
             method: 'POST',
@@ -181,15 +199,15 @@ Equipe Sonikra Clinical Music Care`;
             },
             body: JSON.stringify({
               protocolo: protocolTicket,
-              nome_responsavel: nome || 'Não informado',
-              cargo: cargo || 'Musicoterapeuta',
-              instituicao: instituicao || 'Não informada',
+              nome_responsavel: safeNome || 'Não informado',
+              cargo: safeCargo || 'Musicoterapeuta',
+              instituicao: safeInstituicao || 'Não informada',
               email: emailSolicitante,
-              telefone: telefone || 'Não informado',
-              tipo_servico: tipoServico,
+              telefone: telPrincipal,
+              tipo_servico: safeTipoServico,
               num_pacientes: numPacientes,
-              condicoes_atendidas: Array.isArray(condicoes) ? condicoes : [condicoes],
-              mensagem: mensagem || '',
+              condicoes_atendidas: Array.isArray(condicoes) ? condicoes.slice(0, 20) : condicoes ? [String(condicoes).slice(0, 120)] : [],
+              mensagem: safeMensagem,
               status: 'Aguardando Validação',
             }),
           });

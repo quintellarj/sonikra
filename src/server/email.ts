@@ -1,6 +1,33 @@
 import tls from 'tls';
 import { maskEmail } from './security.ts';
 
+const CONTROL_OR_HEADER_INJECTION_REGEX = /[\x00-\x1F\x7F\r\n]/;
+const STRICT_EMAIL_REGEX =
+  /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+
+/**
+ * Valida estritamente endereços de e-mail para prevenir injeção de comandos SMTP e cabeçalhos MIME (CWE-93 / CWE-147).
+ */
+export function isValidStrictEmail(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 254) return false;
+  if (CONTROL_OR_HEADER_INJECTION_REGEX.test(trimmed)) return false;
+  if (/[<>,;:\s\\"]/.test(trimmed)) return false;
+  return STRICT_EMAIL_REGEX.test(trimmed);
+}
+
+/**
+ * Remove caracteres de controle (CR, LF, NUL) de valores usados em cabeçalhos de e-mail.
+ */
+export function sanitizeHeaderValue(value: unknown, maxLength = 200): string {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/[\x00-\x1F\x7F\r\n]+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
 export interface SmtpEmailParams {
   host?: string;
   port?: number;
@@ -28,6 +55,20 @@ export function sendSmtpEmail({
     try {
       const cleanPass = pass.replace(/\s+/g, '');
       const cleanUser = user.trim();
+      const cleanTo = to.trim();
+      const cleanFrom = sanitizeHeaderValue(from, 254);
+      const cleanSubject = sanitizeHeaderValue(subject, 250);
+
+      // Bloqueia imediatamente qualquer tentativa de injeção de comandos SMTP / cabeçalhos MIME
+      if (!isValidStrictEmail(cleanUser) || !isValidStrictEmail(cleanTo)) {
+        console.warn('[SMTP SECURITY] Endereço de remetente ou destinatário inválido rejeitado.');
+        return resolve(false);
+      }
+      if (!cleanFrom || CONTROL_OR_HEADER_INJECTION_REGEX.test(from)) {
+        console.warn('[SMTP SECURITY] Cabeçalho From inválido rejeitado.');
+        return resolve(false);
+      }
+
       const socket = tls.connect(port, host, { rejectUnauthorized: true, servername: host }, () => {
         // Conexão TLS estabelecida com verificação rigorosa de certificado
       });
@@ -36,9 +77,9 @@ export function sendSmtpEmail({
       const boundary = `----=_Part_${Date.now()}`;
 
       const mimeMessage = [
-        `From: ${from}`,
-        `To: ${to}`,
-        `Subject: =?UTF-8?B?${Buffer.from(subject).toString('base64')}?=`,
+        `From: ${cleanFrom}`,
+        `To: ${cleanTo}`,
+        `Subject: =?UTF-8?B?${Buffer.from(cleanSubject).toString('base64')}?=`,
         'MIME-Version: 1.0',
         `Content-Type: multipart/alternative; boundary="${boundary}"`,
         '',
@@ -82,7 +123,7 @@ export function sendSmtpEmail({
           socket.write(`MAIL FROM:<${cleanUser}>\r\n`);
         } else if (step === 5 && code === 250) {
           step = 6;
-          socket.write(`RCPT TO:<${to}>\r\n`);
+          socket.write(`RCPT TO:<${cleanTo}>\r\n`);
         } else if (step === 6 && code === 250) {
           step = 7;
           socket.write(`DATA\r\n`);
@@ -140,18 +181,26 @@ export async function dispatchServiceRequestEmails(input: ServiceRequestEmailDis
   const smtpHost = process.env.SMTP_HOST || 'smtp.gmail.com';
   const smtpPort = Number(process.env.SMTP_PORT) || 465;
 
+  const hasValidClinicaEmail = isValidStrictEmail(input.emailClinica);
+  const hasValidSolicitanteEmail = isValidStrictEmail(input.emailSolicitante);
+  const cleanClinicaEmail = hasValidClinicaEmail ? input.emailClinica.trim() : '';
+  const cleanSolicitanteEmail = hasValidSolicitanteEmail ? input.emailSolicitante.trim() : '';
+  const cleanAssuntoClinica = sanitizeHeaderValue(input.assuntoClinica, 220);
+  const cleanAssuntoConfirmacao = sanitizeHeaderValue(input.assuntoConfirmacao, 220);
+  const cleanNome = sanitizeHeaderValue(input.nome || 'Solicitante', 120);
+
   if (gmailPass && gmailUser) {
     console.log(`[SMTP] Iniciando disparo via ${smtpHost}:${smtpPort} com conta ${maskEmail(gmailUser)}...`);
     try {
-      if (input.emailClinica) {
+      if (hasValidClinicaEmail) {
         const enviouClinica = await sendSmtpEmail({
           host: smtpHost,
           port: smtpPort,
           user: gmailUser,
           pass: gmailPass,
           from: `Sonikra Clinical Music Care <${gmailUser}>`,
-          to: input.emailClinica,
-          subject: input.assuntoClinica,
+          to: cleanClinicaEmail,
+          subject: cleanAssuntoClinica,
           html: input.corpoClinicaHtml,
           text: input.corpoClinicaTexto,
         });
@@ -160,20 +209,20 @@ export async function dispatchServiceRequestEmails(input: ServiceRequestEmailDis
           emailClinicaDisparado = true;
           canalDisparo = 'Gmail SMTP';
           console.log(
-            `[EMAIL] Pedido ${input.protocolTicket} entregue para a clínica (${maskEmail(input.emailClinica)}) via Gmail SMTP.`
+            `[EMAIL] Pedido ${input.protocolTicket} entregue para a clínica (${maskEmail(cleanClinicaEmail)}) via Gmail SMTP.`
           );
         }
       }
 
-      if (input.emailSolicitante && input.emailSolicitante.includes('@')) {
+      if (hasValidSolicitanteEmail) {
         const enviouConfirmacao = await sendSmtpEmail({
           host: smtpHost,
           port: smtpPort,
           user: gmailUser,
           pass: gmailPass,
           from: `Sonikra Clinical Music Care <${gmailUser}>`,
-          to: input.emailSolicitante,
-          subject: input.assuntoConfirmacao,
+          to: cleanSolicitanteEmail,
+          subject: cleanAssuntoConfirmacao,
           html: input.corpoConfirmacaoHtml,
           text: input.corpoConfirmacaoTexto,
         });
@@ -181,7 +230,7 @@ export async function dispatchServiceRequestEmails(input: ServiceRequestEmailDis
         if (enviouConfirmacao) {
           emailConfirmacaoDisparado = true;
           console.log(
-            `[EMAIL] Confirmação ${input.protocolTicket} entregue para o solicitante (${maskEmail(input.emailSolicitante)}) via Gmail SMTP.`
+            `[EMAIL] Confirmação ${input.protocolTicket} entregue para o solicitante (${maskEmail(cleanSolicitanteEmail)}) via Gmail SMTP.`
           );
         }
       }
@@ -192,39 +241,42 @@ export async function dispatchServiceRequestEmails(input: ServiceRequestEmailDis
 
   if ((!emailClinicaDisparado || !emailConfirmacaoDisparado) && process.env.RESEND_API_KEY) {
     try {
-      if (!emailClinicaDisparado && input.emailClinica) {
+      if (!emailClinicaDisparado && hasValidClinicaEmail) {
+        const resendClinicaPayload: Record<string, unknown> = {
+          from: process.env.EMAIL_FROM || 'Sonikra <onboarding@resend.dev>',
+          to: [cleanClinicaEmail],
+          subject: cleanAssuntoClinica,
+          html: input.corpoClinicaHtml,
+          text: input.corpoClinicaTexto,
+        };
+        if (hasValidSolicitanteEmail) {
+          resendClinicaPayload.reply_to = cleanSolicitanteEmail;
+        }
         const resClinica = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            from: process.env.EMAIL_FROM || 'Sonikra <onboarding@resend.dev>',
-            to: [input.emailClinica],
-            reply_to: input.emailSolicitante,
-            subject: input.assuntoClinica,
-            html: input.corpoClinicaHtml,
-            text: input.corpoClinicaTexto,
-          }),
+          body: JSON.stringify(resendClinicaPayload),
         });
         if (resClinica.ok) {
           emailClinicaDisparado = true;
           canalDisparo = 'Resend API';
-          console.log(`[EMAIL] Pedido ${input.protocolTicket} enviado para a clínica (${maskEmail(input.emailClinica)}).`);
+          console.log(`[EMAIL] Pedido ${input.protocolTicket} enviado para a clínica (${maskEmail(cleanClinicaEmail)}).`);
         }
       }
 
-      if (!emailConfirmacaoDisparado && input.emailSolicitante && input.emailSolicitante.includes('@')) {
+      if (!emailConfirmacaoDisparado && hasValidSolicitanteEmail) {
         const resendPayload: Record<string, unknown> = {
           from: process.env.EMAIL_FROM || 'Sonikra <onboarding@resend.dev>',
-          to: [input.emailSolicitante],
-          subject: input.assuntoConfirmacao,
+          to: [cleanSolicitanteEmail],
+          subject: cleanAssuntoConfirmacao,
           html: input.corpoConfirmacaoHtml,
           text: input.corpoConfirmacaoTexto,
         };
-        if (input.emailClinica) {
-          resendPayload.reply_to = input.emailClinica;
+        if (hasValidClinicaEmail) {
+          resendPayload.reply_to = cleanClinicaEmail;
         }
         const resConfirmacao = await fetch('https://api.resend.com/emails', {
           method: 'POST',
@@ -236,7 +288,7 @@ export async function dispatchServiceRequestEmails(input: ServiceRequestEmailDis
         });
         if (resConfirmacao.ok) {
           emailConfirmacaoDisparado = true;
-          console.log(`[EMAIL] Confirmação ${input.protocolTicket} enviada para o solicitante (${maskEmail(input.emailSolicitante)}).`);
+          console.log(`[EMAIL] Confirmação ${input.protocolTicket} enviada para o solicitante (${maskEmail(cleanSolicitanteEmail)}).`);
         }
       }
     } catch (errResend) {
@@ -245,41 +297,44 @@ export async function dispatchServiceRequestEmails(input: ServiceRequestEmailDis
   }
 
   const brevoSenderEmail = (process.env.EMAIL_FROM || process.env.VALIDACAO_EMAIL || '').trim();
-  if ((!emailClinicaDisparado || !emailConfirmacaoDisparado) && process.env.BREVO_API_KEY && brevoSenderEmail) {
+  if ((!emailClinicaDisparado || !emailConfirmacaoDisparado) && process.env.BREVO_API_KEY && isValidStrictEmail(brevoSenderEmail)) {
     try {
-      if (!emailClinicaDisparado && input.emailClinica) {
+      if (!emailClinicaDisparado && hasValidClinicaEmail) {
+        const brevoClinicaPayload: Record<string, unknown> = {
+          sender: { name: 'Sonikra', email: brevoSenderEmail },
+          to: [{ email: cleanClinicaEmail, name: 'Clínica Sonikra' }],
+          subject: cleanAssuntoClinica,
+          htmlContent: input.corpoClinicaHtml,
+          textContent: input.corpoClinicaTexto,
+        };
+        if (hasValidSolicitanteEmail) {
+          brevoClinicaPayload.replyTo = { email: cleanSolicitanteEmail, name: cleanNome };
+        }
         const brevoRes1 = await fetch('https://api.brevo.com/v3/smtp/email', {
           method: 'POST',
           headers: {
             'api-key': process.env.BREVO_API_KEY,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            sender: { name: 'Sonikra', email: brevoSenderEmail },
-            to: [{ email: input.emailClinica, name: 'Clínica Sonikra' }],
-            replyTo: { email: input.emailSolicitante, name: input.nome || 'Solicitante' },
-            subject: input.assuntoClinica,
-            htmlContent: input.corpoClinicaHtml,
-            textContent: input.corpoClinicaTexto,
-          }),
+          body: JSON.stringify(brevoClinicaPayload),
         });
         if (brevoRes1.ok) {
           emailClinicaDisparado = true;
           canalDisparo = 'Brevo API';
-          console.log(`[EMAIL] Pedido ${input.protocolTicket} enviado para a clínica (${maskEmail(input.emailClinica)}) via Brevo.`);
+          console.log(`[EMAIL] Pedido ${input.protocolTicket} enviado para a clínica (${maskEmail(cleanClinicaEmail)}) via Brevo.`);
         }
       }
 
-      if (!emailConfirmacaoDisparado && input.emailSolicitante && input.emailSolicitante.includes('@')) {
+      if (!emailConfirmacaoDisparado && hasValidSolicitanteEmail) {
         const brevoPayload: Record<string, unknown> = {
           sender: { name: 'Sonikra Clínica', email: brevoSenderEmail },
-          to: [{ email: input.emailSolicitante, name: input.nome || 'Solicitante' }],
-          subject: input.assuntoConfirmacao,
+          to: [{ email: cleanSolicitanteEmail, name: cleanNome }],
+          subject: cleanAssuntoConfirmacao,
           htmlContent: input.corpoConfirmacaoHtml,
           textContent: input.corpoConfirmacaoTexto,
         };
-        if (input.emailClinica) {
-          brevoPayload.replyTo = { email: input.emailClinica, name: 'Clínica Sonikra' };
+        if (hasValidClinicaEmail) {
+          brevoPayload.replyTo = { email: cleanClinicaEmail, name: 'Clínica Sonikra' };
         }
         const brevoRes2 = await fetch('https://api.brevo.com/v3/smtp/email', {
           method: 'POST',
@@ -291,7 +346,7 @@ export async function dispatchServiceRequestEmails(input: ServiceRequestEmailDis
         });
         if (brevoRes2.ok) {
           emailConfirmacaoDisparado = true;
-          console.log(`[EMAIL] Confirmação ${input.protocolTicket} enviada para o solicitante (${maskEmail(input.emailSolicitante)}) via Brevo.`);
+          console.log(`[EMAIL] Confirmação ${input.protocolTicket} enviada para o solicitante (${maskEmail(cleanSolicitanteEmail)}) via Brevo.`);
         }
       }
     } catch (errBrevo) {

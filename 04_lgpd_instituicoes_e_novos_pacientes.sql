@@ -77,7 +77,7 @@ ALTER TABLE public.paciente_profissionais_autorizados
 ALTER TABLE public.instituicoes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.paciente_profissionais_autorizados ENABLE ROW LEVEL SECURITY;
 
--- Função centralizada de autorização LGPD (admin, RT da instituição do paciente ou profissional vinculado)
+-- Função centralizada de autorização LGPD (exclusivamente por UUID imutável; sem match por nome/e-mail)
 CREATE OR REPLACE FUNCTION public.fn_usuario_rt_instituicao(p_instituicao_id VARCHAR)
 RETURNS BOOLEAN
 LANGUAGE sql
@@ -91,15 +91,8 @@ AS $$
     JOIN public.usuarios u ON u.auth_user_id = auth.uid() AND u.ativo = TRUE
     WHERE inst.id = p_instituicao_id
       AND u.role = 'terapeuta'::user_role
-      AND (
-        (inst.responsavel_tecnico_id IS NOT NULL AND inst.responsavel_tecnico_id = u.id)
-        OR (inst.email IS NOT NULL AND LOWER(TRIM(u.email)) = LOWER(TRIM(inst.email)))
-        OR (
-          inst.responsavel_tecnico_id IS NULL
-          AND inst.responsavel_tecnico_nome IS NOT NULL
-          AND LOWER(TRIM(u.nome)) = LOWER(TRIM(inst.responsavel_tecnico_nome))
-        )
-      )
+      AND inst.responsavel_tecnico_id IS NOT NULL
+      AND inst.responsavel_tecnico_id = u.id
   );
 $$;
 
@@ -119,12 +112,11 @@ AS $$
       WHERE p.id = p_paciente_id
         AND u.role = 'terapeuta'::user_role
         AND (
-          -- Responsável Técnico (RT) exclusivo da instituição do paciente
+          -- Responsável Técnico (RT) exclusivo da instituição do paciente (por UUID)
           (p.instituicao_id IS NOT NULL AND public.fn_usuario_rt_instituicao(p.instituicao_id))
-          -- Profissional designado diretamente ao paciente
+          -- Profissional designado diretamente ao paciente (exclusivamente por UUID)
           OR p.terapeuta_responsavel_id = u.id
           OR u.id::TEXT = ANY(p.profissionais_autorizados_ids)
-          OR LOWER(u.email) = ANY(p.profissionais_autorizados_ids)
           OR EXISTS (
             SELECT 1
             FROM public.paciente_profissionais_autorizados ppa
@@ -876,6 +868,16 @@ WHERE (
   OR ((p.instituicao_id = 'inst-colibri' OR inst.cnpj = '67.890.123/0001-34') AND u.email IN ('marcelo.prado@clinicacolibri.com.br', 'admin@sonikra.med.br'))
 )
 ON CONFLICT (paciente_id, profissional_usuario_id) DO NOTHING;
+
+-- Vincula responsavel_tecnico_id (UUID) nas instituições existentes de forma idempotente (C-01)
+UPDATE public.instituicoes inst
+SET responsavel_tecnico_id = u.id,
+    atualizado_em = NOW()
+FROM public.usuarios u
+WHERE inst.responsavel_tecnico_id IS NULL
+  AND inst.responsavel_tecnico_nome IS NOT NULL
+  AND LOWER(TRIM(u.nome)) = LOWER(TRIM(inst.responsavel_tecnico_nome))
+  AND u.ativo = TRUE;
 
 -- Mensagem de confirmação da transação
 DO $$

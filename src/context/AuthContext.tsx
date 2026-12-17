@@ -110,6 +110,56 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
 
+  // H-02: Revalidação autoritativa do JWT e papel no Supabase ao montar (impede adulteração de role no localStorage)
+  useEffect(() => {
+    if (!isSupabaseActive || !currentUser || currentUser.isDemoSession) return;
+    let cancelled = false;
+
+    const revalidateSession = async () => {
+      const verified = await supabase.auth.verifyCurrentUser();
+      if (cancelled) return;
+
+      if (!verified?.id) {
+        setCurrentUser(null);
+        return;
+      }
+
+      const { data: perfil } = await supabase
+        .from('usuarios')
+        .select('id, email, nome, role, cargo, avatar, registro_profissional, ativo')
+        .eq('auth_user_id', verified.id)
+        .single();
+
+      if (cancelled) return;
+
+      if (!perfil || perfil.ativo === false) {
+        await supabase.auth.signOut().catch(() => {});
+        setCurrentUser(null);
+        return;
+      }
+
+      setCurrentUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              id: perfil.id,
+              email: perfil.email,
+              nome: perfil.nome,
+              role: perfil.role as UserRole,
+              cargo: perfil.cargo || prev.cargo,
+              avatar: perfil.avatar || prev.avatar,
+              registroProfissional: perfil.registro_profissional,
+            }
+          : null
+      );
+    };
+
+    void revalidateSession();
+    return () => {
+      cancelled = true;
+    };
+  }, [isSupabaseActive]);
+
   useEffect(() => {
     if (currentUser) {
       try {
@@ -219,6 +269,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const logout = () => {
     supabase.auth.signOut().catch(() => {});
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('sonikra_cadastros_pacientes');
+      localStorage.removeItem('sonikra_cadastros_tutores');
+      localStorage.removeItem('sonikra_cadastros_instituicoes');
+    }
     setCurrentUser(null);
     setIsLoginModalOpen(false);
   };
